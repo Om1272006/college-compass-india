@@ -1,10 +1,11 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useConversation } from "@elevenlabs/react";
-import { Phone, PhoneOff, Mic, MicOff, Volume2 } from "lucide-react";
+import { Phone, PhoneOff, Mic, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { createPortal } from "react-dom";
 
 interface VoiceCallAgentProps {
   isOpen: boolean;
@@ -15,7 +16,7 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
   const [isConnecting, setIsConnecting] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
   const [transcript, setTranscript] = useState<string[]>([]);
-  const [agentStatus, setAgentStatus] = useState<string>("idle");
+  const [isMounted, setIsMounted] = useState(false);
   const { toast } = useToast();
   const audioContextRef = useRef<AudioContext | null>(null);
 
@@ -23,25 +24,25 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
     onConnect: () => {
       console.log("Connected to agent");
       setIsConnecting(false);
-      setAgentStatus("connected");
     },
     onDisconnect: () => {
       console.log("Disconnected from agent");
       setCallDuration(0);
-      setAgentStatus("idle");
     },
     onMessage: (message) => {
       console.log("Message received:", message);
-      const msg = message as Record<string, any>;
+      const msg = message as unknown as Record<string, unknown>;
       
       if (msg.type === "agent_response") {
-        const content = msg.agent_response_event?.agent_response;
-        if (content) {
+        const agentEvent = msg.agent_response_event as Record<string, unknown> | undefined;
+        const content = agentEvent?.agent_response;
+        if (content && typeof content === "string") {
           setTranscript(prev => [...prev.slice(-4), `🎓 ${content}`]);
         }
       } else if (msg.type === "user_transcript") {
-        const content = msg.user_transcription_event?.user_transcript;
-        if (content) {
+        const userEvent = msg.user_transcription_event as Record<string, unknown> | undefined;
+        const content = userEvent?.user_transcript;
+        if (content && typeof content === "string") {
           setTranscript(prev => [...prev.slice(-4), `You: ${content}`]);
         }
       }
@@ -54,9 +55,18 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         description: "Failed to connect. Please try again.",
       });
       setIsConnecting(false);
-      setAgentStatus("error");
     },
   });
+
+  // Handle mounting state to avoid DOM conflicts
+  useEffect(() => {
+    if (isOpen) {
+      setIsMounted(true);
+    } else {
+      const timer = setTimeout(() => setIsMounted(false), 150);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
 
   // Call duration timer
   useEffect(() => {
@@ -73,7 +83,7 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
   useEffect(() => {
     return () => {
       if (audioContextRef.current) {
-        audioContextRef.current.close();
+        audioContextRef.current.close().catch(() => {});
       }
     };
   }, []);
@@ -87,10 +97,8 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
   const startCall = useCallback(async () => {
     setIsConnecting(true);
     setTranscript([]);
-    setAgentStatus("connecting");
 
     try {
-      // Create audio context to ensure audio works
       if (!audioContextRef.current) {
         audioContextRef.current = new AudioContext();
       }
@@ -98,7 +106,6 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         await audioContextRef.current.resume();
       }
 
-      // Request microphone permission with specific constraints for better quality
       const stream = await navigator.mediaDevices.getUserMedia({ 
         audio: {
           echoCancellation: true,
@@ -108,10 +115,8 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         } 
       });
       
-      // Stop the test stream
       stream.getTracks().forEach(track => track.stop());
 
-      // Get signed URL from edge function
       const { data, error } = await supabase.functions.invoke("elevenlabs-conversation-token");
 
       if (error || !data?.signed_url) {
@@ -120,7 +125,6 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
 
       console.log("Starting conversation with signed URL");
 
-      // Start the conversation
       await conversation.startSession({
         signedUrl: data.signed_url,
       });
@@ -133,7 +137,6 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         description: error instanceof Error ? error.message : "Could not start the call. Please check microphone permissions.",
       });
       setIsConnecting(false);
-      setAgentStatus("error");
     }
   }, [conversation, toast]);
 
@@ -143,21 +146,27 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
     } catch (e) {
       console.error("Error ending session:", e);
     }
+    setCallDuration(0);
+    setTranscript([]);
     onClose();
   }, [conversation, onClose]);
 
-  if (!isOpen) return null;
+  if (!isMounted) return null;
 
   const isConnected = conversation.status === "connected";
   const isSpeaking = conversation.isSpeaking;
 
-  return (
-    <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center p-4">
+  const content = (
+    <div 
+      className={cn(
+        "fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-200",
+        isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+      )}
+    >
       <div className="w-full max-w-md bg-card rounded-3xl shadow-2xl overflow-hidden border border-border">
         {/* Header */}
         <div className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground p-6 text-center">
           <div className="relative mx-auto w-24 h-24 mb-4">
-            {/* Avatar with pulse animation when speaking */}
             <div
               className={cn(
                 "w-24 h-24 rounded-full bg-primary-foreground/20 flex items-center justify-center text-4xl transition-all duration-300",
@@ -166,13 +175,11 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
             >
               🎓
             </div>
-            {/* Speaking indicator */}
             {isSpeaking && (
               <div className="absolute -bottom-1 -right-1 bg-green-500 rounded-full p-1.5 animate-bounce">
                 <Volume2 className="w-4 h-4 text-white" />
               </div>
             )}
-            {/* Listening indicator */}
             {isConnected && !isSpeaking && (
               <div className="absolute -bottom-1 -right-1 bg-blue-500 rounded-full p-1.5">
                 <Mic className="w-4 h-4 text-white animate-pulse" />
@@ -182,7 +189,6 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
           <h2 className="text-xl font-bold">Aarambh Veda</h2>
           <p className="text-primary-foreground/80 text-sm">College Counselor</p>
           
-          {/* Status */}
           <div className="mt-3 flex items-center justify-center gap-2 text-sm">
             {isConnecting ? (
               <>
@@ -233,20 +239,16 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         {/* Controls */}
         <div className="p-6 flex items-center justify-center gap-4">
           {isConnected ? (
-            <>
-              {/* End call button */}
-              <Button
-                variant="destructive"
-                size="icon"
-                className="h-16 w-16 rounded-full shadow-lg"
-                onClick={endCall}
-              >
-                <PhoneOff className="h-7 w-7" />
-              </Button>
-            </>
+            <Button
+              variant="destructive"
+              size="icon"
+              className="h-16 w-16 rounded-full shadow-lg"
+              onClick={endCall}
+            >
+              <PhoneOff className="h-7 w-7" />
+            </Button>
           ) : (
             <>
-              {/* Cancel button */}
               <Button
                 variant="outline"
                 size="icon"
@@ -257,7 +259,6 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
                 <PhoneOff className="h-6 w-6" />
               </Button>
 
-              {/* Start call button */}
               <Button
                 size="icon"
                 className="h-16 w-16 rounded-full bg-green-600 hover:bg-green-700 shadow-lg"
@@ -274,7 +275,6 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
           )}
         </div>
 
-        {/* Footer info */}
         <div className="px-6 pb-4 text-center text-xs text-muted-foreground">
           {isConnected 
             ? "🗣️ Speak naturally - I can hear you!"
@@ -284,4 +284,6 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
       </div>
     </div>
   );
+
+  return createPortal(content, document.body);
 }
