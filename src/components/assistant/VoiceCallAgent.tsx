@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useConversation } from "@elevenlabs/react";
 import { Phone, PhoneOff, Mic, MicOff, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,23 +13,27 @@ interface VoiceCallAgentProps {
 
 export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
   const [isConnecting, setIsConnecting] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
   const [transcript, setTranscript] = useState<string[]>([]);
+  const [agentStatus, setAgentStatus] = useState<string>("idle");
   const { toast } = useToast();
+  const audioContextRef = useRef<AudioContext | null>(null);
 
   const conversation = useConversation({
     onConnect: () => {
       console.log("Connected to agent");
       setIsConnecting(false);
+      setAgentStatus("connected");
     },
     onDisconnect: () => {
       console.log("Disconnected from agent");
       setCallDuration(0);
+      setAgentStatus("idle");
     },
     onMessage: (message) => {
-      console.log("Message:", message);
+      console.log("Message received:", message);
       const msg = message as Record<string, any>;
+      
       if (msg.type === "agent_response") {
         const content = msg.agent_response_event?.agent_response;
         if (content) {
@@ -50,6 +54,7 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         description: "Failed to connect. Please try again.",
       });
       setIsConnecting(false);
+      setAgentStatus("error");
     },
   });
 
@@ -64,6 +69,15 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
     return () => clearInterval(interval);
   }, [conversation.status]);
 
+  // Cleanup audio context on unmount
+  useEffect(() => {
+    return () => {
+      if (audioContextRef.current) {
+        audioContextRef.current.close();
+      }
+    };
+  }, []);
+
   const formatDuration = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -73,10 +87,29 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
   const startCall = useCallback(async () => {
     setIsConnecting(true);
     setTranscript([]);
+    setAgentStatus("connecting");
 
     try {
-      // Request microphone permission
-      await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Create audio context to ensure audio works
+      if (!audioContextRef.current) {
+        audioContextRef.current = new AudioContext();
+      }
+      if (audioContextRef.current.state === "suspended") {
+        await audioContextRef.current.resume();
+      }
+
+      // Request microphone permission with specific constraints for better quality
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          sampleRate: 16000,
+        } 
+      });
+      
+      // Stop the test stream
+      stream.getTracks().forEach(track => track.stop());
 
       // Get signed URL from edge function
       const { data, error } = await supabase.functions.invoke("elevenlabs-conversation-token");
@@ -85,10 +118,13 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         throw new Error(error?.message || "Failed to get connection token");
       }
 
-      // Start the conversation with WebSocket
+      console.log("Starting conversation with signed URL");
+
+      // Start the conversation
       await conversation.startSession({
         signedUrl: data.signed_url,
       });
+      
     } catch (error) {
       console.error("Failed to start call:", error);
       toast({
@@ -97,18 +133,18 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         description: error instanceof Error ? error.message : "Could not start the call. Please check microphone permissions.",
       });
       setIsConnecting(false);
+      setAgentStatus("error");
     }
   }, [conversation, toast]);
 
   const endCall = useCallback(async () => {
-    await conversation.endSession();
+    try {
+      await conversation.endSession();
+    } catch (e) {
+      console.error("Error ending session:", e);
+    }
     onClose();
   }, [conversation, onClose]);
-
-  const toggleMute = useCallback(() => {
-    setIsMuted(!isMuted);
-    // Note: ElevenLabs SDK handles muting internally when you stop sending audio
-  }, [isMuted]);
 
   if (!isOpen) return null;
 
@@ -124,16 +160,22 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
             {/* Avatar with pulse animation when speaking */}
             <div
               className={cn(
-                "w-24 h-24 rounded-full bg-primary-foreground/20 flex items-center justify-center text-4xl",
-                isSpeaking && "animate-pulse"
+                "w-24 h-24 rounded-full bg-primary-foreground/20 flex items-center justify-center text-4xl transition-all duration-300",
+                isSpeaking && "ring-4 ring-green-400 ring-opacity-75 animate-pulse"
               )}
             >
               🎓
             </div>
             {/* Speaking indicator */}
             {isSpeaking && (
-              <div className="absolute -bottom-1 -right-1 bg-green-500 rounded-full p-1.5">
-                <Volume2 className="w-4 h-4 text-white animate-pulse" />
+              <div className="absolute -bottom-1 -right-1 bg-green-500 rounded-full p-1.5 animate-bounce">
+                <Volume2 className="w-4 h-4 text-white" />
+              </div>
+            )}
+            {/* Listening indicator */}
+            {isConnected && !isSpeaking && (
+              <div className="absolute -bottom-1 -right-1 bg-blue-500 rounded-full p-1.5">
+                <Mic className="w-4 h-4 text-white animate-pulse" />
               </div>
             )}
           </div>
@@ -149,8 +191,8 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
               </>
             ) : isConnected ? (
               <>
-                <span className="w-2 h-2 bg-green-400 rounded-full" />
-                {formatDuration(callDuration)}
+                <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+                {isSpeaking ? "Speaking..." : "Listening..."} • {formatDuration(callDuration)}
               </>
             ) : (
               <>
@@ -164,10 +206,10 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         {/* Transcript area */}
         <div className="h-48 p-4 bg-muted/30 overflow-y-auto">
           {transcript.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-muted-foreground text-sm text-center">
+            <div className="h-full flex items-center justify-center text-muted-foreground text-sm text-center px-4">
               {isConnected 
-                ? "Listening... Start speaking!"
-                : "Tap the call button to connect with our AI counselor"}
+                ? "🎤 I'm listening! Start speaking..."
+                : "📞 Tap the green call button to connect with our AI counselor"}
             </div>
           ) : (
             <div className="space-y-2">
@@ -192,24 +234,11 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         <div className="p-6 flex items-center justify-center gap-4">
           {isConnected ? (
             <>
-              {/* Mute button */}
-              <Button
-                variant="outline"
-                size="icon"
-                className={cn(
-                  "h-14 w-14 rounded-full",
-                  isMuted && "bg-destructive/10 border-destructive text-destructive"
-                )}
-                onClick={toggleMute}
-              >
-                {isMuted ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
-              </Button>
-
               {/* End call button */}
               <Button
                 variant="destructive"
                 size="icon"
-                className="h-16 w-16 rounded-full"
+                className="h-16 w-16 rounded-full shadow-lg"
                 onClick={endCall}
               >
                 <PhoneOff className="h-7 w-7" />
@@ -231,11 +260,15 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
               {/* Start call button */}
               <Button
                 size="icon"
-                className="h-16 w-16 rounded-full bg-green-600 hover:bg-green-700"
+                className="h-16 w-16 rounded-full bg-green-600 hover:bg-green-700 shadow-lg"
                 onClick={startCall}
                 disabled={isConnecting}
               >
-                <Phone className="h-7 w-7" />
+                {isConnecting ? (
+                  <div className="w-7 h-7 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <Phone className="h-7 w-7" />
+                )}
               </Button>
             </>
           )}
@@ -244,7 +277,7 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         {/* Footer info */}
         <div className="px-6 pb-4 text-center text-xs text-muted-foreground">
           {isConnected 
-            ? "Speak naturally - I'm here to help with college admissions"
+            ? "🗣️ Speak naturally - I can hear you!"
             : "Free consultation • No signup required"
           }
         </div>

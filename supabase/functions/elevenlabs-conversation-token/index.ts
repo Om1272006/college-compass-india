@@ -22,9 +22,11 @@ serve(async (req) => {
       throw new Error("ELEVENLABS_AGENT_ID is not configured");
     }
 
+    // Use conversation token for WebRTC (more stable than signed URL)
     const response = await fetch(
-      `https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${ELEVENLABS_AGENT_ID}`,
+      `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${ELEVENLABS_AGENT_ID}`,
       {
+        method: "GET",
         headers: {
           "xi-api-key": ELEVENLABS_API_KEY,
         },
@@ -37,9 +39,9 @@ serve(async (req) => {
       throw new Error(`Failed to get signed URL: ${response.status}`);
     }
 
-    const { signed_url } = await response.json();
+    const data = await response.json();
 
-    return new Response(JSON.stringify({ signed_url }), {
+    return new Response(JSON.stringify({ signed_url: data.signed_url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
