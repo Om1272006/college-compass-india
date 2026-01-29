@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useConversation } from "@elevenlabs/react";
-import { Phone, PhoneOff, Mic, Volume2, MicOff } from "lucide-react";
+import { Phone, PhoneOff, Mic, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -17,10 +17,8 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
   const [callDuration, setCallDuration] = useState(0);
   const [transcript, setTranscript] = useState<string[]>([]);
   const [isMounted, setIsMounted] = useState(false);
-  const [isMicMuted, setIsMicMuted] = useState(false);
   const { toast } = useToast();
   const audioContextRef = useRef<AudioContext | null>(null);
-  const mediaStreamRef = useRef<MediaStream | null>(null);
 
   const conversation = useConversation({
     onConnect: () => {
@@ -30,12 +28,6 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
     onDisconnect: () => {
       console.log("Disconnected from agent");
       setCallDuration(0);
-      // Re-enable mic tracks on disconnect
-      if (mediaStreamRef.current) {
-        mediaStreamRef.current.getAudioTracks().forEach(track => {
-          track.enabled = true;
-        });
-      }
     },
     onMessage: (message) => {
       console.log("Message received:", message);
@@ -66,27 +58,8 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
     },
   });
 
-  // Auto-mute microphone when agent is speaking to prevent feedback loop
+  // Get isSpeaking from conversation
   const isSpeaking = conversation.isSpeaking;
-  
-  useEffect(() => {
-    if (mediaStreamRef.current) {
-      const tracks = mediaStreamRef.current.getAudioTracks();
-      if (isSpeaking) {
-        // Mute mic when agent speaks to prevent echo
-        tracks.forEach(track => {
-          track.enabled = false;
-        });
-        setIsMicMuted(true);
-      } else {
-        // Unmute mic when agent stops speaking
-        tracks.forEach(track => {
-          track.enabled = true;
-        });
-        setIsMicMuted(false);
-      }
-    }
-  }, [isSpeaking]);
 
   // Handle mounting state to avoid DOM conflicts
   useEffect(() => {
@@ -136,18 +109,17 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
         await audioContextRef.current.resume();
       }
 
-      // Request microphone with aggressive echo cancellation
-      const stream = await navigator.mediaDevices.getUserMedia({ 
+      // Request microphone with strong echo cancellation settings
+      // The browser + ElevenLabs Server VAD will handle filtering out AI voice
+      await navigator.mediaDevices.getUserMedia({ 
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
+          // Lower sample rate helps with echo cancellation
           sampleRate: 16000,
         } 
       });
-      
-      // Store stream reference for muting during agent speech
-      mediaStreamRef.current = stream;
 
       const { data, error } = await supabase.functions.invoke("elevenlabs-conversation-token");
 
@@ -178,14 +150,8 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
     } catch (e) {
       console.error("Error ending session:", e);
     }
-    // Clean up media stream
-    if (mediaStreamRef.current) {
-      mediaStreamRef.current.getTracks().forEach(track => track.stop());
-      mediaStreamRef.current = null;
-    }
     setCallDuration(0);
     setTranscript([]);
-    setIsMicMuted(false);
     onClose();
   }, [conversation, onClose]);
 
@@ -217,14 +183,9 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
                 <Volume2 className="w-4 h-4 text-white" />
               </div>
             )}
-            {isConnected && !isSpeaking && !isMicMuted && (
+            {isConnected && !isSpeaking && (
               <div className="absolute -bottom-1 -right-1 bg-blue-500 rounded-full p-1.5">
                 <Mic className="w-4 h-4 text-white animate-pulse" />
-              </div>
-            )}
-            {isConnected && isMicMuted && !isSpeaking && (
-              <div className="absolute -bottom-1 -right-1 bg-orange-500 rounded-full p-1.5">
-                <MicOff className="w-4 h-4 text-white" />
               </div>
             )}
           </div>
@@ -256,7 +217,7 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
           {transcript.length === 0 ? (
             <div className="h-full flex items-center justify-center text-muted-foreground text-sm text-center px-4">
               {isConnected 
-                ? "🎤 I'm listening! Start speaking..."
+                ? "🎤 I'm listening! Start speaking... (You can interrupt anytime)"
                 : "📞 Tap the green call button to connect with our AI counselor"}
             </div>
           ) : (
@@ -319,7 +280,7 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
 
         <div className="px-6 pb-4 text-center text-xs text-muted-foreground">
           {isConnected 
-            ? "🗣️ Speak naturally - I can hear you!"
+            ? "🗣️ Speak naturally - You can interrupt anytime!"
             : "Free consultation • No signup required"
           }
         </div>
