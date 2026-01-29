@@ -111,26 +111,29 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
 
       // Request microphone with strong echo cancellation settings
       // The browser + ElevenLabs Server VAD will handle filtering out AI voice
-      await navigator.mediaDevices.getUserMedia({ 
+      await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
-          // Lower sample rate helps with echo cancellation
+          channelCount: 1,
           sampleRate: 16000,
-        } 
+        },
       });
 
-      const { data, error } = await supabase.functions.invoke("elevenlabs-conversation-token");
+      const { data, error } = await supabase.functions.invoke(
+        "elevenlabs-conversation-token",
+      );
 
-      if (error || !data?.signed_url) {
-        throw new Error(error?.message || "Failed to get connection token");
+      if (error || !data?.token) {
+        throw new Error(error?.message || "Failed to get conversation token");
       }
 
-      console.log("Starting conversation with signed URL");
+      console.log("Starting conversation with WebRTC token");
 
       await conversation.startSession({
-        signedUrl: data.signed_url,
+        conversationToken: data.token,
+        connectionType: "webrtc",
       });
       
     } catch (error) {
