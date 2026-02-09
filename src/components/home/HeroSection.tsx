@@ -38,10 +38,8 @@ export function HeroSection() {
     <section className="relative overflow-hidden">
       {/* Scrolling College Collage Background */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-hero opacity-90 z-10" />
-        
         {/* Row 1 - scrolls left */}
-        <div className="absolute top-0 left-0 w-full h-1/2 overflow-hidden opacity-30">
+        <div className="absolute top-0 left-0 w-full h-1/2 overflow-hidden">
           <div className="flex gap-4 animate-scroll-left" style={{ width: "max-content" }}>
             {scrollImages.map((img, i) => (
               <img
@@ -56,7 +54,7 @@ export function HeroSection() {
         </div>
 
         {/* Row 2 - scrolls right (offset) */}
-        <div className="absolute bottom-0 left-0 w-full h-1/2 overflow-hidden opacity-20">
+        <div className="absolute bottom-0 left-0 w-full h-1/2 overflow-hidden">
           <div className="flex gap-4 animate-scroll-right" style={{ width: "max-content" }}>
             {[...scrollImages].reverse().map((img, i) => (
               <img
@@ -69,6 +67,9 @@ export function HeroSection() {
             ))}
           </div>
         </div>
+
+        {/* Overlay for text readability */}
+        <div className="absolute inset-0 bg-background/75 z-10" />
       </div>
 
       <div className="container mx-auto px-4 py-16 md:py-24 relative z-20">
