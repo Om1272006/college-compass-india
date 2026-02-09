@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Star, MapPin, Award, ArrowRight, ChevronRight } from "lucide-react";
+import { Star, MapPin, ArrowRight, ChevronRight } from "lucide-react";
+import { getCollegeImage } from "@/utils/collegeImages";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { colleges, formatCurrency } from "@/data/colleges";
@@ -33,8 +34,8 @@ export function TopCollegesSection() {
               to={`/college/${college.id}`}
               className="group bg-card rounded-xl border border-border overflow-hidden card-hover"
             >
-              {/* Image Placeholder with Rank Badge */}
-              <div className="relative h-40 bg-gradient-to-br from-primary/20 to-accent/20">
+              <div className="relative h-40 overflow-hidden">
+                <img src={getCollegeImage(college.id)} alt={college.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                 <div className="absolute top-3 left-3">
                   <Badge className="bg-primary text-primary-foreground font-bold">
                     #{index + 1}
@@ -43,9 +44,6 @@ export function TopCollegesSection() {
                 <div className="absolute bottom-3 right-3 flex items-center gap-1 bg-card/90 backdrop-blur px-2 py-1 rounded-full text-sm">
                   <Star className="w-4 h-4 text-accent fill-accent" />
                   <span className="font-semibold">{college.rating}</span>
-                </div>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Award className="w-16 h-16 text-primary/30" />
                 </div>
               </div>
 

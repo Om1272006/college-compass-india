@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { colleges, states, formatCurrency, College } from "@/data/colleges";
 import { Search, Filter, Star, MapPin, ChevronRight, X, SlidersHorizontal } from "lucide-react";
+import { getCollegeImage } from "@/utils/collegeImages";
 
 export default function Colleges() {
   const [searchParams] = useSearchParams();
@@ -276,9 +277,9 @@ function CollegeCard({ college, rank }: { college: College; rank: number }) {
       className="block bg-card rounded-xl border border-border p-5 card-hover group"
     >
       <div className="flex flex-col md:flex-row gap-5">
-        {/* College Image/Logo */}
-        <div className="w-full md:w-32 h-24 bg-secondary rounded-lg flex items-center justify-center flex-shrink-0">
-          <span className="text-3xl font-bold text-primary/30">#{rank}</span>
+        {/* College Image */}
+        <div className="w-full md:w-32 h-24 rounded-lg overflow-hidden flex-shrink-0">
+          <img src={getCollegeImage(college.id)} alt={college.name} className="w-full h-full object-cover" />
         </div>
 
         {/* Content */}
