@@ -53,7 +53,7 @@ export function Header() {
           <div className="flex items-center gap-4">
             
             <span className="hidden sm:inline">|</span>
-            <span className="hidden sm:inline">info@aarambhveda.com</span>
+            <span className="hidden sm:inline">Mirzapur, Uttar Pradesh | info@aarambhveda.com</span>
           </div>
           <div className="flex items-center gap-3">
             <Link to="/login" className="hover:underline">Student Login</Link>
