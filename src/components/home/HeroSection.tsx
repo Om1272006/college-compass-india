@@ -4,12 +4,21 @@ import { Search, GraduationCap, Building, BookOpen, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+import college1 from "@/assets/college-1.jpg";
+import college2 from "@/assets/college-2.jpg";
+import college3 from "@/assets/college-3.jpg";
+import college4 from "@/assets/college-4.jpg";
+import college5 from "@/assets/college-5.jpg";
+import college6 from "@/assets/college-6.jpg";
+
 const stats = [
   { icon: Building, value: "15,000+", label: "Colleges Listed" },
   { icon: BookOpen, value: "500+", label: "Courses Available" },
   { icon: Users, value: "2M+", label: "Students Helped" },
   { icon: GraduationCap, value: "50+", label: "Entrance Exams" },
 ];
+
+const collegeImages = [college1, college2, college3, college4, college5, college6];
 
 export function HeroSection() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -22,15 +31,47 @@ export function HeroSection() {
     }
   };
 
+  // Duplicate images for seamless infinite loop
+  const scrollImages = [...collegeImages, ...collegeImages];
+
   return (
-    <section className="relative bg-gradient-hero overflow-hidden">
-      {/* Decorative Elements */}
+    <section className="relative overflow-hidden">
+      {/* Scrolling College Collage Background */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-accent/10 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-hero opacity-90 z-10" />
+        
+        {/* Row 1 - scrolls left */}
+        <div className="absolute top-0 left-0 w-full h-1/2 overflow-hidden opacity-30">
+          <div className="flex gap-4 animate-scroll-left" style={{ width: "max-content" }}>
+            {scrollImages.map((img, i) => (
+              <img
+                key={`row1-${i}`}
+                src={img}
+                alt="College campus"
+                className="h-[300px] w-[450px] object-cover rounded-2xl flex-shrink-0"
+                loading="lazy"
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Row 2 - scrolls right (offset) */}
+        <div className="absolute bottom-0 left-0 w-full h-1/2 overflow-hidden opacity-20">
+          <div className="flex gap-4 animate-scroll-right" style={{ width: "max-content" }}>
+            {[...scrollImages].reverse().map((img, i) => (
+              <img
+                key={`row2-${i}`}
+                src={img}
+                alt="College campus"
+                className="h-[300px] w-[450px] object-cover rounded-2xl flex-shrink-0"
+                loading="lazy"
+              />
+            ))}
+          </div>
+        </div>
       </div>
 
-      <div className="container mx-auto px-4 py-16 md:py-24 relative">
+      <div className="container mx-auto px-4 py-16 md:py-24 relative z-20">
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
           <div className="inline-flex items-center gap-2 bg-secondary px-4 py-1.5 rounded-full text-sm font-medium text-secondary-foreground mb-6 animate-fade-in">
@@ -85,7 +126,7 @@ export function HeroSection() {
           {/* Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 animate-fade-in">
             {stats.map((stat) => (
-              <div key={stat.label} className="text-center p-4">
+              <div key={stat.label} className="text-center p-4 bg-card/80 backdrop-blur-sm rounded-xl">
                 <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center mx-auto mb-3">
                   <stat.icon className="w-6 h-6 text-primary" />
                 </div>
