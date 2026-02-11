@@ -14,7 +14,87 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      colleges: {
+        Row: {
+          address: string | null
+          admission_exams: string[] | null
+          approvals: string[] | null
+          avg_fees: number | null
+          avg_package: number | null
+          campus_area: number | null
+          category: string | null
+          city: string | null
+          code: string | null
+          courses: string[] | null
+          created_at: string
+          description: string | null
+          established: number | null
+          highest_package: number | null
+          id: number
+          image_url: string | null
+          infrastructure: string[] | null
+          name: string
+          pincode: string | null
+          rating: number | null
+          state: string | null
+          top_recruiters: string[] | null
+          type: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          admission_exams?: string[] | null
+          approvals?: string[] | null
+          avg_fees?: number | null
+          avg_package?: number | null
+          campus_area?: number | null
+          category?: string | null
+          city?: string | null
+          code?: string | null
+          courses?: string[] | null
+          created_at?: string
+          description?: string | null
+          established?: number | null
+          highest_package?: number | null
+          id?: number
+          image_url?: string | null
+          infrastructure?: string[] | null
+          name: string
+          pincode?: string | null
+          rating?: number | null
+          state?: string | null
+          top_recruiters?: string[] | null
+          type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          admission_exams?: string[] | null
+          approvals?: string[] | null
+          avg_fees?: number | null
+          avg_package?: number | null
+          campus_area?: number | null
+          category?: string | null
+          city?: string | null
+          code?: string | null
+          courses?: string[] | null
+          created_at?: string
+          description?: string | null
+          established?: number | null
+          highest_package?: number | null
+          id?: number
+          image_url?: string | null
+          infrastructure?: string[] | null
+          name?: string
+          pincode?: string | null
+          rating?: number | null
+          state?: string | null
+          top_recruiters?: string[] | null
+          type?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
