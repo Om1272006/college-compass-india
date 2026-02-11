@@ -25,12 +25,13 @@ export default function AdminLogin() {
     }
     setLoading(true);
     const { error } = await signIn(email, password);
-    await logLoginAttempt(email, !error);
-    setLoading(false);
-
+    logLoginAttempt(email, !error).catch(() => {});
+    
     if (error) {
+      setLoading(false);
       toast({ title: "Login failed", description: error.message, variant: "destructive" });
     }
+    // If no error, the useEffect below will handle navigation once isAdmin becomes true
   };
 
   // Navigate to admin once roles are loaded after sign-in
