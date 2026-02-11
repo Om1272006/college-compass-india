@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { AdminLayout } from "@/components/admin/AdminLayout";
+// Unified dashboard - no AdminLayout wrapper needed
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -88,7 +88,7 @@ export default function AdminBulkImport() {
   const sampleCSV = "name,city,state,type,category,established,avg_fees,rating\nExample College,Mumbai,Maharashtra,Private,Engineering,2000,500000,4.0";
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-4 max-w-3xl">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Bulk Import</h1>
@@ -152,6 +152,6 @@ export default function AdminBulkImport() {
           </Card>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

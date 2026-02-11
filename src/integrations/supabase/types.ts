@@ -83,6 +83,105 @@ export type Database = {
         }
         Relationships: []
       }
+      banners: {
+        Row: {
+          created_at: string
+          end_date: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean | null
+          link_url: string | null
+          position: string | null
+          sort_order: number | null
+          start_date: string | null
+          subtitle: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          link_url?: string | null
+          position?: string | null
+          sort_order?: number | null
+          start_date?: string | null
+          subtitle?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean | null
+          link_url?: string | null
+          position?: string | null
+          sort_order?: number | null
+          start_date?: string | null
+          subtitle?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      blogs: {
+        Row: {
+          author_id: string | null
+          category: string | null
+          content: string | null
+          cover_image: string | null
+          created_at: string
+          excerpt: string | null
+          id: string
+          meta_description: string | null
+          meta_title: string | null
+          published_at: string | null
+          slug: string | null
+          status: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id?: string | null
+          category?: string | null
+          content?: string | null
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          published_at?: string | null
+          slug?: string | null
+          status?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          category?: string | null
+          content?: string | null
+          cover_image?: string | null
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          published_at?: string | null
+          slug?: string | null
+          status?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       college_versions: {
         Row: {
           change_summary: string | null
@@ -292,6 +391,66 @@ export type Database = {
         }
         Relationships: []
       }
+      courses: {
+        Row: {
+          avg_fees: number | null
+          career_options: string[] | null
+          created_at: string
+          degree_type: string | null
+          description: string | null
+          duration: string | null
+          eligibility: string | null
+          id: string
+          is_popular: boolean | null
+          meta_description: string | null
+          meta_title: string | null
+          name: string
+          slug: string | null
+          status: string | null
+          stream: string | null
+          top_colleges: string[] | null
+          updated_at: string
+        }
+        Insert: {
+          avg_fees?: number | null
+          career_options?: string[] | null
+          created_at?: string
+          degree_type?: string | null
+          description?: string | null
+          duration?: string | null
+          eligibility?: string | null
+          id?: string
+          is_popular?: boolean | null
+          meta_description?: string | null
+          meta_title?: string | null
+          name: string
+          slug?: string | null
+          status?: string | null
+          stream?: string | null
+          top_colleges?: string[] | null
+          updated_at?: string
+        }
+        Update: {
+          avg_fees?: number | null
+          career_options?: string[] | null
+          created_at?: string
+          degree_type?: string | null
+          description?: string | null
+          duration?: string | null
+          eligibility?: string | null
+          id?: string
+          is_popular?: boolean | null
+          meta_description?: string | null
+          meta_title?: string | null
+          name?: string
+          slug?: string | null
+          status?: string | null
+          stream?: string | null
+          top_colleges?: string[] | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       erp_attendance: {
         Row: {
           check_in: string
@@ -428,6 +587,81 @@ export type Database = {
           phone?: string | null
           source?: string | null
           status?: Database["public"]["Enums"]["lead_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      exams: {
+        Row: {
+          conducting_body: string | null
+          created_at: string
+          description: string | null
+          eligibility: string | null
+          exam_date: string | null
+          exam_pattern: string | null
+          frequency: string | null
+          full_name: string | null
+          id: string
+          is_popular: boolean | null
+          meta_description: string | null
+          meta_title: string | null
+          mode: string | null
+          name: string
+          official_website: string | null
+          preparation_tips: string | null
+          registration_end: string | null
+          registration_start: string | null
+          slug: string | null
+          status: string | null
+          syllabus: string | null
+          updated_at: string
+        }
+        Insert: {
+          conducting_body?: string | null
+          created_at?: string
+          description?: string | null
+          eligibility?: string | null
+          exam_date?: string | null
+          exam_pattern?: string | null
+          frequency?: string | null
+          full_name?: string | null
+          id?: string
+          is_popular?: boolean | null
+          meta_description?: string | null
+          meta_title?: string | null
+          mode?: string | null
+          name: string
+          official_website?: string | null
+          preparation_tips?: string | null
+          registration_end?: string | null
+          registration_start?: string | null
+          slug?: string | null
+          status?: string | null
+          syllabus?: string | null
+          updated_at?: string
+        }
+        Update: {
+          conducting_body?: string | null
+          created_at?: string
+          description?: string | null
+          eligibility?: string | null
+          exam_date?: string | null
+          exam_pattern?: string | null
+          frequency?: string | null
+          full_name?: string | null
+          id?: string
+          is_popular?: boolean | null
+          meta_description?: string | null
+          meta_title?: string | null
+          mode?: string | null
+          name?: string
+          official_website?: string | null
+          preparation_tips?: string | null
+          registration_end?: string | null
+          registration_start?: string | null
+          slug?: string | null
+          status?: string | null
+          syllabus?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -836,6 +1070,54 @@ export type Database = {
           },
         ]
       }
+      seo_settings: {
+        Row: {
+          canonical_url: string | null
+          created_at: string
+          id: string
+          meta_description: string | null
+          meta_title: string | null
+          noindex: boolean | null
+          og_description: string | null
+          og_image: string | null
+          og_title: string | null
+          page_path: string
+          schema_markup: Json | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          canonical_url?: string | null
+          created_at?: string
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          noindex?: boolean | null
+          og_description?: string | null
+          og_image?: string | null
+          og_title?: string | null
+          page_path: string
+          schema_markup?: Json | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          canonical_url?: string | null
+          created_at?: string
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          noindex?: boolean | null
+          og_description?: string | null
+          og_image?: string | null
+          og_title?: string | null
+          page_path?: string
+          schema_markup?: Json | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       slug_redirects: {
         Row: {
           created_at: string
@@ -857,6 +1139,48 @@ export type Database = {
           id?: string
           new_slug?: string
           old_slug?: string
+        }
+        Relationships: []
+      }
+      testimonials: {
+        Row: {
+          avatar_url: string | null
+          company: string | null
+          content: string
+          created_at: string
+          id: string
+          is_featured: boolean | null
+          is_visible: boolean | null
+          name: string
+          rating: number | null
+          role: string | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          company?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          is_featured?: boolean | null
+          is_visible?: boolean | null
+          name: string
+          rating?: number | null
+          role?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          company?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          is_featured?: boolean | null
+          is_visible?: boolean | null
+          name?: string
+          rating?: number | null
+          role?: string | null
+          updated_at?: string
         }
         Relationships: []
       }

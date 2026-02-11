@@ -1,4 +1,4 @@
-import { AdminLayout } from "@/components/admin/AdminLayout";
+// Unified dashboard - no AdminLayout wrapper needed
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -51,7 +51,7 @@ export default function AdminNotifications() {
   const unreadCount = notifications?.filter(n => !n.is_read).length || 0;
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -102,6 +102,6 @@ export default function AdminNotifications() {
           )}
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }

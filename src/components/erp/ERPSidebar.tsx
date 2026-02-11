@@ -1,18 +1,30 @@
 import {
   LayoutDashboard, Database, Phone, Calendar, ClipboardList,
-  Users, UserPlus, BarChart3, History, Shield, Eye, X
+  Users, UserPlus, BarChart3, History, Shield, Eye, X,
+  GraduationCap, BookOpen, FileText, MessageSquare, Image, Settings,
+  Bell, Upload, ImageIcon, Megaphone, Search as SearchIcon
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 
-const mainMenu = [
+const salesMenu = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard, end: true },
   { title: "Today's Data", url: "/dashboard/todays-data", icon: Database },
   { title: "Leads", url: "/dashboard/leads", icon: Phone },
-  { title: "Attendance", url: "/dashboard/attendance", icon: Calendar },
   { title: "Call Logs", url: "/dashboard/calls", icon: ClipboardList },
+  { title: "Attendance", url: "/dashboard/attendance", icon: Calendar },
+];
+
+const contentMenu = [
+  { title: "Colleges", url: "/dashboard/colleges", icon: GraduationCap },
+  { title: "Courses", url: "/dashboard/courses", icon: BookOpen },
+  { title: "Exams", url: "/dashboard/exams", icon: FileText },
+  { title: "Blogs", url: "/dashboard/blogs", icon: FileText },
+  { title: "Testimonials", url: "/dashboard/testimonials", icon: MessageSquare },
+  { title: "Banners", url: "/dashboard/banners", icon: Megaphone },
+  { title: "Media Library", url: "/dashboard/media", icon: ImageIcon },
 ];
 
 const adminMenu = [
@@ -20,8 +32,11 @@ const adminMenu = [
   { title: "Invite User", url: "/dashboard/invite", icon: UserPlus },
   { title: "Analytics", url: "/dashboard/analytics", icon: BarChart3 },
   { title: "Audit Logs", url: "/dashboard/audit", icon: History },
+  { title: "SEO Settings", url: "/dashboard/seo", icon: SearchIcon },
+  { title: "Notifications", url: "/dashboard/notifications", icon: Bell },
+  { title: "Bulk Import", url: "/dashboard/bulk-import", icon: Upload },
   { title: "Security", url: "/dashboard/security", icon: Shield },
-  { title: "Control Room", url: "/dashboard/control-room", icon: Eye },
+  { title: "System", url: "/dashboard/system", icon: Settings },
 ];
 
 interface ERPSidebarProps {
@@ -33,11 +48,11 @@ export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
   const { hasRole } = useAuth();
   const isErpAdmin = hasRole("admin") || hasRole("super_admin");
 
-  const renderLink = (item: typeof mainMenu[0], end?: boolean) => (
+  const renderLink = (item: typeof salesMenu[0]) => (
     <NavLink
       key={item.url}
       to={item.url}
-      end={item.end || end}
+      end={item.end || false}
       onClick={onClose}
       className={({ isActive }) =>
         cn(
@@ -53,57 +68,47 @@ export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
     </NavLink>
   );
 
+  const renderSection = (label: string, items: typeof salesMenu) => (
+    <div>
+      <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
+        {label}
+      </p>
+      <div className="space-y-1">
+        {items.map((item) => renderLink(item))}
+      </div>
+    </div>
+  );
+
   const sidebarContent = (
     <div className="flex flex-col h-full bg-sidebar">
-      {/* Logo */}
       <div className="px-4 py-5 border-b border-sidebar-border">
         <div className="flex items-center gap-3">
           <img src={logo} alt="Logo" className="h-9 w-9 rounded-lg" />
           <div className="min-w-0">
             <h1 className="text-sm font-bold text-sidebar-foreground truncate">Aarambhaveda</h1>
-            <p className="text-[10px] text-sidebar-foreground/40 uppercase tracking-wider">Enterprise Portal</p>
+            <p className="text-[10px] text-sidebar-foreground/40 uppercase tracking-wider">Unified Portal</p>
           </div>
         </div>
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        <div>
-          <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
-            Main Menu
-          </p>
-          <div className="space-y-1">
-            {mainMenu.map((item) => renderLink(item))}
-          </div>
-        </div>
-
-        {isErpAdmin && (
-          <div>
-            <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
-              Administration
-            </p>
-            <div className="space-y-1">
-              {adminMenu.map((item) => renderLink(item))}
-            </div>
-          </div>
-        )}
+        {renderSection("Sales & CRM", salesMenu)}
+        {isErpAdmin && renderSection("Content Management", contentMenu)}
+        {isErpAdmin && renderSection("Administration", adminMenu)}
       </nav>
 
-      {/* Version */}
       <div className="px-4 py-3 border-t border-sidebar-border">
-        <p className="text-[10px] text-sidebar-foreground/25">v1.0.0 • Aarambhaveda ERP</p>
+        <p className="text-[10px] text-sidebar-foreground/25">v2.0.0 • Aarambhaveda Portal</p>
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Desktop sidebar */}
       <aside className="hidden lg:flex w-64 shrink-0 h-screen sticky top-0">
         {sidebarContent}
       </aside>
 
-      {/* Mobile overlay */}
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/60" onClick={onClose} />
