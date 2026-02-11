@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { AIAssistantButton } from "@/components/assistant/AIAssistantButton";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
+import { ProtectedERPRoute } from "@/components/erp/ProtectedERPRoute";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Colleges from "./pages/Colleges";
@@ -29,6 +30,16 @@ import AdminMediaLibrary from "./pages/admin/AdminMediaLibrary";
 import AdminNotifications from "./pages/admin/AdminNotifications";
 import AdminBulkImport from "./pages/admin/AdminBulkImport";
 import AdminPlaceholder from "./pages/admin/AdminPlaceholder";
+import ERPLogin from "./pages/erp/ERPLogin";
+import ERPDashboard from "./pages/erp/ERPDashboard";
+import TodaysData from "./pages/erp/TodaysData";
+import LeadsPage from "./pages/erp/LeadsPage";
+import CallLogsPage from "./pages/erp/CallLogsPage";
+import AttendancePage from "./pages/erp/AttendancePage";
+import ProfilePage from "./pages/erp/ProfilePage";
+import TeamPage from "./pages/erp/TeamPage";
+import InviteUserPage from "./pages/erp/InviteUserPage";
+import ERPPlaceholder from "./pages/erp/ERPPlaceholder";
 
 const queryClient = new QueryClient();
 
@@ -51,9 +62,28 @@ const App = () => (
             <Route path="/exams/:slug" element={<ExamDetail />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-            <Route path="/dashboard" element={<Dashboard />} />
 
-            {/* Admin Routes */}
+            {/* ERP Login */}
+            <Route path="/erp/login" element={<ERPLogin />} />
+
+            {/* ERP Dashboard Routes */}
+            <Route path="/dashboard" element={<ProtectedERPRoute><ERPDashboard /></ProtectedERPRoute>} />
+            <Route path="/dashboard/todays-data" element={<ProtectedERPRoute><TodaysData /></ProtectedERPRoute>} />
+            <Route path="/dashboard/leads" element={<ProtectedERPRoute><LeadsPage /></ProtectedERPRoute>} />
+            <Route path="/dashboard/calls" element={<ProtectedERPRoute><CallLogsPage /></ProtectedERPRoute>} />
+            <Route path="/dashboard/attendance" element={<ProtectedERPRoute><AttendancePage /></ProtectedERPRoute>} />
+            <Route path="/dashboard/profile" element={<ProtectedERPRoute><ProfilePage /></ProtectedERPRoute>} />
+
+            {/* ERP Admin Routes */}
+            <Route path="/dashboard/team" element={<ProtectedERPRoute adminOnly><TeamPage /></ProtectedERPRoute>} />
+            <Route path="/dashboard/team/:userId" element={<ProtectedERPRoute adminOnly><ERPPlaceholder title="Team Member Detail" /></ProtectedERPRoute>} />
+            <Route path="/dashboard/invite" element={<ProtectedERPRoute adminOnly><InviteUserPage /></ProtectedERPRoute>} />
+            <Route path="/dashboard/analytics" element={<ProtectedERPRoute adminOnly><ERPPlaceholder title="Analytics" /></ProtectedERPRoute>} />
+            <Route path="/dashboard/audit" element={<ProtectedERPRoute adminOnly><ERPPlaceholder title="Audit Logs" /></ProtectedERPRoute>} />
+            <Route path="/dashboard/security" element={<ProtectedERPRoute adminOnly><ERPPlaceholder title="Security" /></ProtectedERPRoute>} />
+            <Route path="/dashboard/control-room" element={<ProtectedERPRoute adminOnly><ERPPlaceholder title="Control Room" /></ProtectedERPRoute>} />
+
+            {/* Legacy Admin Routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
             <Route path="/admin/colleges" element={<ProtectedAdminRoute><AdminColleges /></ProtectedAdminRoute>} />

@@ -1,55 +1,54 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Aarambh Veda - Education Portal Design System
-   Theme: Orange/Saffron & White - Inspired by Indian education portals
+/* Aarambhaveda ERP - Enterprise Sales Team Management
+   Theme: Deep Navy Blue & Teal - Professional Enterprise Design
 */
 
 @layer base {
   :root {
-    /* Main Colors - Orange/Saffron Theme */
-    --background: 30 100% 99%;
-    --foreground: 20 14% 15%;
+    --background: 210 20% 98%;
+    --foreground: 213 52% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 20 14% 15%;
+    --card-foreground: 213 52% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 20 14% 15%;
+    --popover-foreground: 213 52% 15%;
 
-    /* Primary - Deep Orange/Saffron */
-    --primary: 24 95% 53%;
+    /* Primary - Deep Navy Blue #1e3a5f */
+    --primary: 213 52% 25%;
     --primary-foreground: 0 0% 100%;
 
-    /* Secondary - Light Orange Tint */
-    --secondary: 30 100% 96%;
-    --secondary-foreground: 24 95% 40%;
+    /* Secondary */
+    --secondary: 210 20% 95%;
+    --secondary-foreground: 213 52% 25%;
 
-    /* Muted - Warm Gray */
-    --muted: 30 20% 96%;
-    --muted-foreground: 20 10% 45%;
+    /* Muted */
+    --muted: 210 15% 95%;
+    --muted-foreground: 213 15% 45%;
 
-    /* Accent - Golden Yellow */
-    --accent: 43 96% 56%;
-    --accent-foreground: 20 14% 15%;
+    /* Accent - Teal #2d9596 */
+    --accent: 181 53% 38%;
+    --accent-foreground: 0 0% 100%;
 
-    /* Success - Green for ratings/verified */
+    /* Success */
     --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 30% 90%;
-    --input: 30 30% 90%;
-    --ring: 24 95% 53%;
+    --border: 210 20% 90%;
+    --input: 210 20% 90%;
+    --ring: 181 53% 38%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;
 
-    /* Custom Orange Palette */
+    /* Orange palette (legacy compat) */
     --orange-50: 30 100% 97%;
     --orange-100: 30 100% 94%;
     --orange-200: 28 100% 86%;
@@ -61,65 +60,64 @@
     --orange-800: 18 80% 30%;
     --orange-900: 16 75% 22%;
 
-    /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(24 95% 53%) 0%, hsl(36 100% 50%) 100%);
-    --gradient-hero: linear-gradient(180deg, hsl(30 100% 98%) 0%, hsl(30 60% 95%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(30 40% 98%) 100%);
+    /* ERP Specific */
+    --erp-navy: 213 52% 25%;
+    --erp-teal: 181 53% 38%;
+    --erp-sidebar: 213 52% 12%;
+    --erp-sidebar-hover: 213 52% 18%;
+    --erp-sidebar-active: 181 53% 38%;
 
-    /* Shadows */
-    --shadow-sm: 0 1px 2px 0 hsl(24 30% 20% / 0.05);
-    --shadow-md: 0 4px 6px -1px hsl(24 30% 20% / 0.1), 0 2px 4px -2px hsl(24 30% 20% / 0.1);
-    --shadow-lg: 0 10px 15px -3px hsl(24 30% 20% / 0.1), 0 4px 6px -4px hsl(24 30% 20% / 0.1);
-    --shadow-xl: 0 20px 25px -5px hsl(24 30% 20% / 0.1), 0 8px 10px -6px hsl(24 30% 20% / 0.1);
-    --shadow-orange: 0 10px 30px -10px hsl(24 95% 53% / 0.35);
-
-    --sidebar-background: 30 100% 99%;
-    --sidebar-foreground: 20 14% 25%;
-    --sidebar-primary: 24 95% 53%;
+    --sidebar-background: 213 52% 12%;
+    --sidebar-foreground: 210 20% 80%;
+    --sidebar-primary: 181 53% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 30 100% 96%;
-    --sidebar-accent-foreground: 24 95% 40%;
-    --sidebar-border: 30 30% 90%;
-    --sidebar-ring: 24 95% 53%;
+    --sidebar-accent: 181 53% 38%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 213 52% 18%;
+    --sidebar-ring: 181 53% 38%;
   }
 
   .dark {
-    --background: 20 14% 8%;
-    --foreground: 30 20% 95%;
+    --background: 213 52% 6%;
+    --foreground: 210 20% 95%;
 
-    --card: 20 14% 12%;
-    --card-foreground: 30 20% 95%;
+    --card: 213 52% 10%;
+    --card-foreground: 210 20% 95%;
 
-    --popover: 20 14% 12%;
-    --popover-foreground: 30 20% 95%;
+    --popover: 213 52% 10%;
+    --popover-foreground: 210 20% 95%;
 
-    --primary: 24 95% 55%;
+    --primary: 181 53% 45%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 20 14% 18%;
-    --secondary-foreground: 30 100% 90%;
+    --secondary: 213 52% 15%;
+    --secondary-foreground: 210 20% 90%;
 
-    --muted: 20 14% 18%;
-    --muted-foreground: 30 15% 60%;
+    --muted: 213 52% 15%;
+    --muted-foreground: 210 15% 55%;
 
-    --accent: 43 96% 56%;
-    --accent-foreground: 20 14% 10%;
+    --accent: 181 53% 38%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 62.8% 50%;
+    --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 20 14% 20%;
-    --input: 20 14% 20%;
-    --ring: 24 95% 55%;
+    --border: 213 52% 18%;
+    --input: 213 52% 18%;
+    --ring: 181 53% 45%;
 
-    --sidebar-background: 20 14% 10%;
-    --sidebar-foreground: 30 20% 90%;
-    --sidebar-primary: 24 95% 55%;
+    --erp-sidebar: 213 52% 8%;
+    --erp-sidebar-hover: 213 52% 14%;
+    --erp-sidebar-active: 181 53% 35%;
+
+    --sidebar-background: 213 52% 8%;
+    --sidebar-foreground: 210 20% 80%;
+    --sidebar-primary: 181 53% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 20 14% 18%;
-    --sidebar-accent-foreground: 30 100% 90%;
-    --sidebar-border: 20 14% 18%;
-    --sidebar-ring: 24 95% 55%;
+    --sidebar-accent: 181 53% 35%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 213 52% 14%;
+    --sidebar-ring: 181 53% 45%;
   }
 }
 
@@ -129,12 +127,12 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Poppins', sans-serif;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', 'Poppins', sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Inter', 'Poppins', sans-serif;
     @apply font-semibold tracking-tight;
   }
 
@@ -146,19 +144,53 @@
 @layer utilities {
   .text-gradient {
     @apply bg-clip-text text-transparent;
-    background-image: var(--gradient-primary);
+    background-image: linear-gradient(135deg, hsl(213 52% 25%) 0%, hsl(181 53% 38%) 100%);
   }
 
   .bg-gradient-primary {
-    background-image: var(--gradient-primary);
+    background-image: linear-gradient(135deg, hsl(213 52% 25%) 0%, hsl(181 53% 38%) 100%);
   }
 
   .bg-gradient-hero {
-    background-image: var(--gradient-hero);
+    background-image: linear-gradient(180deg, hsl(210 20% 98%) 0%, hsl(210 15% 95%) 100%);
   }
 
-  .shadow-orange {
-    box-shadow: var(--shadow-orange);
+  /* Space theme animations for login */
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes shoot {
+    0% { transform: translateX(0) translateY(0); opacity: 1; }
+    100% { transform: translateX(300px) translateY(300px); opacity: 0; }
+  }
+
+  @keyframes nebula-drift {
+    0% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+    50% { transform: translate(30px, -20px) scale(1.1); opacity: 0.5; }
+    100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .animate-twinkle {
+    animation: twinkle var(--tw-duration, 3s) ease-in-out infinite;
+  }
+
+  .animate-shoot {
+    animation: shoot 1.5s ease-out forwards;
+  }
+
+  .animate-nebula {
+    animation: nebula-drift 8s ease-in-out infinite;
+  }
+
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
   }
 
   .card-hover {
@@ -167,16 +199,7 @@
 
   .card-hover:hover {
     @apply -translate-y-1;
-    box-shadow: var(--shadow-xl);
-  }
-
-  .animate-float {
-    animation: float 3s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+    box-shadow: 0 20px 25px -5px hsl(213 52% 25% / 0.1), 0 8px 10px -6px hsl(213 52% 25% / 0.1);
   }
 
   .line-clamp-2 {
@@ -193,7 +216,6 @@
     overflow: hidden;
   }
 
-  /* Scrolling collage animations */
   @keyframes scroll-left {
     0% { transform: translateX(0); }
     100% { transform: translateX(-50%); }
@@ -212,16 +234,6 @@
     animation: scroll-right 35s linear infinite;
   }
 
-  @media (max-width: 768px) {
-    .animate-scroll-left {
-      animation: scroll-left 45s linear infinite;
-    }
-    .animate-scroll-right {
-      animation: scroll-right 50s linear infinite;
-    }
-  }
-
-  /* Footer scroll-triggered animation */
   .animate-on-scroll {
     opacity: 0;
     transform: translateY(30px);
