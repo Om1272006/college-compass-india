@@ -16,8 +16,11 @@ export type Database = {
     Tables: {
       colleges: {
         Row: {
+          accreditation: string | null
           address: string | null
           admission_exams: string[] | null
+          admission_process: string | null
+          affiliation: string | null
           approvals: string[] | null
           avg_fees: number | null
           avg_package: number | null
@@ -27,23 +30,34 @@ export type Database = {
           code: string | null
           courses: string[] | null
           created_at: string
+          cutoff_details: Json | null
           description: string | null
           established: number | null
+          faqs: Json | null
+          gallery: string[] | null
           highest_package: number | null
           id: number
           image_url: string | null
           infrastructure: string[] | null
+          is_featured: boolean | null
+          meta_description: string | null
+          meta_title: string | null
           name: string
           pincode: string | null
+          prospectus_url: string | null
           rating: number | null
+          slug: string | null
           state: string | null
           top_recruiters: string[] | null
           type: string | null
           updated_at: string
         }
         Insert: {
+          accreditation?: string | null
           address?: string | null
           admission_exams?: string[] | null
+          admission_process?: string | null
+          affiliation?: string | null
           approvals?: string[] | null
           avg_fees?: number | null
           avg_package?: number | null
@@ -53,23 +67,34 @@ export type Database = {
           code?: string | null
           courses?: string[] | null
           created_at?: string
+          cutoff_details?: Json | null
           description?: string | null
           established?: number | null
+          faqs?: Json | null
+          gallery?: string[] | null
           highest_package?: number | null
           id?: number
           image_url?: string | null
           infrastructure?: string[] | null
+          is_featured?: boolean | null
+          meta_description?: string | null
+          meta_title?: string | null
           name: string
           pincode?: string | null
+          prospectus_url?: string | null
           rating?: number | null
+          slug?: string | null
           state?: string | null
           top_recruiters?: string[] | null
           type?: string | null
           updated_at?: string
         }
         Update: {
+          accreditation?: string | null
           address?: string | null
           admission_exams?: string[] | null
+          admission_process?: string | null
+          affiliation?: string | null
           approvals?: string[] | null
           avg_fees?: number | null
           avg_package?: number | null
@@ -79,19 +104,123 @@ export type Database = {
           code?: string | null
           courses?: string[] | null
           created_at?: string
+          cutoff_details?: Json | null
           description?: string | null
           established?: number | null
+          faqs?: Json | null
+          gallery?: string[] | null
           highest_package?: number | null
           id?: number
           image_url?: string | null
           infrastructure?: string[] | null
+          is_featured?: boolean | null
+          meta_description?: string | null
+          meta_title?: string | null
           name?: string
           pincode?: string | null
+          prospectus_url?: string | null
           rating?: number | null
+          slug?: string | null
           state?: string | null
           top_recruiters?: string[] | null
           type?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      leads: {
+        Row: {
+          assigned_to: string | null
+          city: string | null
+          course_interest: string | null
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          source_page: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          city?: string | null
+          course_interest?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          source_page?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          city?: string | null
+          course_interest?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          source_page?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          email: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -100,10 +229,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role:
+        | "super_admin"
+        | "content_manager"
+        | "seo_manager"
+        | "lead_manager"
+        | "editor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -230,6 +371,14 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: [
+        "super_admin",
+        "content_manager",
+        "seo_manager",
+        "lead_manager",
+        "editor",
+      ],
+    },
   },
 } as const
