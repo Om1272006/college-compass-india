@@ -292,6 +292,182 @@ export type Database = {
         }
         Relationships: []
       }
+      erp_attendance: {
+        Row: {
+          check_in: string
+          check_out: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          check_in?: string
+          check_out?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          check_in?: string
+          check_out?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      erp_call_logs: {
+        Row: {
+          created_at: string
+          duration_minutes: number | null
+          duration_seconds: number | null
+          id: string
+          lead_id: string | null
+          notes: string | null
+          outcome: Database["public"]["Enums"]["call_outcome"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration_minutes?: number | null
+          duration_seconds?: number | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          outcome: Database["public"]["Enums"]["call_outcome"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          duration_minutes?: number | null
+          duration_seconds?: number | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          outcome?: Database["public"]["Enums"]["call_outcome"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erp_call_logs_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "erp_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      erp_leads: {
+        Row: {
+          assigned_to: string | null
+          call_count: number | null
+          company: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          follow_up_date: string | null
+          id: string
+          inactivity_days: number | null
+          is_complete: boolean | null
+          last_activity_at: string | null
+          last_call_at: string | null
+          last_note_at: string | null
+          name: string
+          next_follow_up_at: string | null
+          notes: string | null
+          phone: string | null
+          source: string | null
+          status: Database["public"]["Enums"]["lead_status"]
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          call_count?: number | null
+          company?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          follow_up_date?: string | null
+          id?: string
+          inactivity_days?: number | null
+          is_complete?: boolean | null
+          last_activity_at?: string | null
+          last_call_at?: string | null
+          last_note_at?: string | null
+          name: string
+          next_follow_up_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          source?: string | null
+          status?: Database["public"]["Enums"]["lead_status"]
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          call_count?: number | null
+          company?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          follow_up_date?: string | null
+          id?: string
+          inactivity_days?: number | null
+          is_complete?: boolean | null
+          last_activity_at?: string | null
+          last_call_at?: string | null
+          last_note_at?: string | null
+          name?: string
+          next_follow_up_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          source?: string | null
+          status?: Database["public"]["Enums"]["lead_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      invitations: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          status: Database["public"]["Enums"]["invitation_status"]
+          token: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          status?: Database["public"]["Enums"]["invitation_status"]
+          token?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          status?: Database["public"]["Enums"]["invitation_status"]
+          token?: string
+        }
+        Relationships: []
+      }
       lead_status_history: {
         Row: {
           changed_by: string | null
@@ -326,6 +502,50 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lead_timeline: {
+        Row: {
+          action_type: string
+          created_at: string
+          id: string
+          lead_id: string
+          metadata: Json | null
+          new_value: string | null
+          notes: string | null
+          old_value: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          id?: string
+          lead_id: string
+          metadata?: Json | null
+          new_value?: string | null
+          notes?: string | null
+          old_value?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          id?: string
+          lead_id?: string
+          metadata?: Json | null
+          new_value?: string | null
+          notes?: string | null
+          old_value?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_timeline_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "erp_leads"
             referencedColumns: ["id"]
           },
         ]
@@ -465,7 +685,10 @@ export type Database = {
           created_at: string
           display_name: string | null
           email: string | null
+          full_name: string | null
           id: string
+          is_active: boolean | null
+          phone: string | null
           updated_at: string
           user_id: string
         }
@@ -474,7 +697,10 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           email?: string | null
+          full_name?: string | null
           id?: string
+          is_active?: boolean | null
+          phone?: string | null
           updated_at?: string
           user_id: string
         }
@@ -483,11 +709,132 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           email?: string | null
+          full_name?: string | null
           id?: string
+          is_active?: boolean | null
+          phone?: string | null
           updated_at?: string
           user_id?: string
         }
         Relationships: []
+      }
+      prospect_calls: {
+        Row: {
+          ai_analysis: string | null
+          ai_promote_recommendation: boolean | null
+          call_time: string | null
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          notes: string | null
+          outcome: Database["public"]["Enums"]["prospect_call_outcome"]
+          prospect_id: string
+          user_id: string
+        }
+        Insert: {
+          ai_analysis?: string | null
+          ai_promote_recommendation?: boolean | null
+          call_time?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          notes?: string | null
+          outcome: Database["public"]["Enums"]["prospect_call_outcome"]
+          prospect_id: string
+          user_id: string
+        }
+        Update: {
+          ai_analysis?: string | null
+          ai_promote_recommendation?: boolean | null
+          call_time?: string | null
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          notes?: string | null
+          outcome?: Database["public"]["Enums"]["prospect_call_outcome"]
+          prospect_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_calls_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prospects: {
+        Row: {
+          ai_recommendation: string | null
+          ai_score: number | null
+          assigned_to: string | null
+          call_count: number | null
+          company: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          id: string
+          is_promoted: boolean | null
+          last_called_at: string | null
+          name: string
+          notes: string | null
+          phone: string | null
+          promoted_at: string | null
+          promoted_to_lead_id: string | null
+          source: string | null
+          updated_at: string
+        }
+        Insert: {
+          ai_recommendation?: string | null
+          ai_score?: number | null
+          assigned_to?: string | null
+          call_count?: number | null
+          company?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          is_promoted?: boolean | null
+          last_called_at?: string | null
+          name: string
+          notes?: string | null
+          phone?: string | null
+          promoted_at?: string | null
+          promoted_to_lead_id?: string | null
+          source?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ai_recommendation?: string | null
+          ai_score?: number | null
+          assigned_to?: string | null
+          call_count?: number | null
+          company?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          is_promoted?: boolean | null
+          last_called_at?: string | null
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          promoted_at?: string | null
+          promoted_to_lead_id?: string | null
+          source?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospects_promoted_to_lead_id_fkey"
+            columns: ["promoted_to_lead_id"]
+            isOneToOne: false
+            referencedRelation: "erp_leads"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       slug_redirects: {
         Row: {
@@ -555,6 +902,31 @@ export type Database = {
         | "seo_manager"
         | "lead_manager"
         | "editor"
+        | "admin"
+        | "user"
+      call_outcome:
+        | "answered"
+        | "no_answer"
+        | "busy"
+        | "voicemail"
+        | "wrong_number"
+        | "callback_requested"
+      invitation_status: "pending" | "accepted" | "expired" | "revoked"
+      lead_status:
+        | "new"
+        | "contacted"
+        | "interested"
+        | "follow_up"
+        | "converted"
+        | "not_interested"
+      prospect_call_outcome:
+        | "connected"
+        | "not_connected"
+        | "busy"
+        | "no_answer"
+        | "wrong_number"
+        | "callback"
+        | "interested"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -688,6 +1060,34 @@ export const Constants = {
         "seo_manager",
         "lead_manager",
         "editor",
+        "admin",
+        "user",
+      ],
+      call_outcome: [
+        "answered",
+        "no_answer",
+        "busy",
+        "voicemail",
+        "wrong_number",
+        "callback_requested",
+      ],
+      invitation_status: ["pending", "accepted", "expired", "revoked"],
+      lead_status: [
+        "new",
+        "contacted",
+        "interested",
+        "follow_up",
+        "converted",
+        "not_interested",
+      ],
+      prospect_call_outcome: [
+        "connected",
+        "not_connected",
+        "busy",
+        "no_answer",
+        "wrong_number",
+        "callback",
+        "interested",
       ],
     },
   },
