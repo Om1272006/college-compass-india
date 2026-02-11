@@ -51,17 +51,17 @@ function SpaceBackground() {
         canvas.width / 2, canvas.height / 2, 0,
         canvas.width / 2, canvas.height / 2, canvas.width * 0.7
       );
-      gradient.addColorStop(0, "#0a1628");
-      gradient.addColorStop(0.5, "#0d1f3c");
-      gradient.addColorStop(1, "#060d1a");
+      gradient.addColorStop(0, "#1a0f06");
+      gradient.addColorStop(0.5, "#2a1508");
+      gradient.addColorStop(1, "#0d0804");
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Nebula blobs
       const nebulas = [
-        { x: canvas.width * 0.3, y: canvas.height * 0.4, color: "rgba(45, 149, 150, 0.06)", r: 200 },
-        { x: canvas.width * 0.7, y: canvas.height * 0.6, color: "rgba(30, 58, 95, 0.08)", r: 250 },
-        { x: canvas.width * 0.5, y: canvas.height * 0.3, color: "rgba(100, 50, 180, 0.04)", r: 180 },
+        { x: canvas.width * 0.3, y: canvas.height * 0.4, color: "rgba(232, 101, 26, 0.06)", r: 200 },
+        { x: canvas.width * 0.7, y: canvas.height * 0.6, color: "rgba(240, 125, 46, 0.08)", r: 250 },
+        { x: canvas.width * 0.5, y: canvas.height * 0.3, color: "rgba(200, 80, 20, 0.04)", r: 180 },
       ];
       nebulas.forEach((n, i) => {
         const nx = n.x + Math.sin(time + i) * 20;
@@ -87,8 +87,8 @@ function SpaceBackground() {
       const my = mouseRef.current.y;
       if (mx > 0 && my > 0) {
         const glow = ctx.createRadialGradient(mx, my, 0, mx, my, 150);
-        glow.addColorStop(0, "rgba(45, 149, 150, 0.15)");
-        glow.addColorStop(0.5, "rgba(45, 149, 150, 0.05)");
+        glow.addColorStop(0, "rgba(232, 101, 26, 0.15)");
+        glow.addColorStop(0.5, "rgba(232, 101, 26, 0.05)");
         glow.addColorStop(1, "transparent");
         ctx.fillStyle = glow;
         ctx.fillRect(mx - 150, my - 150, 300, 300);
