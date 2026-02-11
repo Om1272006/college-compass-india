@@ -24,6 +24,10 @@ import AdminColleges from "./pages/admin/AdminColleges";
 import AdminCollegeForm from "./pages/admin/AdminCollegeForm";
 import AdminLeads from "./pages/admin/AdminLeads";
 import AdminUsers from "./pages/admin/AdminUsers";
+import AdminAuditLogs from "./pages/admin/AdminAuditLogs";
+import AdminMediaLibrary from "./pages/admin/AdminMediaLibrary";
+import AdminNotifications from "./pages/admin/AdminNotifications";
+import AdminBulkImport from "./pages/admin/AdminBulkImport";
 import AdminPlaceholder from "./pages/admin/AdminPlaceholder";
 
 const queryClient = new QueryClient();
@@ -56,6 +60,10 @@ const App = () => (
             <Route path="/admin/colleges/:id" element={<ProtectedAdminRoute><AdminCollegeForm /></ProtectedAdminRoute>} />
             <Route path="/admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
             <Route path="/admin/users" element={<ProtectedAdminRoute><AdminUsers /></ProtectedAdminRoute>} />
+            <Route path="/admin/audit-logs" element={<ProtectedAdminRoute><AdminAuditLogs /></ProtectedAdminRoute>} />
+            <Route path="/admin/media" element={<ProtectedAdminRoute><AdminMediaLibrary /></ProtectedAdminRoute>} />
+            <Route path="/admin/notifications" element={<ProtectedAdminRoute><AdminNotifications /></ProtectedAdminRoute>} />
+            <Route path="/admin/bulk-import" element={<ProtectedAdminRoute><AdminBulkImport /></ProtectedAdminRoute>} />
             <Route path="/admin/courses" element={<ProtectedAdminRoute><AdminPlaceholder title="Course Management" /></ProtectedAdminRoute>} />
             <Route path="/admin/exams" element={<ProtectedAdminRoute><AdminPlaceholder title="Exam Management" /></ProtectedAdminRoute>} />
             <Route path="/admin/blogs" element={<ProtectedAdminRoute><AdminPlaceholder title="Blog CMS" /></ProtectedAdminRoute>} />

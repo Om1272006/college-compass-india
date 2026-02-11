@@ -1,6 +1,7 @@
 import {
   LayoutDashboard, GraduationCap, BookOpen, FileText, Users, MessageSquare,
-  Image, Settings, BarChart3, ClipboardList, Shield
+  Image, Settings, BarChart3, ClipboardList, Shield, History, ImageIcon,
+  Bell, Upload
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -22,19 +23,22 @@ const contentItems = [
   { title: "Blogs", url: "/admin/blogs", icon: FileText },
   { title: "Testimonials", url: "/admin/testimonials", icon: MessageSquare },
   { title: "Banners", url: "/admin/banners", icon: Image },
+  { title: "Media Library", url: "/admin/media", icon: ImageIcon },
 ];
 
 const settingsItems = [
   { title: "Users & Roles", url: "/admin/users", icon: Users },
+  { title: "Audit Logs", url: "/admin/audit-logs", icon: History },
+  { title: "Notifications", url: "/admin/notifications", icon: Bell },
   { title: "SEO Settings", url: "/admin/seo", icon: Shield },
   { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
+  { title: "Bulk Import", url: "/admin/bulk-import", icon: Upload },
   { title: "System", url: "/admin/system", icon: Settings },
 ];
 
 export function AdminSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
-  const location = useLocation();
 
   const renderItems = (items: typeof mainItems) =>
     items.map((item) => (
