@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { AdminLayout } from "@/components/admin/AdminLayout";
+// Unified dashboard - no AdminLayout wrapper needed
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -179,7 +179,7 @@ export default function AdminCollegeForm() {
   const set = (key: keyof CollegeFormData, value: any) => setForm(prev => ({ ...prev, [key]: value }));
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-4 max-w-4xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -453,9 +453,9 @@ export default function AdminCollegeForm() {
           <Button onClick={handleSave} disabled={saving}>
             <Save className="h-4 w-4 mr-1" /> {saving ? "Saving..." : "Save College"}
           </Button>
-          <Button variant="outline" onClick={() => navigate("/admin/colleges")}>Cancel</Button>
+          <Button variant="outline" onClick={() => navigate("/dashboard/colleges")}>Cancel</Button>
         </div>
       </div>
-    </AdminLayout>
+    </>
   );
 }
