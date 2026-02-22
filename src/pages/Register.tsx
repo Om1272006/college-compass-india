@@ -68,6 +68,22 @@ export default function Register() {
 
       if (error) throw error;
 
+      // Auto-create lead from registration
+      try {
+        await supabase.from("leads").insert({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          phone: formData.phone.trim(),
+          source_page: "registration",
+          status: "new",
+          lead_stage: "new",
+          course_interest: formData.studyLevel || null,
+        });
+      } catch {
+        // Lead creation failure shouldn't block registration
+        console.error("Lead auto-creation failed");
+      }
+
       if (data.user && !data.session) {
         setEmailSent(true);
         toast.success("Account created! Please check your email to verify your account.");
