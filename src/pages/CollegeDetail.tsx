@@ -302,7 +302,7 @@ export default function CollegeDetail() {
             sourcePage={`college_${college.id}`}
             heading={`Interested in ${college.name}?`}
             subheading="Fill the form below and our counsellor will help you with admissions, fees, and more."
-            courseInterestOptions={college.courses?.length ? college.courses : undefined}
+            
           />
         </div>
       </div>
