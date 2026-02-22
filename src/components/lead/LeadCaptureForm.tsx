@@ -33,7 +33,18 @@ interface LeadCaptureFormProps {
 
 export function LeadCaptureForm({
   sourcePage = "homepage",
-  courseInterestOptions = ["Engineering", "Medical", "Management", "Law", "Design", "Pharmacy", "Arts", "Science", "Commerce", "Other"],
+  courseInterestOptions = [
+    "MBBS", "MD", "MS", "BDS", "MDS", "BSc Nursing", "MSc Nursing", "GNM", "ANM", "BAMS", "BHMS", "BUMS", "BPT", "MPT", "B.Pharma", "M.Pharma", "D.Pharma", "PharmD",
+    "B.Tech", "M.Tech", "BE", "ME", "BCA", "MCA", "BSc IT", "MSc IT", "B.Arch", "M.Arch",
+    "MBA", "BBA", "BMS", "PGDM", "BBM",
+    "BA LLB", "BBA LLB", "LLB", "LLM",
+    "BA", "MA", "BSc", "MSc", "BCom", "MCom", "BEd", "MEd", "PhD",
+    "BSc Agriculture", "MSc Agriculture", "BVSc", "MVSc",
+    "BFA", "MFA", "B.Des", "M.Des", "BJMC", "MJMC",
+    "BHM", "MHM", "BSW", "MSW",
+    "Diploma", "ITI", "Polytechnic",
+    "Other",
+  ],
   compact = false,
   heading = "Get Free Expert Counselling",
   subheading = "Fill the form & our counsellor will reach out to you shortly",
