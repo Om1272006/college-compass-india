@@ -84,21 +84,6 @@ export default function SystemPage() {
           ))}
         </div>
       </Card>
-
-      <Card className="p-6 border-0 shadow-sm">
-        <h3 className="font-semibold mb-4">Platform Info</h3>
-        <div className="space-y-3 text-sm">
-          <div className="flex justify-between"><span className="text-muted-foreground">Platform</span><span className="font-medium">Aarambhaveda v2.0.0</span></div>
-          <div className="flex justify-between"><span className="text-muted-foreground">Framework</span><span className="font-medium">React + Vite + TypeScript</span></div>
-          <div className="flex justify-between"><span className="text-muted-foreground">Backend</span><span className="font-medium">Lovable Cloud</span></div>
-          <div className="flex justify-between"><span className="text-muted-foreground">UI Library</span><span className="font-medium">Tailwind CSS + shadcn/ui</span></div>
-          <div className="flex justify-between"><span className="text-muted-foreground">Auth</span><span className="font-medium">RBAC with 7 roles</span></div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Last Deployment</span>
-            <div className="flex items-center gap-1"><Clock className="h-3 w-3 text-muted-foreground" /><span className="font-medium">Just now</span></div>
-          </div>
-        </div>
-      </Card>
     </div>
   );
 }
