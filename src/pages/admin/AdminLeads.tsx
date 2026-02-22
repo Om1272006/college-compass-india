@@ -31,6 +31,7 @@ const stageLabels: Record<string, string> = {
 export default function AdminLeads() {
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
+  const [sourceFilter, setSourceFilter] = useState("all");
   const [page, setPage] = useState(0);
   const [selectedLead, setSelectedLead] = useState<any>(null);
   const [noteText, setNoteText] = useState("");
@@ -39,7 +40,7 @@ export default function AdminLeads() {
   const { toast } = useToast();
 
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-leads", search, stageFilter, page],
+    queryKey: ["admin-leads", search, stageFilter, sourceFilter, page],
     queryFn: async () => {
       let query = supabase
         .from("leads")
@@ -49,9 +50,23 @@ export default function AdminLeads() {
         .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
       if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
       if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
+      if (sourceFilter !== "all") query = query.eq("source_page", sourceFilter);
       const { data, count, error } = await query;
       if (error) throw error;
       return { leads: data || [], total: count || 0 };
+    },
+  });
+
+  const { data: sourcesData } = useQuery({
+    queryKey: ["lead-sources"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("leads")
+        .select("source_page")
+        .is("deleted_at", null)
+        .not("source_page", "is", null);
+      const unique = [...new Set((data || []).map(d => d.source_page).filter(Boolean))].sort();
+      return unique as string[];
     },
   });
 
@@ -159,6 +174,13 @@ export default function AdminLeads() {
                 <SelectContent>
                   <SelectItem value="all">All Stages</SelectItem>
                   {Object.entries(stageLabels).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={sourceFilter} onValueChange={v => { setSourceFilter(v); setPage(0); }}>
+                <SelectTrigger className="w-[160px]"><SelectValue placeholder="Source" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Sources</SelectItem>
+                  {(sourcesData || []).map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
