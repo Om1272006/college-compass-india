@@ -11,6 +11,7 @@ import {
   Star, MapPin, Calendar, Building2, Award, Users, Briefcase, BookOpen,
   CheckCircle, Phone, ArrowLeft, Download, Share2, Heart, TrendingUp,
 } from "lucide-react";
+import { LeadCaptureForm } from "@/components/lead/LeadCaptureForm";
 
 export default function CollegeDetail() {
   const { id } = useParams();
@@ -294,6 +295,16 @@ export default function CollegeDetail() {
             </TabsContent>
           )}
         </Tabs>
+
+        {/* Lead Capture Form */}
+        <div className="mt-12 bg-card rounded-2xl border border-border p-6 md:p-8 max-w-2xl mx-auto">
+          <LeadCaptureForm
+            sourcePage={`college_${college.id}`}
+            heading={`Interested in ${college.name}?`}
+            subheading="Fill the form below and our counsellor will help you with admissions, fees, and more."
+            courseInterestOptions={college.courses?.length ? college.courses : undefined}
+          />
+        </div>
       </div>
     </Layout>
   );
