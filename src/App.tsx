@@ -17,6 +17,7 @@ import About from "./pages/About";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ExamDetail from "./pages/ExamDetail";
+import Profile from "./pages/Profile";
 import ERPLogin from "./pages/erp/ERPLogin";
 import ERPDashboard from "./pages/erp/ERPDashboard";
 import TodaysData from "./pages/erp/TodaysData";
@@ -63,6 +64,7 @@ const App = () => (
             <Route path="/exams/:slug" element={<ExamDetail />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/profile" element={<Profile />} />
 
             {/* ERP/Admin Login */}
             <Route path="/erp/login" element={<ERPLogin />} />
