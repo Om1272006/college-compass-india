@@ -119,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const hasRole = (role: AppRole) => roles.includes(role);
-  const isAdmin = roles.length > 0;
+  const isAdmin = roles.some(r => r !== "user");
 
   return (
     <AuthContext.Provider value={{ user, session, loading, roles, isAdmin, hasRole, refreshRoles, signIn, signUp, signOut }}>
