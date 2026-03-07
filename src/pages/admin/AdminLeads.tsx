@@ -127,9 +127,13 @@ export default function AdminLeads() {
             <h1 className="text-2xl font-bold text-foreground">Lead Management</h1>
             <p className="text-sm text-muted-foreground">{data?.total || 0} active leads</p>
           </div>
-          <Button variant="outline" onClick={exportCSV}>
-            <Download className="h-4 w-4 mr-1" /> Export CSV
-          </Button>
+          <ExcelImportExport
+            tableType="leads"
+            userId={user?.id}
+            existingData={data?.leads}
+            onImportComplete={() => qc.invalidateQueries({ queryKey: ["admin-leads"] })}
+            label="Leads"
+          />
         </div>
 
         {/* Funnel Overview */}

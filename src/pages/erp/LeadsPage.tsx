@@ -110,9 +110,13 @@ export default function LeadsPage() {
           <h1 className="text-2xl font-bold text-foreground">Website Leads</h1>
           <p className="text-sm text-muted-foreground">{data?.total || 0} leads from website forms</p>
         </div>
-        <Button variant="outline" onClick={exportCSV}>
-          <Download className="h-4 w-4 mr-1" /> Export CSV
-        </Button>
+        <ExcelImportExport
+          tableType="leads"
+          userId={user?.id}
+          existingData={data?.leads}
+          onImportComplete={() => qc.invalidateQueries({ queryKey: ["website-leads"] })}
+          label="Website Leads"
+        />
       </div>
 
       {/* Funnel Overview */}
