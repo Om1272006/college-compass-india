@@ -142,12 +142,20 @@ export default function TodaysData() {
           <h1 className="text-2xl font-bold">Today's Data</h1>
           <p className="text-sm text-muted-foreground">Prospect management and daily calling list</p>
         </div>
-        <Dialog open={addOpen} onOpenChange={setAddOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" className="bg-accent hover:bg-accent/90 text-accent-foreground">
-              <Plus className="h-4 w-4 mr-1" />Add Prospect
-            </Button>
-          </DialogTrigger>
+        <div className="flex items-center gap-2">
+          <ExcelImportExport
+            tableType="prospects"
+            userId={user?.id}
+            existingData={prospects}
+            onImportComplete={() => queryClient.invalidateQueries({ queryKey: ["prospects"] })}
+            label="Prospects"
+          />
+          <Dialog open={addOpen} onOpenChange={setAddOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="bg-accent hover:bg-accent/90 text-accent-foreground">
+                <Plus className="h-4 w-4 mr-1" />Add Prospect
+              </Button>
+            </DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Add Prospect</DialogTitle></DialogHeader>
             <form onSubmit={(e) => { e.preventDefault(); addProspect.mutate(); }} className="space-y-3">
