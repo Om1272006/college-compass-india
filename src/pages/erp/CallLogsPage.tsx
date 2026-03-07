@@ -188,8 +188,8 @@ export default function CallLogsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Leads Management</h1>
-          <p className="text-sm text-muted-foreground">Manage and track your sales leads</p>
+          <h1 className="text-2xl font-bold">Call Logs</h1>
+          <p className="text-sm text-muted-foreground">Manage and track your call logs</p>
         </div>
         <div className="flex items-center gap-2">
           <ExcelImportExport
