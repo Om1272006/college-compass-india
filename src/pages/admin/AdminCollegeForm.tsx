@@ -183,7 +183,7 @@ export default function AdminCollegeForm() {
       <div className="space-y-4 max-w-4xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={() => navigate("/admin/colleges")}>
+            <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard/colleges")}>
               <ArrowLeft className="h-4 w-4" />
             </Button>
             <div>
