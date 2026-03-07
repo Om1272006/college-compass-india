@@ -29,6 +29,7 @@ const stageLabels: Record<string, string> = {
 };
 
 export default function LeadsPage() {
+  const { user } = useAuth();
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
   const [page, setPage] = useState(0);
