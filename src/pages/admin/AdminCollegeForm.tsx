@@ -156,7 +156,7 @@ export default function AdminCollegeForm() {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Saved", description: `College ${isNew ? "created" : "updated"} successfully.` });
-      navigate("/admin/colleges");
+      navigate("/dashboard/colleges");
     }
   };
 
