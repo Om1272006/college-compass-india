@@ -17,7 +17,11 @@ import About from "./pages/About";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ExamDetail from "./pages/ExamDetail";
+import Exams from "./pages/Exams";
 import Profile from "./pages/Profile";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
+import Contact from "./pages/Contact";
 import ERPLogin from "./pages/erp/ERPLogin";
 import ERPDashboard from "./pages/erp/ERPDashboard";
 import TodaysData from "./pages/erp/TodaysData";
@@ -61,7 +65,11 @@ const App = () => (
             <Route path="/compare" element={<Compare />} />
             <Route path="/courses" element={<Courses />} />
             <Route path="/about" element={<About />} />
+            <Route path="/exams" element={<Exams />} />
             <Route path="/exams/:slug" element={<ExamDetail />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/profile" element={<Profile />} />
