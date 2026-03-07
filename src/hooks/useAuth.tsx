@@ -91,9 +91,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
+  const acceptPendingInvitations = async (userId: string, email: string) => {
+    try {
+      // Find pending invitations for this email
+      const { data: pendingInvites } = await supabase
+        .from("invitations")
+        .select("*")
+        .eq("email", email)
+        .eq("status", "pending");
+
+      if (pendingInvites && pendingInvites.length > 0) {
+        for (const invite of pendingInvites) {
+          // Assign the invited role
+          await supabase.from("user_roles").upsert(
+            { user_id: userId, role: invite.role },
+            { onConflict: "user_id,role" }
+          );
+
+          // Mark invitation as accepted
+          await supabase.from("invitations").update({
+            status: "accepted" as any,
+            accepted_at: new Date().toISOString(),
+          }).eq("id", invite.id);
+        }
+      }
+    } catch (err) {
+      console.error("Error accepting invitations:", err);
+    }
+  };
+
   const signIn = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (!error && data.user) {
+      // Accept any pending invitations for this user
+      await acceptPendingInvitations(data.user.id, email);
       // Eagerly fetch roles so isAdmin is set before navigation
       await fetchRoles(data.user.id);
     }
