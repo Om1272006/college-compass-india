@@ -191,9 +191,14 @@ export default function CallLogsPage() {
           <h1 className="text-2xl font-bold">Leads Management</h1>
           <p className="text-sm text-muted-foreground">Manage and track your sales leads</p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm"><Download className="h-4 w-4 mr-1" />Export</Button>
-          <Button variant="outline" size="sm"><Upload className="h-4 w-4 mr-1" />Import CSV</Button>
+        <div className="flex items-center gap-2">
+          <ExcelImportExport
+            tableType="erp_leads"
+            userId={user?.id}
+            existingData={leads}
+            onImportComplete={() => queryClient.invalidateQueries({ queryKey: ["erp-leads"] })}
+            label="ERP Leads"
+          />
           <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) resetForm(); }}>
             <DialogTrigger asChild>
               <Button size="sm" className="bg-accent hover:bg-accent/90 text-accent-foreground">
