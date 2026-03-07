@@ -14,7 +14,7 @@ export function ProtectedERPRoute({ children, adminOnly = false }: { children: R
     );
   }
 
-  if (!user) return <Navigate to="/erp/login" replace />;
+  if (!user) return <Navigate to="/login" replace />;
   if (adminOnly && !hasRole("admin") && !hasRole("super_admin")) {
     return <Navigate to="/dashboard" replace />;
   }
