@@ -10,7 +10,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Search, Download, ChevronLeft, ChevronRight, Calendar, Flag, Trash2 } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, Flag, Trash2 } from "lucide-react";
+import { ExcelImportExport } from "@/components/excel/ExcelImportExport";
 import { format } from "date-fns";
 import { logLeadStatusChange, softDeleteLead, logActivity } from "@/utils/adminHelpers";
 import { useAuth } from "@/hooks/useAuth";
