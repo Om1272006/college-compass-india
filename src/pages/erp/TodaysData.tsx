@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Plus, Search, Phone, TrendingUp, Users, Target, Sparkles } from "lucide-react";
+import { ExcelImportExport } from "@/components/excel/ExcelImportExport";
 import { useToast } from "@/hooks/use-toast";
 
 export default function TodaysData() {
