@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import logo from "@/assets/logo.png";
 
@@ -16,16 +16,21 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { user, isAdmin, signIn } = useAuth();
+
+  // Redirect already logged-in users
+  useEffect(() => {
+    if (user) {
+      navigate(isAdmin ? "/dashboard" : "/", { replace: true });
+    }
+  }, [user, isAdmin, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+      const { error } = await signIn(email.trim(), password);
 
       if (error) {
         toast.error(error.message);
@@ -33,7 +38,7 @@ export default function Login() {
       }
 
       toast.success("Signed in successfully!");
-      navigate("/");
+      // Navigation handled by useEffect above once roles load
     } catch {
       toast.error("An unexpected error occurred.");
     } finally {
