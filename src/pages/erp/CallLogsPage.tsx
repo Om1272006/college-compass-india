@@ -188,8 +188,8 @@ export default function CallLogsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Leads Management</h1>
-          <p className="text-sm text-muted-foreground">Manage and track your sales leads</p>
+          <h1 className="text-2xl font-bold">Call Logs</h1>
+          <p className="text-sm text-muted-foreground">Manage and track your call logs</p>
         </div>
         <div className="flex items-center gap-2">
           <ExcelImportExport
@@ -202,7 +202,7 @@ export default function CallLogsPage() {
           <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) resetForm(); }}>
             <DialogTrigger asChild>
               <Button size="sm" className="bg-accent hover:bg-accent/90 text-accent-foreground">
-                <Plus className="h-4 w-4 mr-1" />Add Lead
+                <Plus className="h-4 w-4 mr-1" />Add Call Log
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
