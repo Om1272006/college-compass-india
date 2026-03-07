@@ -13,7 +13,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Plus, Search, Edit, Trash2, Upload, Download } from "lucide-react";
+import { Plus, Search, Edit, Trash2 } from "lucide-react";
+import { ExcelImportExport } from "@/components/excel/ExcelImportExport";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
