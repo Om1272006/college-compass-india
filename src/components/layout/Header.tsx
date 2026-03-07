@@ -143,7 +143,7 @@ export function Header() {
 
           {/* Search and Actions */}
           <div className="hidden lg:flex items-center gap-3">
-            <Link to="/search">
+            <Link to="/colleges">
               <Button variant="ghost" size="icon">
                 <Search className="w-5 h-5" />
               </Button>
