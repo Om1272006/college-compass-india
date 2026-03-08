@@ -41,7 +41,9 @@ export function useColleges(options?: {
     queryFn: async () => {
       let query = supabase
         .from("colleges")
-        .select("*", { count: "exact" });
+        .select("*", { count: "exact" })
+        .is("deleted_at", null)
+        .eq("publish_status", "published");
 
       if (options?.search) {
         query = query.or(
@@ -105,6 +107,7 @@ export function useCollege(id: number) {
         .from("colleges")
         .select("*")
         .eq("id", id)
+        .is("deleted_at", null)
         .maybeSingle();
       if (error) throw error;
       return data as DbCollege | null;
@@ -120,6 +123,8 @@ export function useTopColleges(limit = 6) {
       const { data, error } = await supabase
         .from("colleges")
         .select("*")
+        .is("deleted_at", null)
+        .eq("publish_status", "published")
         .not("rating", "is", null)
         .order("rating", { ascending: false })
         .limit(limit);
@@ -135,7 +140,9 @@ export function useCollegeCount() {
     queryFn: async () => {
       const { count, error } = await supabase
         .from("colleges")
-        .select("*", { count: "exact", head: true });
+        .select("*", { count: "exact", head: true })
+        .is("deleted_at", null)
+        .eq("publish_status", "published");
       if (error) throw error;
       return count || 0;
     },
