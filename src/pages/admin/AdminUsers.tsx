@@ -124,7 +124,7 @@ export default function AdminUsers() {
         <div className="flex items-center justify-center h-64">
           <p className="text-muted-foreground">Only Super Admins can manage users.</p>
         </div>
-      </AdminLayout>
+      </>
     );
   }
 
