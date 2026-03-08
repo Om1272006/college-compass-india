@@ -117,7 +117,7 @@ const App = () => (
             <Route path="/secure-admin/notifications" element={<ProtectedAdminRoute><AdminNotifications /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/bulk-import" element={<ProtectedAdminRoute><AdminBulkImport /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/security" element={<ProtectedAdminRoute><AdminLayout><SecurityPage /></AdminLayout></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/system" element={<ProtectedAdminRoute><AdminPlaceholder title="System" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/system" element={<ProtectedAdminRoute><AdminLayout><SystemPage /></AdminLayout></ProtectedAdminRoute>} />
 
             {/* Redirect /dashboard to /secure-admin/dashboard */}
             <Route path="/dashboard" element={<Navigate to="/secure-admin/dashboard" replace />} />
