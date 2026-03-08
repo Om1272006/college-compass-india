@@ -123,6 +123,8 @@ export function useTopColleges(limit = 6) {
       const { data, error } = await supabase
         .from("colleges")
         .select("*")
+        .is("deleted_at", null)
+        .eq("publish_status", "published")
         .not("rating", "is", null)
         .order("rating", { ascending: false })
         .limit(limit);
