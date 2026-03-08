@@ -13,7 +13,7 @@ export function ProtectedAdminRoute({ children }: { children: React.ReactNode })
     );
   }
 
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/secure-admin" replace />;
   if (!isAdmin) return <Navigate to="/" replace />;
 
   return <>{children}</>;

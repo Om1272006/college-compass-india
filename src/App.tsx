@@ -42,6 +42,7 @@ import AdminMediaLibrary from "./pages/admin/AdminMediaLibrary";
 import AdminNotifications from "./pages/admin/AdminNotifications";
 import AdminBulkImport from "./pages/admin/AdminBulkImport";
 import AdminPlaceholder from "./pages/admin/AdminPlaceholder";
+import AdminLogin from "./pages/admin/AdminLogin";
 import CollegesManagement from "./pages/dashboard/CollegesManagement";
 import BlogsPage from "./pages/dashboard/BlogsPage";
 import TestimonialsPage from "./pages/dashboard/TestimonialsPage";
@@ -87,7 +88,8 @@ const App = () => (
             <Route path="/admin/*" element={<Navigate to="/secure-admin" replace />} />
 
             {/* Secure Admin Panel */}
-            <Route path="/secure-admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin" element={<AdminLogin />} />
+            <Route path="/secure-admin/dashboard" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/colleges" element={<ProtectedAdminRoute><AdminColleges /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/colleges/:id" element={<ProtectedAdminRoute><AdminCollegeForm /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/courses" element={<ProtectedAdminRoute><AdminPlaceholder title="Courses" /></ProtectedAdminRoute>} />

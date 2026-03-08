@@ -37,7 +37,7 @@ export default function AdminLogin() {
   // Navigate to admin once roles are loaded after sign-in
   useEffect(() => {
     if (isAdmin) {
-      navigate("/secure-admin");
+      navigate("/secure-admin/dashboard");
     }
   }, [isAdmin, navigate]);
 
