@@ -101,11 +101,11 @@ const App = () => (
             {/* Content Management */}
             <Route path="/secure-admin/colleges" element={<ProtectedAdminRoute><AdminColleges /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/colleges/:id" element={<ProtectedAdminRoute><AdminCollegeForm /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/courses" element={<ProtectedAdminRoute><AdminPlaceholder title="Courses" /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/exams" element={<ProtectedAdminRoute><AdminPlaceholder title="Exams" /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/blogs" element={<ProtectedAdminRoute><AdminPlaceholder title="Blogs" /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/testimonials" element={<ProtectedAdminRoute><AdminPlaceholder title="Testimonials" /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/banners" element={<ProtectedAdminRoute><AdminPlaceholder title="Banners" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/courses" element={<ProtectedAdminRoute><AdminLayout><CoursesPage /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/exams" element={<ProtectedAdminRoute><AdminLayout><ExamsPage /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/blogs" element={<ProtectedAdminRoute><AdminLayout><BlogsPage /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/testimonials" element={<ProtectedAdminRoute><AdminLayout><TestimonialsPage /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/banners" element={<ProtectedAdminRoute><AdminLayout><BannersPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/media" element={<ProtectedAdminRoute><AdminMediaLibrary /></ProtectedAdminRoute>} />
             
             {/* Administration */}
