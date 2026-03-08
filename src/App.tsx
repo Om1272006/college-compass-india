@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { AIAssistantButton } from "@/components/assistant/AIAssistantButton";
 import { ProtectedERPRoute } from "@/components/erp/ProtectedERPRoute";
+import { AdminPageWrapper } from "@/components/admin/AdminPageWrapper";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Colleges from "./pages/Colleges";
