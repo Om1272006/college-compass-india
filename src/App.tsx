@@ -102,7 +102,7 @@ const App = () => (
             {/* Sales & CRM */}
             <Route path="/secure-admin/dashboard" element={<ProtectedAdminRoute><AdminLayout><AdminDashboard /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/today-data" element={<ProtectedAdminRoute><AdminLayout><TodaysData /></AdminLayout></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/leads" element={<ProtectedAdminRoute><AdminLayout><AdminLeads /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/call-logs" element={<ProtectedAdminRoute><AdminLayout><CallLogsPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/attendance" element={<ProtectedAdminRoute><AdminLayout><AttendancePage /></AdminLayout></ProtectedAdminRoute>} />
             
