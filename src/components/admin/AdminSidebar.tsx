@@ -12,28 +12,28 @@ import {
 import logo from "@/assets/logo.png";
 
 const mainItems = [
-  { title: "Dashboard", url: "/admin", icon: LayoutDashboard },
-  { title: "Colleges", url: "/admin/colleges", icon: GraduationCap },
-  { title: "Courses", url: "/admin/courses", icon: BookOpen },
-  { title: "Exams", url: "/admin/exams", icon: FileText },
-  { title: "Leads", url: "/admin/leads", icon: ClipboardList },
+  { title: "Dashboard", url: "/secure-admin", icon: LayoutDashboard },
+  { title: "Colleges", url: "/secure-admin/colleges", icon: GraduationCap },
+  { title: "Courses", url: "/secure-admin/courses", icon: BookOpen },
+  { title: "Exams", url: "/secure-admin/exams", icon: FileText },
+  { title: "Leads", url: "/secure-admin/leads", icon: ClipboardList },
 ];
 
 const contentItems = [
-  { title: "Blogs", url: "/admin/blogs", icon: FileText },
-  { title: "Testimonials", url: "/admin/testimonials", icon: MessageSquare },
-  { title: "Banners", url: "/admin/banners", icon: Image },
-  { title: "Media Library", url: "/admin/media", icon: ImageIcon },
+  { title: "Blogs", url: "/secure-admin/blogs", icon: FileText },
+  { title: "Testimonials", url: "/secure-admin/testimonials", icon: MessageSquare },
+  { title: "Banners", url: "/secure-admin/banners", icon: Image },
+  { title: "Media Library", url: "/secure-admin/media", icon: ImageIcon },
 ];
 
 const settingsItems = [
-  { title: "Users & Roles", url: "/admin/users", icon: Users },
-  { title: "Audit Logs", url: "/admin/audit-logs", icon: History },
-  { title: "Notifications", url: "/admin/notifications", icon: Bell },
-  { title: "SEO Settings", url: "/admin/seo", icon: Shield },
-  { title: "Analytics", url: "/admin/analytics", icon: BarChart3 },
-  { title: "Bulk Import", url: "/admin/bulk-import", icon: Upload },
-  { title: "System", url: "/admin/system", icon: Settings },
+  { title: "Users & Roles", url: "/secure-admin/users", icon: Users },
+  { title: "Audit Logs", url: "/secure-admin/audit-logs", icon: History },
+  { title: "Notifications", url: "/secure-admin/notifications", icon: Bell },
+  { title: "SEO Settings", url: "/secure-admin/seo", icon: Shield },
+  { title: "Analytics", url: "/secure-admin/analytics", icon: BarChart3 },
+  { title: "Bulk Import", url: "/secure-admin/bulk-import", icon: Upload },
+  { title: "System", url: "/secure-admin/system", icon: Settings },
 ];
 
 export function AdminSidebar() {
