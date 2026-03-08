@@ -120,7 +120,7 @@ export default function AdminLeads() {
   const totalPages = Math.ceil((data?.total || 0) / PAGE_SIZE);
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
