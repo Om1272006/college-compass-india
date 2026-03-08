@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { AIAssistantButton } from "@/components/assistant/AIAssistantButton";
 import { ProtectedERPRoute } from "@/components/erp/ProtectedERPRoute";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Colleges from "./pages/Colleges";
@@ -92,10 +93,10 @@ const App = () => (
             
             {/* Sales & CRM */}
             <Route path="/secure-admin/dashboard" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/today-data" element={<ProtectedAdminRoute><TodaysData /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/today-data" element={<ProtectedAdminRoute><AdminLayout><TodaysData /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/call-logs" element={<ProtectedAdminRoute><CallLogsPage /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/attendance" element={<ProtectedAdminRoute><AttendancePage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/call-logs" element={<ProtectedAdminRoute><AdminLayout><CallLogsPage /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/attendance" element={<ProtectedAdminRoute><AdminLayout><AttendancePage /></AdminLayout></ProtectedAdminRoute>} />
             
             {/* Content Management */}
             <Route path="/secure-admin/colleges" element={<ProtectedAdminRoute><AdminColleges /></ProtectedAdminRoute>} />
@@ -108,14 +109,14 @@ const App = () => (
             <Route path="/secure-admin/media" element={<ProtectedAdminRoute><AdminMediaLibrary /></ProtectedAdminRoute>} />
             
             {/* Administration */}
-            <Route path="/secure-admin/team" element={<ProtectedAdminRoute><TeamPage /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/invite-user" element={<ProtectedAdminRoute><InviteUserPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/team" element={<ProtectedAdminRoute><AdminLayout><TeamPage /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/invite-user" element={<ProtectedAdminRoute><AdminLayout><InviteUserPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/analytics" element={<ProtectedAdminRoute><AdminPlaceholder title="Analytics" /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/audit-logs" element={<ProtectedAdminRoute><AdminAuditLogs /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/seo" element={<ProtectedAdminRoute><AdminPlaceholder title="SEO Settings" /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/notifications" element={<ProtectedAdminRoute><AdminNotifications /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/bulk-import" element={<ProtectedAdminRoute><AdminBulkImport /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/security" element={<ProtectedAdminRoute><SecurityPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/security" element={<ProtectedAdminRoute><AdminLayout><SecurityPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/system" element={<ProtectedAdminRoute><AdminPlaceholder title="System" /></ProtectedAdminRoute>} />
 
             {/* Unified Dashboard - Sales & CRM */}
