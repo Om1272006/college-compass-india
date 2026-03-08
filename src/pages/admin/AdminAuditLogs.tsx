@@ -131,6 +131,6 @@ export default function AdminAuditLogs() {
           </CardContent>
         </Card>
       </div>
-    </AdminLayout>
+    </>
   );
 }

@@ -21,6 +21,6 @@ export default function AdminPlaceholder({ title, description }: Props) {
           </CardContent>
         </Card>
       </div>
-    </AdminLayout>
+    </>
   );
 }
