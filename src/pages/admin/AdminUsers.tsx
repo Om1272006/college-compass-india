@@ -129,7 +129,7 @@ export default function AdminUsers() {
   }
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
