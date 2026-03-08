@@ -175,7 +175,7 @@ export default function AdminColleges() {
                           </Button>
                         ) : (
                           <>
-                            <Button variant="ghost" size="icon" onClick={() => navigate(`/admin/colleges/${c.id}`)}>
+                            <Button variant="ghost" size="icon" onClick={() => navigate(`/secure-admin/colleges/${c.id}`)}>
                               <Edit className="h-4 w-4" />
                             </Button>
                             {hasRole("super_admin") && (
