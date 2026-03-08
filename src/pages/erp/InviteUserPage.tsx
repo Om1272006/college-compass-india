@@ -112,6 +112,7 @@ export default function InviteUserPage() {
               <TableHead>Expires</TableHead>
               <TableHead>Created</TableHead>
               <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
           </TableHeader>
           <TableBody>
             {invitations?.map((inv) => (
