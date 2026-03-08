@@ -89,7 +89,7 @@ export default function AdminColleges() {
   };
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
