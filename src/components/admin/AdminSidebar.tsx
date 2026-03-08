@@ -12,7 +12,7 @@ import {
 import logo from "@/assets/logo.png";
 
 const mainItems = [
-  { title: "Dashboard", url: "/secure-admin", icon: LayoutDashboard },
+  { title: "Dashboard", url: "/secure-admin/dashboard", icon: LayoutDashboard },
   { title: "Colleges", url: "/secure-admin/colleges", icon: GraduationCap },
   { title: "Courses", url: "/secure-admin/courses", icon: BookOpen },
   { title: "Exams", url: "/secure-admin/exams", icon: FileText },
