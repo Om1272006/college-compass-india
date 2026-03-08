@@ -119,33 +119,9 @@ const App = () => (
             <Route path="/secure-admin/security" element={<ProtectedAdminRoute><AdminLayout><SecurityPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/system" element={<ProtectedAdminRoute><AdminPlaceholder title="System" /></ProtectedAdminRoute>} />
 
-            {/* Unified Dashboard - Sales & CRM */}
-            <Route path="/dashboard" element={<ProtectedERPRoute><ERPDashboard /></ProtectedERPRoute>} />
-            <Route path="/dashboard/todays-data" element={<ProtectedERPRoute><TodaysData /></ProtectedERPRoute>} />
-            <Route path="/dashboard/leads" element={<ProtectedERPRoute><LeadsPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/calls" element={<ProtectedERPRoute><CallLogsPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/attendance" element={<ProtectedERPRoute><AttendancePage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/profile" element={<ProtectedERPRoute><ProfilePage /></ProtectedERPRoute>} />
-
-            {/* Unified Dashboard - Content Management (Admin) */}
-            <Route path="/dashboard/colleges" element={<ProtectedERPRoute adminOnly><CollegesManagement /></ProtectedERPRoute>} />
-            <Route path="/dashboard/courses" element={<ProtectedERPRoute adminOnly><CoursesPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/exams" element={<ProtectedERPRoute adminOnly><ExamsPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/blogs" element={<ProtectedERPRoute adminOnly><BlogsPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/testimonials" element={<ProtectedERPRoute adminOnly><TestimonialsPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/banners" element={<ProtectedERPRoute adminOnly><BannersPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/media" element={<ProtectedERPRoute adminOnly><AdminMediaLibrary /></ProtectedERPRoute>} />
-
-            {/* Unified Dashboard - Administration (Admin) */}
-            <Route path="/dashboard/team" element={<ProtectedERPRoute adminOnly><TeamPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/invite" element={<ProtectedERPRoute adminOnly><InviteUserPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/analytics" element={<ProtectedERPRoute adminOnly><AnalyticsPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/audit" element={<ProtectedERPRoute adminOnly><AuditLogsPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/seo" element={<ProtectedERPRoute adminOnly><SEOPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/notifications" element={<ProtectedERPRoute adminOnly><AdminNotifications /></ProtectedERPRoute>} />
-            <Route path="/dashboard/bulk-import" element={<ProtectedERPRoute adminOnly><AdminBulkImport /></ProtectedERPRoute>} />
-            <Route path="/dashboard/security" element={<ProtectedERPRoute adminOnly><SecurityPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/system" element={<ProtectedERPRoute adminOnly><SystemPage /></ProtectedERPRoute>} />
+            {/* Redirect /dashboard to /secure-admin/dashboard */}
+            <Route path="/dashboard" element={<Navigate to="/secure-admin/dashboard" replace />} />
+            <Route path="/dashboard/*" element={<Navigate to="/secure-admin/dashboard" replace />} />
 
 
             <Route path="*" element={<NotFound />} />
