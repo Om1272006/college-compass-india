@@ -99,10 +99,10 @@ const App = () => (
             <Route path="/admin/users" element={<ProtectedAdminRoute><AdminUsers /></ProtectedAdminRoute>} />
             <Route path="/admin/audit-logs" element={<ProtectedAdminRoute><AdminAuditLogs /></ProtectedAdminRoute>} />
             <Route path="/admin/notifications" element={<ProtectedAdminRoute><AdminNotifications /></ProtectedAdminRoute>} />
-            <Route path="/admin/seo" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
-            <Route path="/admin/analytics" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
+            <Route path="/admin/seo" element={<ProtectedAdminRoute><AdminPlaceholder title="SEO Settings" /></ProtectedAdminRoute>} />
+            <Route path="/admin/analytics" element={<ProtectedAdminRoute><AdminPlaceholder title="Analytics" /></ProtectedAdminRoute>} />
             <Route path="/admin/bulk-import" element={<ProtectedAdminRoute><AdminBulkImport /></ProtectedAdminRoute>} />
-            <Route path="/admin/system" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
+            <Route path="/admin/system" element={<ProtectedAdminRoute><AdminPlaceholder title="System" /></ProtectedAdminRoute>} />
 
             {/* Unified Dashboard - Sales & CRM */}
             <Route path="/dashboard" element={<ProtectedERPRoute><ERPDashboard /></ProtectedERPRoute>} />
