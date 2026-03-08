@@ -8,7 +8,7 @@ interface Props {
 
 export default function AdminPlaceholder({ title, description }: Props) {
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-4">
         <h1 className="text-2xl font-bold text-foreground">{title}</h1>
         <Card>
