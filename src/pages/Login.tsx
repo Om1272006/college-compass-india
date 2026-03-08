@@ -21,7 +21,7 @@ export default function Login() {
   // Redirect already logged-in users
   useEffect(() => {
     if (user) {
-      navigate(isAdmin ? "/dashboard" : "/", { replace: true });
+      navigate(isAdmin ? "/secure-admin/dashboard" : "/erp", { replace: true });
     }
   }, [user, isAdmin, navigate]);
 

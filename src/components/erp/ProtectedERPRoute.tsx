@@ -3,8 +3,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { Loader2 } from "lucide-react";
 import { ERPLayout } from "./ERPLayout";
 
-export function ProtectedERPRoute({ children, adminOnly = false }: { children: React.ReactNode; adminOnly?: boolean }) {
-  const { user, loading, isAdmin, hasRole } = useAuth();
+export function ProtectedERPRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
 
   if (loading) {
     return (
@@ -15,9 +15,6 @@ export function ProtectedERPRoute({ children, adminOnly = false }: { children: R
   }
 
   if (!user) return <Navigate to="/login" replace />;
-  if (adminOnly && !hasRole("admin") && !hasRole("super_admin")) {
-    return <Navigate to="/dashboard" replace />;
-  }
 
   return <ERPLayout>{children}</ERPLayout>;
 }
