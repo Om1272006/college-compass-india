@@ -88,7 +88,8 @@ const App = () => (
             <Route path="/admin/*" element={<Navigate to="/secure-admin" replace />} />
 
             {/* Secure Admin Panel */}
-            <Route path="/secure-admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin" element={<AdminLogin />} />
+            <Route path="/secure-admin/dashboard" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/colleges" element={<ProtectedAdminRoute><AdminColleges /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/colleges/:id" element={<ProtectedAdminRoute><AdminCollegeForm /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/courses" element={<ProtectedAdminRoute><AdminPlaceholder title="Courses" /></ProtectedAdminRoute>} />
