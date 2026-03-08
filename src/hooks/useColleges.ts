@@ -41,7 +41,9 @@ export function useColleges(options?: {
     queryFn: async () => {
       let query = supabase
         .from("colleges")
-        .select("*", { count: "exact" });
+        .select("*", { count: "exact" })
+        .is("deleted_at", null)
+        .eq("publish_status", "published");
 
       if (options?.search) {
         query = query.or(
