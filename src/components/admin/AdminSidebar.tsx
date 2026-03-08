@@ -46,7 +46,7 @@ export function AdminSidebar() {
         <SidebarMenuButton asChild>
           <NavLink
             to={item.url}
-            end={item.url === "/admin"}
+            end={item.url === "/secure-admin"}
             className="hover:bg-sidebar-accent"
             activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
           >

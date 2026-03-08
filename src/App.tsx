@@ -133,9 +133,6 @@ const App = () => (
             <Route path="/dashboard/security" element={<ProtectedERPRoute adminOnly><SecurityPage /></ProtectedERPRoute>} />
             <Route path="/dashboard/system" element={<ProtectedERPRoute adminOnly><SystemPage /></ProtectedERPRoute>} />
 
-            {/* Legacy admin routes */}
-            <Route path="/admin/colleges" element={<Navigate to="/dashboard/colleges" replace />} />
-            <Route path="/admin/colleges/:id" element={<ProtectedERPRoute adminOnly><AdminCollegeForm /></ProtectedERPRoute>} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>
