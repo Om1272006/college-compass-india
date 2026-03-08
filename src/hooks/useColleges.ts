@@ -107,6 +107,7 @@ export function useCollege(id: number) {
         .from("colleges")
         .select("*")
         .eq("id", id)
+        .is("deleted_at", null)
         .maybeSingle();
       if (error) throw error;
       return data as DbCollege | null;
