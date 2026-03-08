@@ -140,7 +140,9 @@ export function useCollegeCount() {
     queryFn: async () => {
       const { count, error } = await supabase
         .from("colleges")
-        .select("*", { count: "exact", head: true });
+        .select("*", { count: "exact", head: true })
+        .is("deleted_at", null)
+        .eq("publish_status", "published");
       if (error) throw error;
       return count || 0;
     },
