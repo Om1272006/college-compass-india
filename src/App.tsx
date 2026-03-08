@@ -89,23 +89,31 @@ const App = () => (
 
             {/* Secure Admin Panel */}
             <Route path="/secure-admin" element={<AdminLogin />} />
+            {/* Sales & CRM */}
             <Route path="/secure-admin/dashboard" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/today-data" element={<ProtectedAdminRoute><TodaysData /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/call-logs" element={<ProtectedAdminRoute><CallLogsPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/attendance" element={<ProtectedAdminRoute><AttendancePage /></ProtectedAdminRoute>} />
+            {/* Content Management */}
             <Route path="/secure-admin/colleges" element={<ProtectedAdminRoute><AdminColleges /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/colleges/:id" element={<ProtectedAdminRoute><AdminCollegeForm /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/courses" element={<ProtectedAdminRoute><AdminPlaceholder title="Courses" /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/exams" element={<ProtectedAdminRoute><AdminPlaceholder title="Exams" /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/blogs" element={<ProtectedAdminRoute><AdminPlaceholder title="Blogs" /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/testimonials" element={<ProtectedAdminRoute><AdminPlaceholder title="Testimonials" /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/banners" element={<ProtectedAdminRoute><AdminPlaceholder title="Banners" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/courses" element={<ProtectedAdminRoute><CoursesPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/exams" element={<ProtectedAdminRoute><ExamsPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/blogs" element={<ProtectedAdminRoute><BlogsPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/testimonials" element={<ProtectedAdminRoute><TestimonialsPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/banners" element={<ProtectedAdminRoute><BannersPage /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/media" element={<ProtectedAdminRoute><AdminMediaLibrary /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/users" element={<ProtectedAdminRoute><AdminUsers /></ProtectedAdminRoute>} />
+            {/* Administration */}
+            <Route path="/secure-admin/team" element={<ProtectedAdminRoute><TeamPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/invite-user" element={<ProtectedAdminRoute><InviteUserPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/analytics" element={<ProtectedAdminRoute><AnalyticsPage /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/audit-logs" element={<ProtectedAdminRoute><AdminAuditLogs /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/seo" element={<ProtectedAdminRoute><SEOPage /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/notifications" element={<ProtectedAdminRoute><AdminNotifications /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/seo" element={<ProtectedAdminRoute><AdminPlaceholder title="SEO Settings" /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/analytics" element={<ProtectedAdminRoute><AdminPlaceholder title="Analytics" /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/bulk-import" element={<ProtectedAdminRoute><AdminBulkImport /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/system" element={<ProtectedAdminRoute><AdminPlaceholder title="System" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/security" element={<ProtectedAdminRoute><SecurityPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/system" element={<ProtectedAdminRoute><SystemPage /></ProtectedAdminRoute>} />
 
             {/* Unified Dashboard - Sales & CRM */}
             <Route path="/dashboard" element={<ProtectedERPRoute><ERPDashboard /></ProtectedERPRoute>} />

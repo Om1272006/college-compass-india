@@ -75,6 +75,16 @@
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 20 30% 18%;
     --sidebar-ring: 24 83% 50%;
+
+    /* Admin Dark CRM Theme */
+    --admin-bg: 20 45% 5%;
+    --admin-card: 20 35% 9%;
+    --admin-card-hover: 20 30% 12%;
+    --admin-border: 20 25% 14%;
+    --admin-text: 30 20% 90%;
+    --admin-text-muted: 30 15% 55%;
+    --admin-accent: 24 90% 55%;
+    --admin-accent-glow: 24 100% 60%;
   }
 
   .dark {
