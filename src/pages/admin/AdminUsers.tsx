@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AdminLayout } from "@/components/admin/AdminLayout";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -120,16 +120,16 @@ export default function AdminUsers() {
 
   if (!isSuperAdmin) {
     return (
-      <AdminLayout>
+      <>
         <div className="flex items-center justify-center h-64">
           <p className="text-muted-foreground">Only Super Admins can manage users.</p>
         </div>
-      </AdminLayout>
+      </>
     );
   }
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
@@ -215,6 +215,6 @@ export default function AdminUsers() {
           </CardContent>
         </Card>
       </div>
-    </AdminLayout>
+    </>
   );
 }

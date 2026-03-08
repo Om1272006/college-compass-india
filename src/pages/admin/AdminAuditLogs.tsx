@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AdminLayout } from "@/components/admin/AdminLayout";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,7 +48,7 @@ export default function AdminAuditLogs() {
   const totalPages = Math.ceil((data?.total || 0) / PAGE_SIZE);
 
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Audit Logs</h1>
@@ -131,6 +131,6 @@ export default function AdminAuditLogs() {
           </CardContent>
         </Card>
       </div>
-    </AdminLayout>
+    </>
   );
 }

@@ -1,4 +1,3 @@
-import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Construction } from "lucide-react";
 
@@ -9,7 +8,7 @@ interface Props {
 
 export default function AdminPlaceholder({ title, description }: Props) {
   return (
-    <AdminLayout>
+    <>
       <div className="space-y-4">
         <h1 className="text-2xl font-bold text-foreground">{title}</h1>
         <Card>
@@ -22,6 +21,6 @@ export default function AdminPlaceholder({ title, description }: Props) {
           </CardContent>
         </Card>
       </div>
-    </AdminLayout>
+    </>
   );
 }

@@ -100,9 +100,9 @@ const App = () => (
             <Route path="/secure-admin" element={<AdminLogin />} />
             
             {/* Sales & CRM */}
-            <Route path="/secure-admin/dashboard" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/dashboard" element={<ProtectedAdminRoute><AdminLayout><AdminDashboard /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/today-data" element={<ProtectedAdminRoute><AdminLayout><TodaysData /></AdminLayout></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/leads" element={<ProtectedAdminRoute><AdminLayout><AdminLeads /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/call-logs" element={<ProtectedAdminRoute><AdminLayout><CallLogsPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/attendance" element={<ProtectedAdminRoute><AdminLayout><AttendancePage /></AdminLayout></ProtectedAdminRoute>} />
             
@@ -120,7 +120,7 @@ const App = () => (
             <Route path="/secure-admin/team" element={<ProtectedAdminRoute><AdminLayout><TeamPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/invite-user" element={<ProtectedAdminRoute><AdminLayout><InviteUserPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/analytics" element={<ProtectedAdminRoute><AdminLayout><AnalyticsPage /></AdminLayout></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/audit-logs" element={<ProtectedAdminRoute><AdminAuditLogs /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/audit-logs" element={<ProtectedAdminRoute><AdminLayout><AdminAuditLogs /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/seo" element={<ProtectedAdminRoute><AdminLayout><SEOPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/notifications" element={<ProtectedAdminRoute><AdminLayout><AdminNotifications /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/bulk-import" element={<ProtectedAdminRoute><AdminLayout><AdminBulkImport /></AdminLayout></ProtectedAdminRoute>} />
