@@ -279,6 +279,6 @@ export default function AdminLeads() {
           </div>
         </DialogContent>
       </Dialog>
-    </AdminLayout>
+    </>
   );
 }
