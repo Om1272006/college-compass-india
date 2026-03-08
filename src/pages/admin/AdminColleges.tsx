@@ -97,7 +97,7 @@ export default function AdminColleges() {
             <h1 className="text-2xl font-bold text-foreground">College Management</h1>
             <p className="text-sm text-muted-foreground">{data?.total || 0} colleges total</p>
           </div>
-          <Button onClick={() => navigate("/admin/colleges/new")}>
+          <Button onClick={() => navigate("/secure-admin/colleges/new")}>
             <Plus className="h-4 w-4 mr-1" /> Add College
           </Button>
         </div>
@@ -175,7 +175,7 @@ export default function AdminColleges() {
                           </Button>
                         ) : (
                           <>
-                            <Button variant="ghost" size="icon" onClick={() => navigate(`/admin/colleges/${c.id}`)}>
+                            <Button variant="ghost" size="icon" onClick={() => navigate(`/secure-admin/colleges/${c.id}`)}>
                               <Edit className="h-4 w-4" />
                             </Button>
                             {hasRole("super_admin") && (
