@@ -42,6 +42,7 @@ import AdminMediaLibrary from "./pages/admin/AdminMediaLibrary";
 import AdminNotifications from "./pages/admin/AdminNotifications";
 import AdminBulkImport from "./pages/admin/AdminBulkImport";
 import AdminPlaceholder from "./pages/admin/AdminPlaceholder";
+import AdminLogin from "./pages/admin/AdminLogin";
 import CollegesManagement from "./pages/dashboard/CollegesManagement";
 import BlogsPage from "./pages/dashboard/BlogsPage";
 import TestimonialsPage from "./pages/dashboard/TestimonialsPage";
