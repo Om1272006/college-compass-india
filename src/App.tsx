@@ -107,8 +107,8 @@ const App = () => (
             <Route path="/secure-admin/attendance" element={<ProtectedAdminRoute><AdminLayout><AttendancePage /></AdminLayout></ProtectedAdminRoute>} />
             
             {/* Content Management */}
-            <Route path="/secure-admin/colleges" element={<ProtectedAdminRoute><AdminColleges /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/colleges/:id" element={<ProtectedAdminRoute><AdminCollegeForm /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/colleges" element={<ProtectedAdminRoute><AdminLayout><AdminColleges /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/colleges/:id" element={<ProtectedAdminRoute><AdminLayout><AdminCollegeForm /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/courses" element={<ProtectedAdminRoute><AdminLayout><CoursesPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/exams" element={<ProtectedAdminRoute><AdminLayout><ExamsPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/blogs" element={<ProtectedAdminRoute><AdminLayout><BlogsPage /></AdminLayout></ProtectedAdminRoute>} />
