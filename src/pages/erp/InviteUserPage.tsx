@@ -159,6 +159,7 @@ export default function InviteUserPage() {
                     </AlertDialogContent>
                   </AlertDialog>
                 </TableCell>
+              </TableRow>
             ))}
           </TableBody>
         </Table>
