@@ -1,38 +1,42 @@
 import {
   LayoutDashboard, GraduationCap, BookOpen, FileText, Users, MessageSquare,
   Image, Settings, BarChart3, ClipboardList, Shield, History, ImageIcon,
-  Bell, Upload
+  Bell, Upload, CalendarCheck, Phone, UserPlus, UsersRound, TrendingUp
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
-import { useLocation } from "react-router-dom";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
 import logo from "@/assets/logo.png";
 
-const mainItems = [
+const salesItems = [
   { title: "Dashboard", url: "/secure-admin/dashboard", icon: LayoutDashboard },
-  { title: "Colleges", url: "/secure-admin/colleges", icon: GraduationCap },
-  { title: "Courses", url: "/secure-admin/courses", icon: BookOpen },
-  { title: "Exams", url: "/secure-admin/exams", icon: FileText },
+  { title: "Today's Data", url: "/secure-admin/today-data", icon: TrendingUp },
   { title: "Leads", url: "/secure-admin/leads", icon: ClipboardList },
+  { title: "Call Logs", url: "/secure-admin/call-logs", icon: Phone },
+  { title: "Attendance", url: "/secure-admin/attendance", icon: CalendarCheck },
 ];
 
 const contentItems = [
+  { title: "Colleges", url: "/secure-admin/colleges", icon: GraduationCap },
+  { title: "Courses", url: "/secure-admin/courses", icon: BookOpen },
+  { title: "Exams", url: "/secure-admin/exams", icon: FileText },
   { title: "Blogs", url: "/secure-admin/blogs", icon: FileText },
   { title: "Testimonials", url: "/secure-admin/testimonials", icon: MessageSquare },
   { title: "Banners", url: "/secure-admin/banners", icon: Image },
   { title: "Media Library", url: "/secure-admin/media", icon: ImageIcon },
 ];
 
-const settingsItems = [
-  { title: "Users & Roles", url: "/secure-admin/users", icon: Users },
-  { title: "Audit Logs", url: "/secure-admin/audit-logs", icon: History },
-  { title: "Notifications", url: "/secure-admin/notifications", icon: Bell },
-  { title: "SEO Settings", url: "/secure-admin/seo", icon: Shield },
+const adminItems = [
+  { title: "Team", url: "/secure-admin/team", icon: UsersRound },
+  { title: "Invite User", url: "/secure-admin/invite-user", icon: UserPlus },
   { title: "Analytics", url: "/secure-admin/analytics", icon: BarChart3 },
+  { title: "Audit Logs", url: "/secure-admin/audit-logs", icon: History },
+  { title: "SEO Settings", url: "/secure-admin/seo", icon: Shield },
+  { title: "Notifications", url: "/secure-admin/notifications", icon: Bell },
   { title: "Bulk Import", url: "/secure-admin/bulk-import", icon: Upload },
+  { title: "Security", url: "/secure-admin/security", icon: Shield },
   { title: "System", url: "/secure-admin/system", icon: Settings },
 ];
 
@@ -40,13 +44,13 @@ export function AdminSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
 
-  const renderItems = (items: typeof mainItems) =>
+  const renderItems = (items: typeof salesItems) =>
     items.map((item) => (
       <SidebarMenuItem key={item.title}>
         <SidebarMenuButton asChild>
           <NavLink
             to={item.url}
-            end={item.url === "/secure-admin"}
+            end={item.url === "/secure-admin/dashboard"}
             className="hover:bg-sidebar-accent"
             activeClassName="bg-sidebar-accent text-sidebar-primary font-medium"
           >
@@ -65,21 +69,21 @@ export function AdminSidebar() {
       </div>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Main</SidebarGroupLabel>
+          <SidebarGroupLabel>Sales & CRM</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{renderItems(mainItems)}</SidebarMenu>
+            <SidebarMenu>{renderItems(salesItems)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>Content</SidebarGroupLabel>
+          <SidebarGroupLabel>Content Management</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderItems(contentItems)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>Settings</SidebarGroupLabel>
+          <SidebarGroupLabel>Administration</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>{renderItems(settingsItems)}</SidebarMenu>
+            <SidebarMenu>{renderItems(adminItems)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
