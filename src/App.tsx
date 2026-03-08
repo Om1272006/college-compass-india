@@ -109,14 +109,14 @@ const App = () => (
             <Route path="/secure-admin/media" element={<ProtectedAdminRoute><AdminMediaLibrary /></ProtectedAdminRoute>} />
             
             {/* Administration */}
-            <Route path="/secure-admin/team" element={<ProtectedAdminRoute><TeamPage /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/invite-user" element={<ProtectedAdminRoute><InviteUserPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/team" element={<ProtectedAdminRoute><AdminLayout><TeamPage /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/invite-user" element={<ProtectedAdminRoute><AdminLayout><InviteUserPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/analytics" element={<ProtectedAdminRoute><AdminPlaceholder title="Analytics" /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/audit-logs" element={<ProtectedAdminRoute><AdminAuditLogs /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/seo" element={<ProtectedAdminRoute><AdminPlaceholder title="SEO Settings" /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/notifications" element={<ProtectedAdminRoute><AdminNotifications /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/bulk-import" element={<ProtectedAdminRoute><AdminBulkImport /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/security" element={<ProtectedAdminRoute><SecurityPage /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/security" element={<ProtectedAdminRoute><AdminLayout><SecurityPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/system" element={<ProtectedAdminRoute><AdminPlaceholder title="System" /></ProtectedAdminRoute>} />
 
             {/* Unified Dashboard - Sales & CRM */}
