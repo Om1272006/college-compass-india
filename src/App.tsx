@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { AIAssistantButton } from "@/components/assistant/AIAssistantButton";
 import { ProtectedERPRoute } from "@/components/erp/ProtectedERPRoute";
-import { AdminPageWrapper } from "@/components/admin/AdminPageWrapper";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Colleges from "./pages/Colleges";
@@ -90,31 +89,23 @@ const App = () => (
 
             {/* Secure Admin Panel */}
             <Route path="/secure-admin" element={<AdminLogin />} />
-            {/* Sales & CRM */}
             <Route path="/secure-admin/dashboard" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/today-data" element={<ProtectedAdminRoute><AdminPageWrapper><TodaysData /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/call-logs" element={<ProtectedAdminRoute><AdminPageWrapper><CallLogsPage /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/attendance" element={<ProtectedAdminRoute><AdminPageWrapper><AttendancePage /></AdminPageWrapper></ProtectedAdminRoute>} />
-            {/* Content Management */}
             <Route path="/secure-admin/colleges" element={<ProtectedAdminRoute><AdminColleges /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/colleges/:id" element={<ProtectedAdminRoute><AdminPageWrapper><AdminCollegeForm /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/courses" element={<ProtectedAdminRoute><AdminPageWrapper><CoursesPage /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/exams" element={<ProtectedAdminRoute><AdminPageWrapper><ExamsPage /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/blogs" element={<ProtectedAdminRoute><AdminPageWrapper><BlogsPage /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/testimonials" element={<ProtectedAdminRoute><AdminPageWrapper><TestimonialsPage /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/banners" element={<ProtectedAdminRoute><AdminPageWrapper><BannersPage /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/media" element={<ProtectedAdminRoute><AdminPageWrapper><AdminMediaLibrary /></AdminPageWrapper></ProtectedAdminRoute>} />
-            {/* Administration */}
-            <Route path="/secure-admin/team" element={<ProtectedAdminRoute><AdminPageWrapper><TeamPage /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/invite-user" element={<ProtectedAdminRoute><AdminPageWrapper><InviteUserPage /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/analytics" element={<ProtectedAdminRoute><AdminPageWrapper><AnalyticsPage /></AdminPageWrapper></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/colleges/:id" element={<ProtectedAdminRoute><AdminCollegeForm /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/courses" element={<ProtectedAdminRoute><AdminPlaceholder title="Courses" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/exams" element={<ProtectedAdminRoute><AdminPlaceholder title="Exams" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/blogs" element={<ProtectedAdminRoute><AdminPlaceholder title="Blogs" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/testimonials" element={<ProtectedAdminRoute><AdminPlaceholder title="Testimonials" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/banners" element={<ProtectedAdminRoute><AdminPlaceholder title="Banners" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/media" element={<ProtectedAdminRoute><AdminMediaLibrary /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/users" element={<ProtectedAdminRoute><AdminUsers /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/audit-logs" element={<ProtectedAdminRoute><AdminAuditLogs /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/seo" element={<ProtectedAdminRoute><AdminPageWrapper><SEOPage /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/notifications" element={<ProtectedAdminRoute><AdminPageWrapper><AdminNotifications /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/bulk-import" element={<ProtectedAdminRoute><AdminPageWrapper><AdminBulkImport /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/security" element={<ProtectedAdminRoute><AdminPageWrapper><SecurityPage /></AdminPageWrapper></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/system" element={<ProtectedAdminRoute><AdminPageWrapper><SystemPage /></AdminPageWrapper></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/notifications" element={<ProtectedAdminRoute><AdminNotifications /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/seo" element={<ProtectedAdminRoute><AdminPlaceholder title="SEO Settings" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/analytics" element={<ProtectedAdminRoute><AdminPlaceholder title="Analytics" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/bulk-import" element={<ProtectedAdminRoute><AdminBulkImport /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/system" element={<ProtectedAdminRoute><AdminPlaceholder title="System" /></ProtectedAdminRoute>} />
 
             {/* Unified Dashboard - Sales & CRM */}
             <Route path="/dashboard" element={<ProtectedERPRoute><ERPDashboard /></ProtectedERPRoute>} />
