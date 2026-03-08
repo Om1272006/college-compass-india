@@ -84,15 +84,28 @@ const App = () => (
             {/* Legacy login routes redirect to unified login */}
             <Route path="/erp/login" element={<Navigate to="/login" replace />} />
             <Route path="/admin/login" element={<Navigate to="/login" replace />} />
-            <Route path="/admin" element={<Navigate to="/dashboard" replace />} />
+
+            {/* Admin Panel */}
+            <Route path="/admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
+            <Route path="/admin/colleges" element={<ProtectedAdminRoute><AdminColleges /></ProtectedAdminRoute>} />
+            <Route path="/admin/colleges/:id" element={<ProtectedAdminRoute><AdminCollegeForm /></ProtectedAdminRoute>} />
+            <Route path="/admin/courses" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
+            <Route path="/admin/exams" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
+            <Route path="/admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
+            <Route path="/admin/blogs" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
+            <Route path="/admin/testimonials" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
+            <Route path="/admin/banners" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
+            <Route path="/admin/media" element={<ProtectedAdminRoute><AdminMediaLibrary /></ProtectedAdminRoute>} />
+            <Route path="/admin/users" element={<ProtectedAdminRoute><AdminUsers /></ProtectedAdminRoute>} />
+            <Route path="/admin/audit-logs" element={<ProtectedAdminRoute><AdminAuditLogs /></ProtectedAdminRoute>} />
+            <Route path="/admin/notifications" element={<ProtectedAdminRoute><AdminNotifications /></ProtectedAdminRoute>} />
+            <Route path="/admin/seo" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
+            <Route path="/admin/analytics" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
+            <Route path="/admin/bulk-import" element={<ProtectedAdminRoute><AdminBulkImport /></ProtectedAdminRoute>} />
+            <Route path="/admin/system" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
 
             {/* Unified Dashboard - Sales & CRM */}
             <Route path="/dashboard" element={<ProtectedERPRoute><ERPDashboard /></ProtectedERPRoute>} />
-            <Route path="/dashboard/todays-data" element={<ProtectedERPRoute><TodaysData /></ProtectedERPRoute>} />
-            <Route path="/dashboard/leads" element={<ProtectedERPRoute><LeadsPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/calls" element={<ProtectedERPRoute><CallLogsPage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/attendance" element={<ProtectedERPRoute><AttendancePage /></ProtectedERPRoute>} />
-            <Route path="/dashboard/profile" element={<ProtectedERPRoute><ProfilePage /></ProtectedERPRoute>} />
 
             {/* Unified Dashboard - Content Management (Admin) */}
             <Route path="/dashboard/colleges" element={<ProtectedERPRoute adminOnly><CollegesManagement /></ProtectedERPRoute>} />
