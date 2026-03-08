@@ -89,12 +89,12 @@ const App = () => (
             <Route path="/admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
             <Route path="/admin/colleges" element={<ProtectedAdminRoute><AdminColleges /></ProtectedAdminRoute>} />
             <Route path="/admin/colleges/:id" element={<ProtectedAdminRoute><AdminCollegeForm /></ProtectedAdminRoute>} />
-            <Route path="/admin/courses" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
-            <Route path="/admin/exams" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
+            <Route path="/admin/courses" element={<ProtectedAdminRoute><AdminPlaceholder title="Courses" /></ProtectedAdminRoute>} />
+            <Route path="/admin/exams" element={<ProtectedAdminRoute><AdminPlaceholder title="Exams" /></ProtectedAdminRoute>} />
             <Route path="/admin/leads" element={<ProtectedAdminRoute><AdminLeads /></ProtectedAdminRoute>} />
-            <Route path="/admin/blogs" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
-            <Route path="/admin/testimonials" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
-            <Route path="/admin/banners" element={<ProtectedAdminRoute><AdminPlaceholder /></ProtectedAdminRoute>} />
+            <Route path="/admin/blogs" element={<ProtectedAdminRoute><AdminPlaceholder title="Blogs" /></ProtectedAdminRoute>} />
+            <Route path="/admin/testimonials" element={<ProtectedAdminRoute><AdminPlaceholder title="Testimonials" /></ProtectedAdminRoute>} />
+            <Route path="/admin/banners" element={<ProtectedAdminRoute><AdminPlaceholder title="Banners" /></ProtectedAdminRoute>} />
             <Route path="/admin/media" element={<ProtectedAdminRoute><AdminMediaLibrary /></ProtectedAdminRoute>} />
             <Route path="/admin/users" element={<ProtectedAdminRoute><AdminUsers /></ProtectedAdminRoute>} />
             <Route path="/admin/audit-logs" element={<ProtectedAdminRoute><AdminAuditLogs /></ProtectedAdminRoute>} />
