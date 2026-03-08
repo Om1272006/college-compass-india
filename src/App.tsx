@@ -113,7 +113,7 @@ const App = () => (
             <Route path="/secure-admin/invite-user" element={<ProtectedAdminRoute><AdminLayout><InviteUserPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/analytics" element={<ProtectedAdminRoute><AdminLayout><AnalyticsPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/audit-logs" element={<ProtectedAdminRoute><AdminAuditLogs /></ProtectedAdminRoute>} />
-            <Route path="/secure-admin/seo" element={<ProtectedAdminRoute><AdminPlaceholder title="SEO Settings" /></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/seo" element={<ProtectedAdminRoute><AdminLayout><SEOPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/notifications" element={<ProtectedAdminRoute><AdminNotifications /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/bulk-import" element={<ProtectedAdminRoute><AdminBulkImport /></ProtectedAdminRoute>} />
             <Route path="/secure-admin/security" element={<ProtectedAdminRoute><AdminLayout><SecurityPage /></AdminLayout></ProtectedAdminRoute>} />
