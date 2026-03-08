@@ -206,6 +206,6 @@ export default function AdminColleges() {
           </CardContent>
         </Card>
       </div>
-    </AdminLayout>
+    </>
   );
 }
