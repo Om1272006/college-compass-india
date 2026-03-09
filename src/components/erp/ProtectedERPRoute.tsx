@@ -14,7 +14,7 @@ export function ProtectedERPRoute({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/erp/login" replace />;
 
   // Only invited users (who have a role beyond 'user') can access ERP
   const hasInvitedRole = roles.some(r => r !== "user");

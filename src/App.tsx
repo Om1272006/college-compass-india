@@ -94,7 +94,6 @@ const App = () => (
             <Route path="/erp/calls" element={<ProtectedERPRoute><CallLogsPage /></ProtectedERPRoute>} />
             <Route path="/erp/attendance" element={<ProtectedERPRoute><AttendancePage /></ProtectedERPRoute>} />
             <Route path="/erp/profile" element={<ProtectedERPRoute><ProfilePage /></ProtectedERPRoute>} />
-            <Route path="/erp/login" element={<Navigate to="/login" replace />} />
 
             {/* Secure Admin Panel */}
             <Route path="/secure-admin" element={<AdminLogin />} />
