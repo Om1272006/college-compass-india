@@ -83,8 +83,8 @@ const App = () => (
             <Route path="/register" element={<Register />} />
             <Route path="/profile" element={<Profile />} />
 
-            {/* Legacy login routes redirect to unified login */}
-            <Route path="/erp/login" element={<Navigate to="/login" replace />} />
+            {/* ERP dedicated login */}
+            <Route path="/erp/login" element={<ERPLogin />} />
             <Route path="/admin/login" element={<Navigate to="/secure-admin" replace />} />
             <Route path="/admin/*" element={<Navigate to="/secure-admin" replace />} />
 
