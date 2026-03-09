@@ -83,8 +83,8 @@ const App = () => (
             <Route path="/register" element={<Register />} />
             <Route path="/profile" element={<Profile />} />
 
-            {/* Legacy login routes redirect to unified login */}
-            <Route path="/erp/login" element={<Navigate to="/login" replace />} />
+            {/* ERP dedicated login */}
+            <Route path="/erp/login" element={<ERPLogin />} />
             <Route path="/admin/login" element={<Navigate to="/secure-admin" replace />} />
             <Route path="/admin/*" element={<Navigate to="/secure-admin" replace />} />
 
@@ -94,7 +94,6 @@ const App = () => (
             <Route path="/erp/calls" element={<ProtectedERPRoute><CallLogsPage /></ProtectedERPRoute>} />
             <Route path="/erp/attendance" element={<ProtectedERPRoute><AttendancePage /></ProtectedERPRoute>} />
             <Route path="/erp/profile" element={<ProtectedERPRoute><ProfilePage /></ProtectedERPRoute>} />
-            <Route path="/erp/login" element={<Navigate to="/login" replace />} />
 
             {/* Secure Admin Panel */}
             <Route path="/secure-admin" element={<AdminLogin />} />

@@ -161,8 +161,13 @@ export default function ERPLogin() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (user && isAdmin) {
-      navigate("/dashboard");
+    if (user) {
+      // Admins go to admin panel, ERP users go to ERP
+      if (isAdmin) {
+        navigate("/secure-admin/dashboard", { replace: true });
+      } else {
+        navigate("/erp", { replace: true });
+      }
     }
   }, [user, isAdmin, navigate]);
 
