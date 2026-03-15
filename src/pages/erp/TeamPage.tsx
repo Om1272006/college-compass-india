@@ -15,6 +15,7 @@ export default function TeamPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const { data: members, isLoading } = useQuery({
     queryKey: ["team-full"],
