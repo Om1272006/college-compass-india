@@ -129,6 +129,7 @@ const App = () => (
             {/* Administration */}
             <Route path="/secure-admin/team" element={<ProtectedAdminRoute><AdminLayout><TeamPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/invite-user" element={<ProtectedAdminRoute><AdminLayout><InviteUserPage /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/team/:userId" element={<ProtectedAdminRoute><AdminLayout><UserDetailPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/analytics" element={<ProtectedAdminRoute><AdminLayout><AnalyticsPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/audit-logs" element={<ProtectedAdminRoute><AdminLayout><AdminAuditLogs /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/seo" element={<ProtectedAdminRoute><AdminLayout><SEOPage /></AdminLayout></ProtectedAdminRoute>} />

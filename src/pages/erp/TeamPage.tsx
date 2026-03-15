@@ -102,7 +102,10 @@ export default function TeamPage() {
                         {m.is_active !== false ? "Active" : "Inactive"}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">
+                     <TableCell className="text-right flex items-center justify-end gap-1">
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/secure-admin/team/${m.user_id}`)}>
+                        <Eye className="h-4 w-4" />
+                      </Button>
                       {!isSelf && !isSuperAdmin && (
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
