@@ -1,15 +1,27 @@
 import {
-  LayoutDashboard, Database, Phone, Calendar, ClipboardList, User, X
+  LayoutDashboard, Phone, Calendar, ClipboardList, User, X,
+  UserPlus, Bell, GraduationCap, BarChart3, PhoneCall
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
 import logo from "@/assets/logo.png";
 
-const userMenu = [
+const counselorMenu = [
   { title: "Dashboard", url: "/erp", icon: LayoutDashboard, end: true },
-  { title: "My Leads", url: "/erp/leads", icon: ClipboardList },
+  { title: "Calling Dashboard", url: "/erp/calling", icon: PhoneCall },
+  { title: "Follow-ups", url: "/erp/followups", icon: Bell },
   { title: "Call Logs", url: "/erp/calls", icon: Phone },
+  { title: "Admissions", url: "/erp/admissions", icon: GraduationCap },
   { title: "Attendance", url: "/erp/attendance", icon: Calendar },
+];
+
+const managementMenu = [
+  { title: "All Leads", url: "/erp/leads", icon: ClipboardList },
+  { title: "Performance", url: "/erp/performance", icon: BarChart3 },
+];
+
+const personalMenu = [
   { title: "Profile", url: "/erp/profile", icon: User },
 ];
 
@@ -19,7 +31,10 @@ interface ERPSidebarProps {
 }
 
 export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
-  const renderLink = (item: typeof userMenu[0]) => (
+  const { hasRole } = useAuth();
+  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+
+  const renderLink = (item: typeof counselorMenu[0]) => (
     <NavLink
       key={item.url}
       to={item.url}
@@ -46,7 +61,7 @@ export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
           <img src={logo} alt="Logo" className="h-9 w-9 rounded-lg" />
           <div className="min-w-0">
             <h1 className="text-sm font-bold text-sidebar-foreground truncate">Aarambhaveda</h1>
-            <p className="text-[10px] text-sidebar-foreground/40 uppercase tracking-wider">ERP Portal</p>
+            <p className="text-[10px] text-sidebar-foreground/40 uppercase tracking-wider">Sales CRM</p>
           </div>
         </div>
       </div>
@@ -54,16 +69,36 @@ export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
         <div>
           <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
-            My Workspace
+            Counselor
           </p>
           <div className="space-y-1">
-            {userMenu.map((item) => renderLink(item))}
+            {counselorMenu.map((item) => renderLink(item))}
+          </div>
+        </div>
+
+        {isErpAdmin && (
+          <div>
+            <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
+              Management
+            </p>
+            <div className="space-y-1">
+              {managementMenu.map((item) => renderLink(item))}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
+            Account
+          </p>
+          <div className="space-y-1">
+            {personalMenu.map((item) => renderLink(item))}
           </div>
         </div>
       </nav>
 
       <div className="px-4 py-3 border-t border-sidebar-border">
-        <p className="text-[10px] text-sidebar-foreground/25">v2.0.0 • Aarambhaveda ERP</p>
+        <p className="text-[10px] text-sidebar-foreground/25">v3.0.0 • Aarambhaveda CRM</p>
       </div>
     </div>
   );
