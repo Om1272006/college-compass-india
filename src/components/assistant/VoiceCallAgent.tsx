@@ -73,7 +73,7 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
 
   // Call duration timer
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
     if (conversation.status === "connected") {
       interval = setInterval(() => {
         setCallDuration(prev => prev + 1);
