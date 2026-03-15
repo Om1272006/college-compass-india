@@ -37,6 +37,7 @@ import AdmissionsPage from "./pages/erp/AdmissionsPage";
 import PerformancePage from "./pages/erp/PerformancePage";
 import AssignmentSettingsPage from "./pages/erp/AssignmentSettingsPage";
 import InviteUserPage from "./pages/erp/InviteUserPage";
+import UserDetailPage from "./pages/erp/UserDetailPage";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminColleges from "./pages/admin/AdminColleges";
