@@ -35,6 +35,7 @@ import CallingDashboard from "./pages/erp/CallingDashboard";
 import FollowUpsPage from "./pages/erp/FollowUpsPage";
 import AdmissionsPage from "./pages/erp/AdmissionsPage";
 import PerformancePage from "./pages/erp/PerformancePage";
+import AssignmentSettingsPage from "./pages/erp/AssignmentSettingsPage";
 import InviteUserPage from "./pages/erp/InviteUserPage";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import AdminDashboard from "./pages/admin/AdminDashboard";
@@ -101,6 +102,7 @@ const App = () => (
             <Route path="/erp/admissions" element={<ProtectedERPRoute><AdmissionsPage /></ProtectedERPRoute>} />
             <Route path="/erp/attendance" element={<ProtectedERPRoute><AttendancePage /></ProtectedERPRoute>} />
             <Route path="/erp/performance" element={<ProtectedERPRoute><PerformancePage /></ProtectedERPRoute>} />
+            <Route path="/erp/settings" element={<ProtectedERPRoute><AssignmentSettingsPage /></ProtectedERPRoute>} />
             <Route path="/erp/profile" element={<ProtectedERPRoute><ProfilePage /></ProtectedERPRoute>} />
 
             {/* Secure Admin Panel */}

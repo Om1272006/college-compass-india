@@ -1,15 +1,21 @@
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { GraduationCap, TrendingUp, IndianRupee, Users } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { GraduationCap, TrendingUp, Users } from "lucide-react";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
 import { format } from "date-fns";
+
+const COLORS = ["#3b82f6", "#22c55e", "#a855f7", "#f97316", "#ef4444", "#eab308"];
 
 export default function AdmissionsPage() {
   const { user, hasRole } = useAuth();
   const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const [courseFilter, setCourseFilter] = useState("all");
 
   const { data: admissions, isLoading } = useQuery({
     queryKey: ["erp-admissions", user?.id],
@@ -19,17 +25,12 @@ export default function AdmissionsPage() {
         .select("*")
         .eq("status", "converted" as any)
         .order("updated_at", { ascending: false });
-
-      if (!isErpAdmin) {
-        query = query.eq("assigned_to", user?.id || "");
-      }
-
+      if (!isErpAdmin) query = query.eq("assigned_to", user?.id || "");
       const { data } = await query;
       return data || [];
     },
   });
 
-  // Get profiles for assigned counselors
   const { data: profiles } = useQuery({
     queryKey: ["team-profiles-admissions"],
     queryFn: async () => {
@@ -45,25 +46,50 @@ export default function AdmissionsPage() {
     return p?.full_name || p?.email?.split("@")[0] || "—";
   };
 
-  const totalAdmissions = admissions?.length || 0;
+  const filteredAdmissions = courseFilter === "all"
+    ? admissions
+    : admissions?.filter(a => a.company === courseFilter);
 
-  // Group by counselor for performance
+  const totalAdmissions = filteredAdmissions?.length || 0;
+  const thisMonth = filteredAdmissions?.filter(a => {
+    const d = new Date(a.updated_at);
+    return d.getMonth() === new Date().getMonth() && d.getFullYear() === new Date().getFullYear();
+  }).length || 0;
+
+  // Course breakdown for pie chart
+  const courseBreakdown: Record<string, number> = {};
+  admissions?.forEach(a => {
+    const course = a.company || "Other";
+    courseBreakdown[course] = (courseBreakdown[course] || 0) + 1;
+  });
+  const pieData = Object.entries(courseBreakdown).map(([name, value]) => ({ name, value }));
+
+  // Counselor breakdown
   const counselorStats: Record<string, { name: string; count: number }> = {};
-  admissions?.forEach((a) => {
+  filteredAdmissions?.forEach((a) => {
     const key = a.assigned_to || "unassigned";
-    if (!counselorStats[key]) {
-      counselorStats[key] = { name: getCounselorName(a.assigned_to), count: 0 };
-    }
+    if (!counselorStats[key]) counselorStats[key] = { name: getCounselorName(a.assigned_to), count: 0 };
     counselorStats[key].count += 1;
   });
 
+  const uniqueCourses = [...new Set(admissions?.map(a => a.company).filter(Boolean))];
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-          <GraduationCap className="h-6 w-6 text-primary" /> Admission Tracking
-        </h1>
-        <p className="text-sm text-muted-foreground">{totalAdmissions} total admissions completed</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+            <GraduationCap className="h-6 w-6 text-primary" /> Admission Tracking
+          </h1>
+          <p className="text-sm text-muted-foreground">{totalAdmissions} total admissions completed</p>
+        </div>
+        <Select value={courseFilter} onValueChange={setCourseFilter}>
+          <SelectTrigger className="w-[150px]"><SelectValue placeholder="All Courses" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Courses</SelectItem>
+            {uniqueCourses.map(c => <SelectItem key={c!} value={c!}>{c}</SelectItem>)}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Stats */}
@@ -81,12 +107,7 @@ export default function AdmissionsPage() {
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600"><TrendingUp className="h-4 w-4" /></div>
             <div>
-              <p className="text-2xl font-bold text-foreground">
-                {admissions?.filter(a => {
-                  const d = new Date(a.updated_at);
-                  return d.getMonth() === new Date().getMonth() && d.getFullYear() === new Date().getFullYear();
-                }).length || 0}
-              </p>
+              <p className="text-2xl font-bold text-foreground">{thisMonth}</p>
               <p className="text-xs text-muted-foreground">This Month</p>
             </div>
           </div>
@@ -101,6 +122,26 @@ export default function AdmissionsPage() {
           </div>
         </Card>
       </div>
+
+      {/* Course Breakdown Chart */}
+      {pieData.length > 0 && (
+        <Card className="p-6 border-0 shadow-sm">
+          <h3 className="font-semibold mb-4 text-foreground">Admissions by Course</h3>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={pieData} cx="50%" cy="50%" outerRadius={80} dataKey="value" label={({ name, value }) => `${name}: ${value}`}>
+                  {pieData.map((_, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </Card>
+      )}
 
       {/* Counselor Breakdown (Admin only) */}
       {isErpAdmin && Object.keys(counselorStats).length > 0 && (
@@ -143,15 +184,15 @@ export default function AdmissionsPage() {
           <TableBody>
             {isLoading ? (
               <TableRow><TableCell colSpan={isErpAdmin ? 7 : 6} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
-            ) : admissions?.length === 0 ? (
+            ) : filteredAdmissions?.length === 0 ? (
               <TableRow><TableCell colSpan={isErpAdmin ? 7 : 6} className="text-center py-8 text-muted-foreground">No admissions yet</TableCell></TableRow>
             ) : (
-              admissions?.map((a) => (
+              filteredAdmissions?.map((a) => (
                 <TableRow key={a.id}>
                   <TableCell className="font-medium text-foreground">{a.name}</TableCell>
                   <TableCell className="text-sm">{a.phone || "—"}</TableCell>
                   <TableCell className="text-sm">{a.company || "—"}</TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{a.source || "—"}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground capitalize">{a.source || "—"}</TableCell>
                   {isErpAdmin && <TableCell className="text-sm">{getCounselorName(a.assigned_to)}</TableCell>}
                   <TableCell className="text-sm text-muted-foreground">{format(new Date(a.updated_at), "dd MMM yyyy")}</TableCell>
                   <TableCell>
