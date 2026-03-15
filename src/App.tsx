@@ -94,9 +94,13 @@ const App = () => (
 
             {/* User ERP Portal */}
             <Route path="/erp" element={<ProtectedERPRoute><ERPDashboard /></ProtectedERPRoute>} />
+            <Route path="/erp/calling" element={<ProtectedERPRoute><CallingDashboard /></ProtectedERPRoute>} />
+            <Route path="/erp/followups" element={<ProtectedERPRoute><FollowUpsPage /></ProtectedERPRoute>} />
             <Route path="/erp/leads" element={<ProtectedERPRoute><LeadsPage /></ProtectedERPRoute>} />
             <Route path="/erp/calls" element={<ProtectedERPRoute><CallLogsPage /></ProtectedERPRoute>} />
+            <Route path="/erp/admissions" element={<ProtectedERPRoute><AdmissionsPage /></ProtectedERPRoute>} />
             <Route path="/erp/attendance" element={<ProtectedERPRoute><AttendancePage /></ProtectedERPRoute>} />
+            <Route path="/erp/performance" element={<ProtectedERPRoute><PerformancePage /></ProtectedERPRoute>} />
             <Route path="/erp/profile" element={<ProtectedERPRoute><ProfilePage /></ProtectedERPRoute>} />
 
             {/* Secure Admin Panel */}
