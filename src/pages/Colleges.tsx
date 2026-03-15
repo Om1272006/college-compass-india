@@ -28,7 +28,7 @@ export default function Colleges() {
   const pageSize = 50;
 
   // Debounce search
-  const [searchTimeout, setSearchTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [searchTimeout, setSearchTimeout] = useState<ReturnType<typeof setTimeout> | null>(null);
   const handleSearchChange = (value: string) => {
     setSearch(value);
     if (searchTimeout) clearTimeout(searchTimeout);
