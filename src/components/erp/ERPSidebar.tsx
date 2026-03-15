@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Phone, Calendar, ClipboardList, User, X,
-  UserPlus, Bell, GraduationCap, BarChart3, PhoneCall
+  Bell, GraduationCap, BarChart3, PhoneCall, Settings
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ const counselorMenu = [
 const managementMenu = [
   { title: "All Leads", url: "/erp/leads", icon: ClipboardList },
   { title: "Performance", url: "/erp/performance", icon: BarChart3 },
+  { title: "Assignment Rules", url: "/erp/settings", icon: Settings },
 ];
 
 const personalMenu = [
