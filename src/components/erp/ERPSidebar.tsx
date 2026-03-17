@@ -23,10 +23,14 @@ const leadCaptureMenu = [
   { title: "Add New Lead", url: "/erp/lead-capture/add", icon: UserPlus },
 ];
 
+const assignmentMenu = [
+  { title: "Assignment Dashboard", url: "/erp/assignments", icon: GitBranch, end: true },
+  { title: "Assignment Rules", url: "/erp/settings", icon: Settings },
+];
+
 const managementMenu = [
   { title: "All ERP Leads", url: "/erp/leads", icon: ClipboardList },
   { title: "Performance", url: "/erp/performance", icon: BarChart3 },
-  { title: "Assignment Rules", url: "/erp/settings", icon: Settings },
 ];
 
 const personalMenu = [
