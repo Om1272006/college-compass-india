@@ -1,7 +1,8 @@
 import {
   LayoutDashboard, GraduationCap, BookOpen, FileText, Users, MessageSquare,
   Image, Settings, BarChart3, ClipboardList, Shield, History, ImageIcon,
-  Bell, Upload, CalendarCheck, Phone, UserPlus, UsersRound, TrendingUp
+  Bell, Upload, CalendarCheck, Phone, UserPlus, UsersRound, TrendingUp,
+  Target, List, PieChart
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
@@ -16,6 +17,12 @@ const salesItems = [
   { title: "Leads", url: "/secure-admin/leads", icon: ClipboardList },
   { title: "Call Logs", url: "/secure-admin/call-logs", icon: Phone },
   { title: "Attendance", url: "/secure-admin/attendance", icon: CalendarCheck },
+];
+
+const leadCaptureItems = [
+  { title: "Lead Dashboard", url: "/secure-admin/lead-capture", icon: PieChart },
+  { title: "All Captured Leads", url: "/secure-admin/lead-capture/list", icon: List },
+  { title: "Add New Lead", url: "/secure-admin/lead-capture/add", icon: UserPlus },
 ];
 
 const contentItems = [
