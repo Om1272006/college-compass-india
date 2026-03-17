@@ -39,6 +39,7 @@ import FollowUpsPage from "./pages/erp/FollowUpsPage";
 import AdmissionsPage from "./pages/erp/AdmissionsPage";
 import PerformancePage from "./pages/erp/PerformancePage";
 import AssignmentSettingsPage from "./pages/erp/AssignmentSettingsPage";
+import LeadAssignmentDashboard from "./pages/erp/LeadAssignmentDashboard";
 import InviteUserPage from "./pages/erp/InviteUserPage";
 import UserDetailPage from "./pages/erp/UserDetailPage";
 import LeadCaptureDashboard from "./pages/erp/LeadCaptureDashboard";
