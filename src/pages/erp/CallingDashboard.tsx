@@ -20,7 +20,7 @@ import { format } from "date-fns";
 
 const statusLabels: Record<string, string> = {
   new: "New Lead",
-  contacted: "Connected",
+  contacted: "Attempted",
   interested: "Interested",
   follow_up: "Call Back Later",
   converted: "Admission Done",
@@ -29,7 +29,7 @@ const statusLabels: Record<string, string> = {
 
 const statusColors: Record<string, string> = {
   new: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  contacted: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+  contacted: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
   interested: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
   follow_up: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
   converted: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
@@ -517,35 +517,30 @@ export default function CallingDashboard() {
                 <TableHead>Student Name</TableHead>
                 <TableHead>Phone</TableHead>
                 <TableHead>Course</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Score</TableHead>
+                <TableHead>Lead Status</TableHead>
                 <TableHead>Last Call</TableHead>
-                <TableHead>Next Follow-up</TableHead>
+                <TableHead>Next Followup</TableHead>
                 {isErpAdmin && <TableHead>Counselor</TableHead>}
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow><TableCell colSpan={isErpAdmin ? 11 : 10} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={isErpAdmin ? 9 : 8} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
               ) : data?.leads.length === 0 ? (
-                <TableRow><TableCell colSpan={isErpAdmin ? 11 : 10} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
+                <TableRow><TableCell colSpan={isErpAdmin ? 9 : 8} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
               ) : (
-                data?.leads.map((lead, idx) => {
-                  const score = calculateLeadScore(lead);
-                  return (
+                data?.leads.map((lead, idx) => (
                     <TableRow key={lead.id} className="hover:bg-muted/50">
-                      <TableCell className="text-xs font-mono text-muted-foreground">{getLeadCode(idx)}</TableCell>
+                      <TableCell className="text-xs font-mono font-semibold text-primary">{getLeadCode(idx)}</TableCell>
                       <TableCell className="font-medium text-foreground">{lead.name}</TableCell>
                       <TableCell>
                         <a href={`tel:${lead.phone}`} className="text-sm text-primary hover:underline">{lead.phone || "—"}</a>
                       </TableCell>
                       <TableCell className="text-sm">{lead.company || "—"}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground capitalize">{lead.source || "—"}</TableCell>
                       <TableCell>
                         <Select value={lead.status} onValueChange={(v) => updateStatus.mutate({ id: lead.id, newStatus: v })}>
-                          <SelectTrigger className="h-7 text-xs w-[130px]">
+                          <SelectTrigger className="h-7 text-xs w-[150px] border-0 p-0">
                             <Badge className={`${statusColors[lead.status]} text-[10px] border-0`}>
                               {statusLabels[lead.status] || lead.status}
                             </Badge>
@@ -556,11 +551,6 @@ export default function CallingDashboard() {
                             ))}
                           </SelectContent>
                         </Select>
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={`${getScoreColor(score)} text-[10px] border-0`}>
-                          <Star className="h-2.5 w-2.5 mr-0.5 inline" />{score}
-                        </Badge>
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {lead.last_call_at ? format(new Date(lead.last_call_at), "dd MMM") : "—"}
@@ -581,8 +571,7 @@ export default function CallingDashboard() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  );
-                })
+                ))
               )}
             </TableBody>
           </Table>
