@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Phone, Calendar, ClipboardList, User, X,
   Bell, GraduationCap, BarChart3, PhoneCall, Settings, UserPlus,
-  Target, List, PieChart
+  Target, List, PieChart, Users, GitBranch
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
