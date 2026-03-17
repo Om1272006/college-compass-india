@@ -80,6 +80,77 @@ export default function UserDetailPage() {
     enabled: !!userId,
   });
 
+  // All leads for bulk assign (only for admin)
+  const { data: allLeads = [], refetch: refetchAllLeads } = useQuery({
+    queryKey: ["bulk-assign-leads", bulkOpen],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("erp_leads")
+        .select("id, name, phone, email, company, source, status, assigned_to")
+        .order("created_at", { ascending: false })
+        .limit(500);
+      return data || [];
+    },
+    enabled: bulkOpen && isAdmin,
+  });
+
+  const bulkAssignMutation = useMutation({
+    mutationFn: async (leadIds: string[]) => {
+      const { error } = await supabase
+        .from("erp_leads")
+        .update({ assigned_to: userId!, updated_at: new Date().toISOString() })
+        .in("id", leadIds);
+      if (error) throw error;
+
+      // Log timeline for each
+      const timelineEntries = leadIds.map((lid) => ({
+        lead_id: lid,
+        user_id: user?.id!,
+        action_type: "bulk_assigned",
+        new_value: userId!,
+        notes: `Bulk assigned by admin to ${profile?.full_name || profile?.email || "counselor"}`,
+      }));
+      await supabase.from("lead_timeline").insert(timelineEntries);
+
+      // Notify the counselor
+      await supabase.from("admin_notifications").insert({
+        title: `${leadIds.length} Leads Assigned`,
+        message: `${leadIds.length} leads have been bulk assigned to you by admin.`,
+        type: "assignment",
+        module: "lead_assignment",
+        user_id: userId!,
+      });
+    },
+    onSuccess: (_, leadIds) => {
+      queryClient.invalidateQueries({ queryKey: ["user-detail-leads"] });
+      toast({ title: `${leadIds.length} leads assigned ✅` });
+      setBulkOpen(false);
+      setSelectedLeadIds([]);
+    },
+    onError: (err: any) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const filteredBulkLeads = allLeads.filter((l) => {
+    if (!bulkSearch) return true;
+    const s = bulkSearch.toLowerCase();
+    return l.name?.toLowerCase().includes(s) || l.phone?.includes(s) || l.email?.toLowerCase().includes(s);
+  });
+
+  const toggleLeadSelect = (id: string) => {
+    setSelectedLeadIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+  };
+
+  const toggleSelectAll = () => {
+    const ids = filteredBulkLeads.map((l) => l.id);
+    if (ids.every((id) => selectedLeadIds.includes(id))) {
+      setSelectedLeadIds((prev) => prev.filter((x) => !ids.includes(x)));
+    } else {
+      setSelectedLeadIds((prev) => [...new Set([...prev, ...ids])]);
+    }
+  };
+
   if (profileLoading) return <div className="p-8 text-center text-muted-foreground">Loading...</div>;
 
   const initials = (profile?.full_name || profile?.email || "U").slice(0, 2).toUpperCase();
