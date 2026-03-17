@@ -93,6 +93,12 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
+          <SidebarGroupLabel>Lead Assignment</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{renderItems(leadAssignmentItems)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
           <SidebarGroupLabel>Content Management</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderItems(contentItems)}</SidebarMenu>
