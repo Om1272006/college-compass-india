@@ -39,6 +39,7 @@ import FollowUpsPage from "./pages/erp/FollowUpsPage";
 import AdmissionsPage from "./pages/erp/AdmissionsPage";
 import PerformancePage from "./pages/erp/PerformancePage";
 import AssignmentSettingsPage from "./pages/erp/AssignmentSettingsPage";
+import LeadAssignmentDashboard from "./pages/erp/LeadAssignmentDashboard";
 import InviteUserPage from "./pages/erp/InviteUserPage";
 import UserDetailPage from "./pages/erp/UserDetailPage";
 import LeadCaptureDashboard from "./pages/erp/LeadCaptureDashboard";
@@ -114,6 +115,7 @@ const App = () => (
             <Route path="/erp/attendance" element={<ProtectedERPRoute><AttendancePage /></ProtectedERPRoute>} />
             <Route path="/erp/performance" element={<ProtectedERPRoute><PerformancePage /></ProtectedERPRoute>} />
             <Route path="/erp/settings" element={<ProtectedERPRoute><AssignmentSettingsPage /></ProtectedERPRoute>} />
+            <Route path="/erp/assignments" element={<ProtectedERPRoute><LeadAssignmentDashboard /></ProtectedERPRoute>} />
             <Route path="/erp/profile" element={<ProtectedERPRoute><ProfilePage /></ProtectedERPRoute>} />
             <Route path="/erp/lead-capture" element={<ProtectedERPRoute><LeadCaptureDashboard /></ProtectedERPRoute>} />
             <Route path="/erp/lead-capture/list" element={<ProtectedERPRoute><LeadCaptureList /></ProtectedERPRoute>} />
@@ -133,6 +135,8 @@ const App = () => (
             <Route path="/secure-admin/lead-capture/list" element={<ProtectedAdminRoute><AdminLayout><LeadCaptureList /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/lead-capture/add" element={<ProtectedAdminRoute><AdminLayout><AddLeadPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/lead-capture/:id" element={<ProtectedAdminRoute><AdminLayout><LeadCaptureDetail /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/assignments" element={<ProtectedAdminRoute><AdminLayout><LeadAssignmentDashboard /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/assignment-rules" element={<ProtectedAdminRoute><AdminLayout><AssignmentSettingsPage /></AdminLayout></ProtectedAdminRoute>} />
             
             {/* Content Management */}
             <Route path="/secure-admin/colleges" element={<ProtectedAdminRoute><AdminLayout><AdminColleges /></AdminLayout></ProtectedAdminRoute>} />

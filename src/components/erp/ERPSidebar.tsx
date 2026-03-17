@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Phone, Calendar, ClipboardList, User, X,
   Bell, GraduationCap, BarChart3, PhoneCall, Settings, UserPlus,
-  Target, List, PieChart
+  Target, List, PieChart, Users, GitBranch
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -23,10 +23,14 @@ const leadCaptureMenu = [
   { title: "Add New Lead", url: "/erp/lead-capture/add", icon: UserPlus },
 ];
 
+const assignmentMenu = [
+  { title: "Assignment Dashboard", url: "/erp/assignments", icon: GitBranch, end: true },
+  { title: "Assignment Rules", url: "/erp/settings", icon: Settings },
+];
+
 const managementMenu = [
   { title: "All ERP Leads", url: "/erp/leads", icon: ClipboardList },
   { title: "Performance", url: "/erp/performance", icon: BarChart3 },
-  { title: "Assignment Rules", url: "/erp/settings", icon: Settings },
 ];
 
 const personalMenu = [
@@ -94,14 +98,24 @@ export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
         </div>
 
         {isErpAdmin && (
-          <div>
-            <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
-              Management
-            </p>
-            <div className="space-y-1">
-              {managementMenu.map((item) => renderLink(item))}
+          <>
+            <div>
+              <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
+                Lead Assignment
+              </p>
+              <div className="space-y-1">
+                {assignmentMenu.map((item) => renderLink(item))}
+              </div>
             </div>
-          </div>
+            <div>
+              <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
+                Management
+              </p>
+              <div className="space-y-1">
+                {managementMenu.map((item) => renderLink(item))}
+              </div>
+            </div>
+          </>
         )}
 
         <div>

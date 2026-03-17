@@ -89,14 +89,27 @@ export default function AddLeadPage() {
     enabled: isErpAdmin,
   });
 
-  const getAutoAssignee = () => {
+  const getAutoAssignee = (course?: string) => {
     if (!teamMembers || teamMembers.length === 0) return user?.id;
-    let minCount = Infinity;
-    let assignee = teamMembers[0].user_id;
-    teamMembers.forEach(m => {
-      const count = leadCountsByUser?.[m.user_id] || 0;
-      if (count < minCount) { minCount = count; assignee = m.user_id; }
-    });
+
+    const activeCounselors: string[] = JSON.parse(localStorage.getItem("crm_active_counselors") || "[]");
+    const activeMembers = activeCounselors.length > 0
+      ? teamMembers.filter(m => activeCounselors.includes(m.user_id))
+      : teamMembers;
+    if (activeMembers.length === 0) return user?.id;
+
+    // 1. Check course-based rules first
+    const mode = localStorage.getItem("crm_assignment_mode") || "round_robin";
+    if (course) {
+      const courseRules = JSON.parse(localStorage.getItem("crm_course_rules") || "[]");
+      const courseRule = courseRules.find((r: any) => r.course === course && r.counselorId);
+      if (courseRule) return courseRule.counselorId;
+    }
+
+    // 2. Round Robin - sequential rotation
+    const rrIndex = parseInt(localStorage.getItem("crm_round_robin_index") || "0", 10);
+    const assignee = activeMembers[rrIndex % activeMembers.length].user_id;
+    localStorage.setItem("crm_round_robin_index", String((rrIndex + 1) % activeMembers.length));
     return assignee;
   };
 
@@ -125,7 +138,7 @@ export default function AddLeadPage() {
         throw new Error(`Duplicate detected: "${dup.name}" already exists with same ${dup.phone === form.phone ? "phone" : "email"}`);
       }
 
-      const assignedTo = isErpAdmin ? (form.assigned_to || getAutoAssignee()) : user?.id;
+      const assignedTo = isErpAdmin ? (form.assigned_to || getAutoAssignee(form.course)) : user?.id;
 
       const extraInfo = [];
       if (form.city) extraInfo.push(`City: ${form.city}`);

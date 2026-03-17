@@ -2,7 +2,7 @@ import {
   LayoutDashboard, GraduationCap, BookOpen, FileText, Users, MessageSquare,
   Image, Settings, BarChart3, ClipboardList, Shield, History, ImageIcon,
   Bell, Upload, CalendarCheck, Phone, UserPlus, UsersRound, TrendingUp,
-  Target, List, PieChart
+  Target, List, PieChart, GitBranch
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
@@ -23,6 +23,11 @@ const leadCaptureItems = [
   { title: "Lead Dashboard", url: "/secure-admin/lead-capture", icon: PieChart },
   { title: "All Captured Leads", url: "/secure-admin/lead-capture/list", icon: List },
   { title: "Add New Lead", url: "/secure-admin/lead-capture/add", icon: UserPlus },
+];
+
+const leadAssignmentItems = [
+  { title: "Assignment Dashboard", url: "/secure-admin/assignments", icon: GitBranch },
+  { title: "Assignment Rules", url: "/secure-admin/assignment-rules", icon: Settings },
 ];
 
 const contentItems = [
@@ -85,6 +90,12 @@ export function AdminSidebar() {
           <SidebarGroupLabel>Lead Capture</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderItems(leadCaptureItems)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Lead Assignment</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{renderItems(leadAssignmentItems)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
