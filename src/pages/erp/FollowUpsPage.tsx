@@ -10,12 +10,12 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Bell, Phone, Calendar, Clock, AlertTriangle } from "lucide-react";
+import { Bell, Phone, Calendar, Clock, AlertTriangle, CheckCircle2, ListTodo } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { format, isToday, isBefore, isAfter, addDays, startOfDay } from "date-fns";
+import { format, isToday, isBefore, addDays, startOfDay } from "date-fns";
 
 const statusLabels: Record<string, string> = {
-  new: "New Lead", contacted: "Connected", interested: "Interested",
+  new: "New Lead", contacted: "Attempted", interested: "Interested",
   follow_up: "Call Back Later", converted: "Admission Done", not_interested: "Not Interested",
 };
 const statusColors: Record<string, string> = {
@@ -38,10 +38,35 @@ export default function FollowUpsPage() {
   const [newDate, setNewDate] = useState("");
   const [rescheduleNote, setRescheduleNote] = useState("");
 
+  // Fetch ALL follow-ups (for summary counts)
+  const { data: allFollowups } = useQuery({
+    queryKey: ["followups-all-counts", user?.id],
+    queryFn: async () => {
+      let query = supabase
+        .from("erp_leads")
+        .select("id, follow_up_date, next_follow_up_at, last_call_at, status")
+        .not("status", "in", '("converted","not_interested")')
+        .not("follow_up_date", "is", null);
+
+      if (!isErpAdmin) {
+        query = query.eq("assigned_to", user?.id || "");
+      }
+      const { data } = await query;
+      return data || [];
+    },
+  });
+
+  // Compute summary counts
+  const today = startOfDay(new Date());
+  const totalToday = allFollowups?.filter(l => l.follow_up_date && isToday(new Date(l.follow_up_date))).length || 0;
+  const completedToday = allFollowups?.filter(l => l.follow_up_date && isToday(new Date(l.follow_up_date)) && l.last_call_at && isToday(new Date(l.last_call_at))).length || 0;
+  const pendingToday = totalToday - completedToday;
+  const overdueCount = allFollowups?.filter(l => l.follow_up_date && isBefore(new Date(l.follow_up_date), today) && !isToday(new Date(l.follow_up_date))).length || 0;
+
   const { data: followups, isLoading } = useQuery({
     queryKey: ["followups", filter, user?.id],
     queryFn: async () => {
-      const today = startOfDay(new Date()).toISOString();
+      const todayStr = startOfDay(new Date()).toISOString();
       const tomorrow = startOfDay(addDays(new Date(), 1)).toISOString();
       const weekLater = startOfDay(addDays(new Date(), 7)).toISOString();
 
@@ -56,9 +81,9 @@ export default function FollowUpsPage() {
       }
 
       if (filter === "today") {
-        query = query.gte("follow_up_date", today).lt("follow_up_date", tomorrow);
+        query = query.gte("follow_up_date", todayStr).lt("follow_up_date", tomorrow);
       } else if (filter === "overdue") {
-        query = query.lt("follow_up_date", today).not("follow_up_date", "is", null);
+        query = query.lt("follow_up_date", todayStr).not("follow_up_date", "is", null);
       } else if (filter === "upcoming") {
         query = query.gte("follow_up_date", tomorrow).lte("follow_up_date", weekLater);
       } else {
@@ -76,6 +101,7 @@ export default function FollowUpsPage() {
       await supabase.from("erp_leads").update({
         follow_up_date: newDate,
         next_follow_up_at: newDate,
+        notes: rescheduleNote || selectedLead.notes,
         last_activity_at: new Date().toISOString(),
       }).eq("id", selectedLead.id);
 
@@ -89,14 +115,13 @@ export default function FollowUpsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["followups"] });
+      queryClient.invalidateQueries({ queryKey: ["followups-all-counts"] });
       setRescheduleOpen(false);
       setNewDate("");
       setRescheduleNote("");
       toast({ title: "Follow-up rescheduled" });
     },
   });
-
-  const overdueCount = followups?.filter(l => l.follow_up_date && isBefore(new Date(l.follow_up_date), startOfDay(new Date()))).length || 0;
 
   return (
     <div className="space-y-4">
@@ -105,8 +130,40 @@ export default function FollowUpsPage() {
           <Bell className="h-6 w-6 text-primary" /> Follow-up Reminders
         </h1>
         <p className="text-sm text-muted-foreground">
-          {followups?.length || 0} follow-ups {filter === "today" ? "for today" : filter === "overdue" ? "overdue" : ""}
+          Manage and track all your follow-up tasks
         </p>
+      </div>
+
+      {/* Daily Follow-up Summary Widget */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="p-4 border-l-4 border-l-primary cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFilter("today")}>
+          <div className="flex items-center gap-2 mb-1">
+            <ListTodo className="h-4 w-4 text-primary" />
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Today's Follow-ups</p>
+          </div>
+          <p className="text-2xl font-bold text-foreground">{totalToday}</p>
+        </Card>
+        <Card className="p-4 border-l-4 border-l-green-500">
+          <div className="flex items-center gap-2 mb-1">
+            <CheckCircle2 className="h-4 w-4 text-green-500" />
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Completed</p>
+          </div>
+          <p className="text-2xl font-bold text-green-600">{completedToday}</p>
+        </Card>
+        <Card className="p-4 border-l-4 border-l-orange-500">
+          <div className="flex items-center gap-2 mb-1">
+            <Clock className="h-4 w-4 text-orange-500" />
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Pending</p>
+          </div>
+          <p className="text-2xl font-bold text-orange-600">{pendingToday}</p>
+        </Card>
+        <Card className="p-4 border-l-4 border-l-destructive cursor-pointer hover:shadow-md transition-shadow" onClick={() => setFilter("overdue")}>
+          <div className="flex items-center gap-2 mb-1">
+            <AlertTriangle className="h-4 w-4 text-destructive" />
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Overdue</p>
+          </div>
+          <p className="text-2xl font-bold text-destructive">{overdueCount}</p>
+        </Card>
       </div>
 
       {/* Filter Tabs */}
@@ -134,30 +191,40 @@ export default function FollowUpsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Student Name</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Course</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Follow-up Date</TableHead>
-              <TableHead>Reminder</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="font-semibold">Lead ID</TableHead>
+              <TableHead className="font-semibold">Student Name</TableHead>
+              <TableHead className="font-semibold">Phone</TableHead>
+              <TableHead className="font-semibold">Course</TableHead>
+              <TableHead className="font-semibold">Lead Status</TableHead>
+              <TableHead className="font-semibold">Last Call</TableHead>
+              <TableHead className="font-semibold">Next Follow-up</TableHead>
+              <TableHead className="font-semibold">Reminder Note</TableHead>
+              <TableHead className="text-right font-semibold">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
             ) : followups?.length === 0 ? (
-              <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No follow-ups {filter === "today" ? "scheduled for today" : ""}</TableCell></TableRow>
+              <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">No follow-ups {filter === "today" ? "scheduled for today" : filter === "overdue" ? "overdue" : ""}</TableCell></TableRow>
             ) : (
-              followups?.map((lead) => {
+              followups?.map((lead, idx) => {
                 const fDate = lead.follow_up_date ? new Date(lead.follow_up_date) : null;
-                const isOverdue = fDate && isBefore(fDate, startOfDay(new Date()));
+                const isOverdue = fDate && isBefore(fDate, startOfDay(new Date())) && !isToday(fDate);
                 const isTodayDate = fDate && isToday(fDate);
                 return (
-                  <TableRow key={lead.id} className={isOverdue ? "bg-red-50 dark:bg-red-900/10" : ""}>
+                  <TableRow key={lead.id} className={isOverdue ? "bg-destructive/5 border-l-2 border-l-destructive" : isTodayDate ? "bg-primary/5 border-l-2 border-l-primary" : ""}>
+                    <TableCell className="text-xs font-mono font-semibold text-primary">AV{String(idx + 1).padStart(4, "0")}</TableCell>
                     <TableCell className="font-medium text-foreground">{lead.name}</TableCell>
                     <TableCell>
-                      <a href={`tel:${lead.phone}`} className="text-sm text-primary hover:underline">{lead.phone || "—"}</a>
+                      <div className="flex items-center gap-1">
+                        <a href={`tel:${lead.phone}`} className="text-sm text-primary hover:underline">{lead.phone || "—"}</a>
+                        {lead.phone && (
+                          <a href={`tel:${lead.phone}`} className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-green-100 hover:bg-green-200 dark:bg-green-900/30">
+                            <Phone className="h-3 w-3 text-green-700 dark:text-green-400" />
+                          </a>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-sm">{lead.company || "—"}</TableCell>
                     <TableCell>
@@ -165,12 +232,18 @@ export default function FollowUpsPage() {
                         {statusLabels[lead.status] || lead.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-sm">
-                      {fDate ? format(fDate, "dd MMM yyyy") : "—"}
+                    <TableCell className="text-xs text-muted-foreground">
+                      {lead.last_call_at ? format(new Date(lead.last_call_at), "dd MMM") : "—"}
                     </TableCell>
-                    <TableCell>
-                      {isOverdue && <Badge variant="destructive" className="text-[10px]">Overdue</Badge>}
-                      {isTodayDate && <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400 text-[10px] border-0">Today</Badge>}
+                    <TableCell className="text-sm">
+                      <span className={isOverdue ? "text-destructive font-semibold" : isTodayDate ? "text-primary font-semibold" : "text-muted-foreground"}>
+                        {fDate ? format(fDate, "dd MMM yyyy") : "—"}
+                        {isOverdue && " ⚠"}
+                        {isTodayDate && " 🔔"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground max-w-[180px]">
+                      <span className="truncate block">{lead.notes || "—"}</span>
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
@@ -183,6 +256,7 @@ export default function FollowUpsPage() {
                           className="h-7 text-xs"
                           onClick={() => {
                             setSelectedLead(lead);
+                            setRescheduleNote(lead.notes || "");
                             setRescheduleOpen(true);
                           }}
                         >
@@ -202,17 +276,22 @@ export default function FollowUpsPage() {
       <Dialog open={rescheduleOpen} onOpenChange={setRescheduleOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>Reschedule Follow-up — {selectedLead?.name}</DialogTitle></DialogHeader>
+          <div className="p-3 rounded-lg bg-muted text-sm space-y-1 mb-2">
+            <p><span className="text-muted-foreground">Phone:</span> {selectedLead?.phone || "N/A"}</p>
+            <p><span className="text-muted-foreground">Course:</span> {selectedLead?.company || "N/A"}</p>
+            <p><span className="text-muted-foreground">Current Status:</span> {statusLabels[selectedLead?.status] || selectedLead?.status}</p>
+          </div>
           <form onSubmit={(e) => { e.preventDefault(); reschedule.mutate(); }} className="space-y-3">
             <div className="space-y-1">
               <Label className="text-xs">New Follow-up Date *</Label>
               <Input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} required />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Note</Label>
-              <Textarea value={rescheduleNote} onChange={(e) => setRescheduleNote(e.target.value)} rows={2} placeholder="Reason for rescheduling..." />
+              <Label className="text-xs">Reminder Note / Message</Label>
+              <Textarea value={rescheduleNote} onChange={(e) => setRescheduleNote(e.target.value)} rows={2} placeholder="e.g. Call for fee discussion, Send brochure..." />
             </div>
             <Button type="submit" className="w-full" disabled={reschedule.isPending}>
-              {reschedule.isPending ? "Saving..." : "Reschedule"}
+              {reschedule.isPending ? "Saving..." : "Reschedule & Save Note"}
             </Button>
           </form>
         </DialogContent>
