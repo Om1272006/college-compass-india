@@ -82,6 +82,12 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
+          <SidebarGroupLabel>Lead Capture</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>{renderItems(leadCaptureItems)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
           <SidebarGroupLabel>Content Management</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{renderItems(contentItems)}</SidebarMenu>
