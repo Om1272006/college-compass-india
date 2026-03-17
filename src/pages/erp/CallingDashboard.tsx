@@ -243,7 +243,7 @@ export default function CallingDashboard() {
     return data && data.length > 0 ? data[0] : null;
   };
 
-  // Log call — also updates last_call_at automatically
+  // Log call — also updates last_call_at and next follow-up automatically
   const logCall = useMutation({
     mutationFn: async () => {
       if (!selectedLead) return;
@@ -261,7 +261,15 @@ export default function CallingDashboard() {
         last_activity_at: new Date().toISOString(),
       };
       if (callForm.new_status) updates.status = callForm.new_status;
+      if (callForm.next_follow_up) {
+        updates.next_follow_up_at = new Date(callForm.next_follow_up).toISOString();
+        updates.follow_up_date = new Date(callForm.next_follow_up).toISOString();
+      }
+      if (callForm.follow_up_note) {
+        updates.notes = callForm.follow_up_note;
+      }
       await supabase.from("erp_leads").update(updates).eq("id", selectedLead.id);
+      // Timeline: call logged
       await supabase.from("lead_timeline").insert({
         lead_id: selectedLead.id,
         user_id: user?.id!,
@@ -269,13 +277,23 @@ export default function CallingDashboard() {
         new_value: callForm.outcome,
         notes: callForm.notes || `Call: ${callForm.outcome}`,
       });
+      // Timeline: follow-up set
+      if (callForm.next_follow_up) {
+        await supabase.from("lead_timeline").insert({
+          lead_id: selectedLead.id,
+          user_id: user?.id!,
+          action_type: "follow_up_set",
+          new_value: callForm.next_follow_up,
+          notes: callForm.follow_up_note || `Follow-up set for ${format(new Date(callForm.next_follow_up), "dd MMM yyyy")}`,
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["counselor-leads"] });
       queryClient.invalidateQueries({ queryKey: ["lead-call-history"] });
       queryClient.invalidateQueries({ queryKey: ["lead-timeline"] });
       setCallDialogOpen(false);
-      setCallForm({ duration_min: "0", duration_sec: "0", outcome: "answered", notes: "", new_status: "" });
+      setCallForm({ duration_min: "0", duration_sec: "0", outcome: "answered", notes: "", new_status: "", next_follow_up: "", follow_up_note: "" });
       toast({ title: "Call logged successfully" });
     },
     onError: (err: any) => toast({ title: "Error", description: err.message, variant: "destructive" }),
