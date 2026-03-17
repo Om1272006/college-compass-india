@@ -235,7 +235,7 @@ export default function AddLeadPage() {
           <div className="grid md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label>Course Interested</Label>
-              <Select value={form.course} onValueChange={(v) => updateField("course", v)}>
+              <Select value={form.course || undefined} onValueChange={(v) => updateField("course", v)}>
                 <SelectTrigger><SelectValue placeholder="Select course" /></SelectTrigger>
                 <SelectContent>
                   {courseOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
