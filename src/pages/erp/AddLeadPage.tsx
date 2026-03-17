@@ -219,7 +219,7 @@ export default function AddLeadPage() {
             </div>
             <div className="space-y-1.5">
               <Label>City</Label>
-              <Select value={form.city} onValueChange={(v) => updateField("city", v)}>
+              <Select value={form.city || undefined} onValueChange={(v) => updateField("city", v)}>
                 <SelectTrigger><SelectValue placeholder="Select city" /></SelectTrigger>
                 <SelectContent>
                   {cityOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
