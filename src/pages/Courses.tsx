@@ -2,8 +2,6 @@ import { Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { getBreadcrumbSchema } from "@/components/seo/schemas";
-import { SEOHead } from "@/components/seo/SEOHead";
-import { getBreadcrumbSchema } from "@/components/seo/schemas";
 import { Badge } from "@/components/ui/badge";
 import {
   Cpu,
