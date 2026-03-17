@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, AlertTriangle, UserPlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -43,6 +42,8 @@ const cityOptions = [
   "Pune", "Ahmedabad", "Jaipur", "Lucknow", "Nagpur", "Indore",
   "Nashik", "Bhopal", "Chandigarh", "Patna", "Kochi", "Coimbatore",
 ];
+
+const selectClassName = "flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function AddLeadPage() {
   const navigate = useNavigate();
@@ -126,7 +127,6 @@ export default function AddLeadPage() {
 
       const assignedTo = isErpAdmin ? (form.assigned_to || getAutoAssignee()) : user?.id;
 
-      // Build notes with extra fields
       const extraInfo = [];
       if (form.city) extraInfo.push(`City: ${form.city}`);
       if (form.specialization) extraInfo.push(`Specialization: ${form.specialization}`);
@@ -154,7 +154,6 @@ export default function AddLeadPage() {
         notes: `New lead captured from ${form.source || "manual entry"}`,
       });
 
-      // Send admin notification
       await supabase.from("admin_notifications").insert({
         title: "New Lead Captured",
         message: `${form.name} (${form.course || "Unknown Course"}) from ${form.source || "manual entry"}`,
@@ -219,12 +218,10 @@ export default function AddLeadPage() {
             </div>
             <div className="space-y-1.5">
               <Label>City</Label>
-              <Select value={form.city} onValueChange={(v) => updateField("city", v)}>
-                <SelectTrigger><SelectValue placeholder="Select city" /></SelectTrigger>
-                <SelectContent>
-                  {cityOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <select className={selectClassName} value={form.city} onChange={(e) => updateField("city", e.target.value)}>
+                <option value="">Select city</option>
+                {cityOptions.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
             </div>
           </div>
         </Card>
@@ -235,30 +232,24 @@ export default function AddLeadPage() {
           <div className="grid md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label>Course Interested</Label>
-              <Select value={form.course} onValueChange={(v) => updateField("course", v)}>
-                <SelectTrigger><SelectValue placeholder="Select course" /></SelectTrigger>
-                <SelectContent>
-                  {courseOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <select className={selectClassName} value={form.course} onChange={(e) => updateField("course", e.target.value)}>
+                <option value="">Select course</option>
+                {courseOptions.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
             </div>
             <div className="space-y-1.5">
               <Label>Specialization</Label>
-              <Select value={form.specialization} onValueChange={(v) => updateField("specialization", v)}>
-                <SelectTrigger><SelectValue placeholder="Select specialization" /></SelectTrigger>
-                <SelectContent>
-                  {specializationOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <select className={selectClassName} value={form.specialization} onChange={(e) => updateField("specialization", e.target.value)}>
+                <option value="">Select specialization</option>
+                {specializationOptions.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
             </div>
             <div className="space-y-1.5">
               <Label>Study Mode</Label>
-              <Select value={form.study_mode} onValueChange={(v) => updateField("study_mode", v)}>
-                <SelectTrigger><SelectValue placeholder="Select mode" /></SelectTrigger>
-                <SelectContent>
-                  {studyModes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <select className={selectClassName} value={form.study_mode} onChange={(e) => updateField("study_mode", e.target.value)}>
+                <option value="">Select mode</option>
+                {studyModes.map(m => <option key={m} value={m}>{m}</option>)}
+              </select>
             </div>
           </div>
         </Card>
@@ -269,12 +260,10 @@ export default function AddLeadPage() {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Lead Source *</Label>
-              <Select value={form.source} onValueChange={(v) => updateField("source", v)}>
-                <SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger>
-                <SelectContent>
-                  {leadSources.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <select className={selectClassName} value={form.source} onChange={(e) => updateField("source", e.target.value)}>
+                <option value="">Select source</option>
+                {leadSources.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+              </select>
             </div>
             <div className="space-y-1.5">
               <Label>Follow-up Date</Label>
@@ -283,16 +272,14 @@ export default function AddLeadPage() {
             {isErpAdmin && (
               <div className="md:col-span-2 space-y-1.5">
                 <Label>Assign To Counselor (auto-assign if empty)</Label>
-                <Select value={form.assigned_to} onValueChange={(v) => updateField("assigned_to", v)}>
-                  <SelectTrigger><SelectValue placeholder="Auto-assign (Round Robin)" /></SelectTrigger>
-                  <SelectContent>
-                    {teamMembers?.map(m => (
-                      <SelectItem key={m.user_id} value={m.user_id}>
-                        {m.full_name || m.email} ({leadCountsByUser?.[m.user_id] || 0} leads)
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <select className={selectClassName} value={form.assigned_to} onChange={(e) => updateField("assigned_to", e.target.value)}>
+                  <option value="">Auto-assign (Round Robin)</option>
+                  {teamMembers?.map(m => (
+                    <option key={m.user_id} value={m.user_id}>
+                      {m.full_name || m.email} ({leadCountsByUser?.[m.user_id] || 0} leads)
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
           </div>
