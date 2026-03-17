@@ -52,7 +52,7 @@ export default function AddLeadPage() {
   const { toast } = useToast();
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<Record<string, string>>({
     name: "",
     phone: "",
     email: "",
