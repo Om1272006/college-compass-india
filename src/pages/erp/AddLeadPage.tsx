@@ -253,7 +253,7 @@ export default function AddLeadPage() {
             </div>
             <div className="space-y-1.5">
               <Label>Study Mode</Label>
-              <Select value={form.study_mode} onValueChange={(v) => updateField("study_mode", v)}>
+              <Select value={form.study_mode || undefined} onValueChange={(v) => updateField("study_mode", v)}>
                 <SelectTrigger><SelectValue placeholder="Select mode" /></SelectTrigger>
                 <SelectContent>
                   {studyModes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
