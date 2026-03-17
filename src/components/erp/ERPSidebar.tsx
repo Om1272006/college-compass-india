@@ -98,14 +98,24 @@ export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
         </div>
 
         {isErpAdmin && (
-          <div>
-            <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
-              Management
-            </p>
-            <div className="space-y-1">
-              {managementMenu.map((item) => renderLink(item))}
+          <>
+            <div>
+              <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
+                Lead Assignment
+              </p>
+              <div className="space-y-1">
+                {assignmentMenu.map((item) => renderLink(item))}
+              </div>
             </div>
-          </div>
+            <div>
+              <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
+                Management
+              </p>
+              <div className="space-y-1">
+                {managementMenu.map((item) => renderLink(item))}
+              </div>
+            </div>
+          </>
         )}
 
         <div>
