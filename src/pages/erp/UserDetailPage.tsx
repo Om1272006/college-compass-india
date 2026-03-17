@@ -1,18 +1,33 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Phone, Mail, Calendar, Clock, TrendingUp, User, Activity } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { ArrowLeft, Phone, Mail, Calendar, Clock, TrendingUp, User, Activity, Plus, Search } from "lucide-react";
 import { format } from "date-fns";
+import { useToast } from "@/hooks/use-toast";
 
 export default function UserDetailPage() {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
+  const { user, hasRole } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const isAdmin = hasRole("admin") || hasRole("super_admin");
+
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkSearch, setBulkSearch] = useState("");
+  const [selectedLeadIds, setSelectedLeadIds] = useState<string[]>([]);
 
   // Profile + roles
   const { data: profile, isLoading: profileLoading } = useQuery({
@@ -64,6 +79,77 @@ export default function UserDetailPage() {
     },
     enabled: !!userId,
   });
+
+  // All leads for bulk assign (only for admin)
+  const { data: allLeads = [], refetch: refetchAllLeads } = useQuery({
+    queryKey: ["bulk-assign-leads", bulkOpen],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("erp_leads")
+        .select("id, name, phone, email, company, source, status, assigned_to")
+        .order("created_at", { ascending: false })
+        .limit(500);
+      return data || [];
+    },
+    enabled: bulkOpen && isAdmin,
+  });
+
+  const bulkAssignMutation = useMutation({
+    mutationFn: async (leadIds: string[]) => {
+      const { error } = await supabase
+        .from("erp_leads")
+        .update({ assigned_to: userId!, updated_at: new Date().toISOString() })
+        .in("id", leadIds);
+      if (error) throw error;
+
+      // Log timeline for each
+      const timelineEntries = leadIds.map((lid) => ({
+        lead_id: lid,
+        user_id: user?.id!,
+        action_type: "bulk_assigned",
+        new_value: userId!,
+        notes: `Bulk assigned by admin to ${profile?.full_name || profile?.email || "counselor"}`,
+      }));
+      await supabase.from("lead_timeline").insert(timelineEntries);
+
+      // Notify the counselor
+      await supabase.from("admin_notifications").insert({
+        title: `${leadIds.length} Leads Assigned`,
+        message: `${leadIds.length} leads have been bulk assigned to you by admin.`,
+        type: "assignment",
+        module: "lead_assignment",
+        user_id: userId!,
+      });
+    },
+    onSuccess: (_, leadIds) => {
+      queryClient.invalidateQueries({ queryKey: ["user-detail-leads"] });
+      toast({ title: `${leadIds.length} leads assigned ✅` });
+      setBulkOpen(false);
+      setSelectedLeadIds([]);
+    },
+    onError: (err: any) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const filteredBulkLeads = allLeads.filter((l) => {
+    if (!bulkSearch) return true;
+    const s = bulkSearch.toLowerCase();
+    return l.name?.toLowerCase().includes(s) || l.phone?.includes(s) || l.email?.toLowerCase().includes(s);
+  });
+
+  const toggleLeadSelect = (id: string) => {
+    setSelectedLeadIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+  };
+
+  const toggleSelectAll = () => {
+    const ids = filteredBulkLeads.map((l) => l.id);
+    if (ids.every((id) => selectedLeadIds.includes(id))) {
+      setSelectedLeadIds((prev) => prev.filter((x) => !ids.includes(x)));
+    } else {
+      setSelectedLeadIds((prev) => [...new Set([...prev, ...ids])]);
+    }
+  };
 
   if (profileLoading) return <div className="p-8 text-center text-muted-foreground">Loading...</div>;
 
@@ -152,6 +238,13 @@ export default function UserDetailPage() {
 
         {/* Leads Tab */}
         <TabsContent value="leads">
+          {isAdmin && (
+            <div className="flex justify-end mb-3">
+              <Button size="sm" onClick={() => { setBulkOpen(true); setSelectedLeadIds([]); setBulkSearch(""); }}>
+                <Plus className="h-4 w-4 mr-1" /> Bulk Assign Leads
+              </Button>
+            </div>
+          )}
           <Card className="border-0 shadow-sm overflow-hidden">
             <Table>
               <TableHeader>
@@ -286,6 +379,68 @@ export default function UserDetailPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Bulk Assign Dialog */}
+      <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle>Bulk Assign Leads to {profile?.full_name || profile?.email}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Search leads by name, phone, email..." className="pl-9" value={bulkSearch} onChange={(e) => setBulkSearch(e.target.value)} />
+            </div>
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <span>{selectedLeadIds.length} selected</span>
+              <Button variant="ghost" size="sm" onClick={toggleSelectAll}>
+                {filteredBulkLeads.every((l) => selectedLeadIds.includes(l.id)) ? "Deselect All" : "Select All"}
+              </Button>
+            </div>
+            <ScrollArea className="h-[400px] border rounded-md">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-10"></TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Phone</TableHead>
+                    <TableHead>Course</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Current Assignee</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredBulkLeads.length === 0 ? (
+                    <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">No leads found</TableCell></TableRow>
+                  ) : (
+                    filteredBulkLeads.map((l) => {
+                      const isAlreadyAssigned = l.assigned_to === userId;
+                      return (
+                        <TableRow key={l.id} className={isAlreadyAssigned ? "opacity-50" : "cursor-pointer hover:bg-muted/50"} onClick={() => !isAlreadyAssigned && toggleLeadSelect(l.id)}>
+                          <TableCell>
+                            <Checkbox checked={selectedLeadIds.includes(l.id)} disabled={isAlreadyAssigned} onCheckedChange={() => toggleLeadSelect(l.id)} />
+                          </TableCell>
+                          <TableCell className="font-medium">{l.name}</TableCell>
+                          <TableCell className="text-sm">{l.phone || "—"}</TableCell>
+                          <TableCell className="text-sm">{l.company || "—"}</TableCell>
+                          <TableCell><Badge variant="outline" className="text-xs capitalize">{l.status}</Badge></TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{isAlreadyAssigned ? "This user" : l.assigned_to ? "Other" : "Unassigned"}</TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </ScrollArea>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setBulkOpen(false)}>Cancel</Button>
+              <Button disabled={selectedLeadIds.length === 0 || bulkAssignMutation.isPending} onClick={() => bulkAssignMutation.mutate(selectedLeadIds)}>
+                {bulkAssignMutation.isPending ? "Assigning..." : `Assign ${selectedLeadIds.length} Leads`}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
