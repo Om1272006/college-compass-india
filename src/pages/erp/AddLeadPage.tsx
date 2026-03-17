@@ -138,7 +138,7 @@ export default function AddLeadPage() {
         throw new Error(`Duplicate detected: "${dup.name}" already exists with same ${dup.phone === form.phone ? "phone" : "email"}`);
       }
 
-      const assignedTo = isErpAdmin ? (form.assigned_to || getAutoAssignee()) : user?.id;
+      const assignedTo = isErpAdmin ? (form.assigned_to || getAutoAssignee(form.course)) : user?.id;
 
       const extraInfo = [];
       if (form.city) extraInfo.push(`City: ${form.city}`);
