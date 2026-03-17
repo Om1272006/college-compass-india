@@ -244,7 +244,7 @@ export default function AddLeadPage() {
             </div>
             <div className="space-y-1.5">
               <Label>Specialization</Label>
-              <Select value={form.specialization} onValueChange={(v) => updateField("specialization", v)}>
+              <Select value={form.specialization || undefined} onValueChange={(v) => updateField("specialization", v)}>
                 <SelectTrigger><SelectValue placeholder="Select specialization" /></SelectTrigger>
                 <SelectContent>
                   {specializationOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
