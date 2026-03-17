@@ -126,6 +126,41 @@ export default function LeadCaptureList() {
     },
   });
 
+  const assignLead = useMutation({
+    mutationFn: async ({ leadId, counselorId }: { leadId: string; counselorId: string }) => {
+      const assignTo = counselorId === "unassigned" ? null : counselorId;
+      const { error } = await supabase.from("erp_leads").update({
+        assigned_to: assignTo,
+        updated_at: new Date().toISOString(),
+      }).eq("id", leadId);
+      if (error) throw error;
+      await supabase.from("lead_timeline").insert({
+        lead_id: leadId,
+        user_id: user?.id!,
+        action_type: "reassigned",
+        new_value: assignTo || "unassigned",
+        notes: `Manually assigned by admin`,
+      });
+      if (assignTo) {
+        await supabase.from("admin_notifications").insert({
+          title: "New Lead Assigned",
+          message: "A lead has been assigned to you by admin.",
+          type: "assignment",
+          module: "lead_assignment",
+          record_id: leadId,
+          user_id: assignTo,
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["lead-capture-list"] });
+      toast({ title: "Lead assigned ✅" });
+    },
+    onError: (err: any) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+
   const deleteLead = async (id: string, name: string) => {
     if (!confirm(`Delete lead "${name}"?`)) return;
     const { error } = await supabase.from("erp_leads").delete().eq("id", id);
@@ -290,7 +325,24 @@ export default function LeadCaptureList() {
                       {format(new Date(lead.created_at), "dd MMM yyyy")}
                     </TableCell>
                     {isErpAdmin && (
-                      <TableCell className="text-xs">{getCounselorName(lead.assigned_to)}</TableCell>
+                      <TableCell onClick={e => e.stopPropagation()}>
+                        <Select
+                          value={lead.assigned_to || "unassigned"}
+                          onValueChange={(v) => assignLead.mutate({ leadId: lead.id, counselorId: v })}
+                        >
+                          <SelectTrigger className="h-7 text-xs w-[140px]">
+                            <SelectValue>{getCounselorName(lead.assigned_to)}</SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="unassigned">Unassigned</SelectItem>
+                            {teamMembers?.map(m => (
+                              <SelectItem key={m.user_id} value={m.user_id}>
+                                {m.full_name || m.email?.split("@")[0] || "Unknown"}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
                     )}
                     <TableCell className="text-right" onClick={e => e.stopPropagation()}>
                       <div className="flex justify-end gap-1">
