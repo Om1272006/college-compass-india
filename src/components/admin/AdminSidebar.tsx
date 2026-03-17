@@ -25,6 +25,11 @@ const leadCaptureItems = [
   { title: "Add New Lead", url: "/secure-admin/lead-capture/add", icon: UserPlus },
 ];
 
+const leadAssignmentItems = [
+  { title: "Assignment Dashboard", url: "/secure-admin/assignments", icon: GitBranch },
+  { title: "Assignment Rules", url: "/secure-admin/assignment-rules", icon: Settings },
+];
+
 const contentItems = [
   { title: "Colleges", url: "/secure-admin/colleges", icon: GraduationCap },
   { title: "Courses", url: "/secure-admin/courses", icon: BookOpen },
