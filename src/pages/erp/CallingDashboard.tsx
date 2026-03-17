@@ -531,6 +531,134 @@ export default function CallingDashboard() {
         </div>
       </div>
 
+      {/* Daily Follow-up Summary Widget */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="p-4 border-l-4 border-l-primary">
+          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Today's Follow-ups</p>
+          <p className="text-2xl font-bold text-foreground mt-1">{todayFollowUps}</p>
+        </Card>
+        <Card className="p-4 border-l-4 border-l-destructive">
+          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Overdue</p>
+          <p className="text-2xl font-bold text-destructive mt-1">{overdueFollowUps}</p>
+        </Card>
+        <Card className="p-4 border-l-4 border-l-green-500">
+          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Completed Today</p>
+          <p className="text-2xl font-bold text-foreground mt-1">
+            {data?.leads.filter(l => l.last_call_at && isToday(new Date(l.last_call_at))).length || 0}
+          </p>
+        </Card>
+        <Card className="p-4 border-l-4 border-l-orange-500">
+          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Pending Today</p>
+          <p className="text-2xl font-bold text-foreground mt-1">
+            {Math.max(0, todayFollowUps - (data?.leads.filter(l => l.last_call_at && isToday(new Date(l.last_call_at)) && isFollowUpToday(l.follow_up_date || l.next_follow_up_at)).length || 0))}
+          </p>
+        </Card>
+      </div>
+
+      {/* Today's Follow-ups Priority Section */}
+      {todayFollowUps > 0 && followUpFilter === "all" && statusFilter === "all" && (
+        <Card className="border-primary/30 bg-primary/5 shadow-sm overflow-hidden">
+          <div className="px-4 py-3 border-b border-primary/20 flex items-center gap-2">
+            <CalendarIcon className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-semibold text-foreground">🔔 Today's Follow-ups ({todayFollowUps})</h3>
+          </div>
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-primary/5">
+                <TableHead className="font-semibold text-xs">Lead ID</TableHead>
+                <TableHead className="font-semibold text-xs">Student Name</TableHead>
+                <TableHead className="font-semibold text-xs">Phone</TableHead>
+                <TableHead className="font-semibold text-xs">Course</TableHead>
+                <TableHead className="font-semibold text-xs">Status</TableHead>
+                <TableHead className="font-semibold text-xs">Last Call</TableHead>
+                <TableHead className="font-semibold text-xs">Follow-up</TableHead>
+                <TableHead className="font-semibold text-xs">Reminder Note</TableHead>
+                <TableHead className="text-right font-semibold text-xs">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data?.leads
+                .filter(l => isFollowUpToday(l.follow_up_date || l.next_follow_up_at))
+                .map((lead, idx) => (
+                  <TableRow key={lead.id} className="bg-primary/5 hover:bg-primary/10">
+                    <TableCell className="text-xs font-mono font-semibold text-primary">AV{String(idx + 1).padStart(4, "0")}</TableCell>
+                    <TableCell className="font-medium text-foreground text-sm">{lead.name}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        <a href={`tel:${lead.phone}`} className="text-sm text-primary hover:underline">{lead.phone || "—"}</a>
+                        {lead.phone && (
+                          <a href={`tel:${lead.phone}`} className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-green-100 hover:bg-green-200 dark:bg-green-900/30">
+                            <Phone className="h-3 w-3 text-green-700 dark:text-green-400" />
+                          </a>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm">{lead.company || "—"}</TableCell>
+                    <TableCell>
+                      <Badge className={`${statusColors[lead.status]} text-[9px] border-0`}>{statusLabels[lead.status] || lead.status}</Badge>
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{lead.last_call_at ? format(new Date(lead.last_call_at), "dd MMM") : "—"}</TableCell>
+                    <TableCell className="text-xs text-primary font-semibold">Today 🔔</TableCell>
+                    <TableCell className="text-xs text-muted-foreground max-w-[150px] truncate">{lead.notes || "—"}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="default" size="sm" className="h-7 text-xs" onClick={() => { setSelectedLead(lead); setCallDialogOpen(true); }}>
+                        <Phone className="h-3 w-3 mr-1" />Call Now
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+
+      {/* Overdue Follow-ups Section */}
+      {overdueFollowUps > 0 && followUpFilter === "all" && statusFilter === "all" && (
+        <Card className="border-destructive/30 bg-destructive/5 shadow-sm overflow-hidden">
+          <div className="px-4 py-3 border-b border-destructive/20 flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-destructive" />
+            <h3 className="text-sm font-semibold text-foreground">⚠ Overdue Follow-ups ({overdueFollowUps})</h3>
+          </div>
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-destructive/5">
+                <TableHead className="font-semibold text-xs">Student Name</TableHead>
+                <TableHead className="font-semibold text-xs">Phone</TableHead>
+                <TableHead className="font-semibold text-xs">Course</TableHead>
+                <TableHead className="font-semibold text-xs">Status</TableHead>
+                <TableHead className="font-semibold text-xs">Overdue Since</TableHead>
+                <TableHead className="font-semibold text-xs">Reminder Note</TableHead>
+                <TableHead className="text-right font-semibold text-xs">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data?.leads
+                .filter(l => isFollowUpOverdue(l.follow_up_date || l.next_follow_up_at))
+                .map((lead) => {
+                  const fDate = lead.follow_up_date || lead.next_follow_up_at;
+                  return (
+                    <TableRow key={lead.id} className="bg-destructive/5 hover:bg-destructive/10">
+                      <TableCell className="font-medium text-foreground text-sm">{lead.name}</TableCell>
+                      <TableCell>
+                        <a href={`tel:${lead.phone}`} className="text-sm text-primary hover:underline">{lead.phone || "—"}</a>
+                      </TableCell>
+                      <TableCell className="text-sm">{lead.company || "—"}</TableCell>
+                      <TableCell><Badge className={`${statusColors[lead.status]} text-[9px] border-0`}>{statusLabels[lead.status]}</Badge></TableCell>
+                      <TableCell className="text-xs text-destructive font-semibold">{fDate ? format(new Date(fDate), "dd MMM") : "—"} ⚠</TableCell>
+                      <TableCell className="text-xs text-muted-foreground max-w-[150px] truncate">{lead.notes || "—"}</TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="destructive" size="sm" className="h-7 text-xs" onClick={() => { setSelectedLead(lead); setCallDialogOpen(true); }}>
+                          <Phone className="h-3 w-3 mr-1" />Call Now
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+
       {/* Status Filter Cards */}
       <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
         {Object.entries(statusLabels).map(([key, label]) => {
