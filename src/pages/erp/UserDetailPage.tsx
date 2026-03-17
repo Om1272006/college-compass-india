@@ -238,6 +238,13 @@ export default function UserDetailPage() {
 
         {/* Leads Tab */}
         <TabsContent value="leads">
+          {isAdmin && (
+            <div className="flex justify-end mb-3">
+              <Button size="sm" onClick={() => { setBulkOpen(true); setSelectedLeadIds([]); setBulkSearch(""); }}>
+                <Plus className="h-4 w-4 mr-1" /> Bulk Assign Leads
+              </Button>
+            </div>
+          )}
           <Card className="border-0 shadow-sm overflow-hidden">
             <Table>
               <TableHeader>
