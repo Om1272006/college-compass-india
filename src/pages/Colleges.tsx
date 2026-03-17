@@ -78,6 +78,15 @@ export default function Colleges() {
 
   return (
     <Layout>
+      <SEOHead
+        title={initialCategory ? `Top ${initialCategory.charAt(0).toUpperCase() + initialCategory.slice(1)} Colleges in India 2026` : "All Colleges in India 2026 – Fees, Rankings, Reviews"}
+        description={`Explore ${total.toLocaleString()}+ colleges in India. Compare fees, placements, rankings and find the best college for your career.`}
+        canonical="/colleges"
+        jsonLd={getBreadcrumbSchema([
+          { name: "Home", url: "/" },
+          { name: "Colleges", url: "/colleges" },
+        ])}
+      />
       {/* Header */}
       <div className="bg-secondary/50 py-8">
         <div className="container mx-auto px-4">
