@@ -283,7 +283,7 @@ export default function AddLeadPage() {
             {isErpAdmin && (
               <div className="md:col-span-2 space-y-1.5">
                 <Label>Assign To Counselor (auto-assign if empty)</Label>
-                <Select value={form.assigned_to} onValueChange={(v) => updateField("assigned_to", v)}>
+                <Select value={form.assigned_to || undefined} onValueChange={(v) => updateField("assigned_to", v)}>
                   <SelectTrigger><SelectValue placeholder="Auto-assign (Round Robin)" /></SelectTrigger>
                   <SelectContent>
                     {teamMembers?.map(m => (
