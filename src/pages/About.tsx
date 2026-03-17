@@ -1,5 +1,6 @@
 import { Layout } from "@/components/layout/Layout";
-import { Button } from "@/components/ui/button";
+import { SEOHead } from "@/components/seo/SEOHead";
+import { getBreadcrumbSchema, getOrganizationSchema } from "@/components/seo/schemas";
 import { Link } from "react-router-dom";
 import {
   GraduationCap,
