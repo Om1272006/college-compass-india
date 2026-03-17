@@ -77,7 +77,7 @@ export default function About() {
           <div className="max-w-4xl mx-auto text-center">
             <img src={logo} alt="Aarambh Veda" className="h-24 mx-auto mb-6" />
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              The Beginning of <span className="text-gradient">New Education</span>
+              India's College Discovery & <span className="text-gradient">Admission Platform</span>
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               Aarambh Veda is India's leading education consultancy platform, founded by{" "}
