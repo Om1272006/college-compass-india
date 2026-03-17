@@ -106,7 +106,7 @@ export default function CallingDashboard() {
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
 
   const [callForm, setCallForm] = useState({
-    duration_min: "0", duration_sec: "0", outcome: "answered" as string, notes: "", new_status: "",
+    duration_min: "0", duration_sec: "0", outcome: "answered" as string, notes: "", new_status: "", next_follow_up: "", follow_up_note: "",
   });
 
   const [noteText, setNoteText] = useState("");
