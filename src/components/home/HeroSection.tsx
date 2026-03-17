@@ -74,8 +74,7 @@ export function HeroSection() {
       <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-4">
         {/* Heading */}
         <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-3 text-center drop-shadow-lg">
-          Find Your Perfect{" "}
-          <span className="text-primary">College</span> in India
+          India's <span className="text-primary">College Discovery</span> & Admission Platform
         </h1>
         <p className="text-base md:text-lg text-white/90 mb-8 max-w-2xl text-center drop-shadow">
           Discover 15,000+ colleges across India. Compare courses, fees, placements,

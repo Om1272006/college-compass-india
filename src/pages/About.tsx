@@ -1,4 +1,6 @@
 import { Layout } from "@/components/layout/Layout";
+import { SEOHead } from "@/components/seo/SEOHead";
+import { getBreadcrumbSchema, getOrganizationSchema } from "@/components/seo/schemas";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import {
@@ -57,13 +59,25 @@ const trustPoints = [
 export default function About() {
   return (
     <Layout>
+      <SEOHead
+        title="About Aarambh Veda – India's College Discovery Platform"
+        description="Aarambh Veda is India's leading college search, course comparison, and admission guidance platform. Founded by Vaibhav Dubey from Mirzapur, UP."
+        canonical="/about"
+        jsonLd={[
+          getOrganizationSchema(),
+          getBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "About", url: "/about" },
+          ]),
+        ]}
+      />
       {/* Hero Section */}
       <div className="bg-gradient-to-br from-primary/10 to-accent/10 py-16">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <img src={logo} alt="Aarambh Veda" className="h-24 mx-auto mb-6" />
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              The Beginning of <span className="text-gradient">New Education</span>
+              India's College Discovery & <span className="text-gradient">Admission Platform</span>
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               Aarambh Veda is India's leading education consultancy platform, founded by{" "}

@@ -1,5 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
+import { SEOHead } from "@/components/seo/SEOHead";
+import { getCollegeSchema, getBreadcrumbSchema } from "@/components/seo/schemas";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -51,7 +53,19 @@ export default function CollegeDetail() {
 
   return (
     <Layout>
-      {/* Hero Section */}
+      <SEOHead
+        title={`${college.name} – Fees, Placements, Admission 2026`}
+        description={`${college.name}${college.city ? ` in ${college.city}` : ''} – Check courses, fees, placements, cutoffs & admission process. Get free counselling.`}
+        canonical={`/college/${college.id}`}
+        jsonLd={[
+          getCollegeSchema(college),
+          getBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Colleges", url: "/colleges" },
+            { name: college.name, url: `/college/${college.id}` },
+          ]),
+        ]}
+      />
       <div className="bg-gradient-to-br from-primary/10 to-accent/10">
         <div className="container mx-auto px-4 py-8">
           <Link to="/colleges" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary mb-6">

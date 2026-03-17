@@ -23,6 +23,9 @@ import Profile from "./pages/Profile";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Contact from "./pages/Contact";
+import EditorialPolicy from "./pages/EditorialPolicy";
+import FactCheckingPolicy from "./pages/FactCheckingPolicy";
+import ContentUpdatePolicy from "./pages/ContentUpdatePolicy";
 import ERPLogin from "./pages/erp/ERPLogin";
 import ERPDashboard from "./pages/erp/ERPDashboard";
 import TodaysData from "./pages/erp/TodaysData";
@@ -85,6 +88,9 @@ const App = () => (
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/editorial-policy" element={<EditorialPolicy />} />
+            <Route path="/fact-checking-policy" element={<FactCheckingPolicy />} />
+            <Route path="/content-update-policy" element={<ContentUpdatePolicy />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/profile" element={<Profile />} />

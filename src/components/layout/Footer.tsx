@@ -109,9 +109,12 @@ export function Footer() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm opacity-70">
             <p>© 2026 Aarambh Veda. All rights reserved.</p>
-            <div className="flex gap-6">
+            <div className="flex flex-wrap gap-6">
               <Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
               <Link to="/terms" className="hover:text-primary transition-colors">Terms of Service</Link>
+              <Link to="/editorial-policy" className="hover:text-primary transition-colors">Editorial Policy</Link>
+              <Link to="/fact-checking-policy" className="hover:text-primary transition-colors">Fact-Checking</Link>
+              <Link to="/content-update-policy" className="hover:text-primary transition-colors">Content Updates</Link>
               <Link to="/contact" className="hover:text-primary transition-colors">Contact</Link>
             </div>
           </div>

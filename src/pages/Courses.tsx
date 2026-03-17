@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
+import { SEOHead } from "@/components/seo/SEOHead";
+import { getBreadcrumbSchema } from "@/components/seo/schemas";
 import { Badge } from "@/components/ui/badge";
 import {
   Cpu,
@@ -153,6 +155,15 @@ const courses = [
 export default function Courses() {
   return (
     <Layout>
+      <SEOHead
+        title="Top Courses in India 2026 – Engineering, Medical, MBA & More"
+        description="Explore 500+ courses across engineering, medical, management, law, design and more. Find the right course and college for your career goals."
+        canonical="/courses"
+        jsonLd={getBreadcrumbSchema([
+          { name: "Home", url: "/" },
+          { name: "Courses", url: "/courses" },
+        ])}
+      />
       {/* Header */}
       <div className="bg-gradient-hero py-12">
         <div className="container mx-auto px-4 text-center">
