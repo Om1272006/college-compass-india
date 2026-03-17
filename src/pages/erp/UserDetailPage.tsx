@@ -379,6 +379,68 @@ export default function UserDetailPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Bulk Assign Dialog */}
+      <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle>Bulk Assign Leads to {profile?.full_name || profile?.email}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Search leads by name, phone, email..." className="pl-9" value={bulkSearch} onChange={(e) => setBulkSearch(e.target.value)} />
+            </div>
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <span>{selectedLeadIds.length} selected</span>
+              <Button variant="ghost" size="sm" onClick={toggleSelectAll}>
+                {filteredBulkLeads.every((l) => selectedLeadIds.includes(l.id)) ? "Deselect All" : "Select All"}
+              </Button>
+            </div>
+            <ScrollArea className="h-[400px] border rounded-md">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-10"></TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Phone</TableHead>
+                    <TableHead>Course</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Current Assignee</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredBulkLeads.length === 0 ? (
+                    <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">No leads found</TableCell></TableRow>
+                  ) : (
+                    filteredBulkLeads.map((l) => {
+                      const isAlreadyAssigned = l.assigned_to === userId;
+                      return (
+                        <TableRow key={l.id} className={isAlreadyAssigned ? "opacity-50" : "cursor-pointer hover:bg-muted/50"} onClick={() => !isAlreadyAssigned && toggleLeadSelect(l.id)}>
+                          <TableCell>
+                            <Checkbox checked={selectedLeadIds.includes(l.id)} disabled={isAlreadyAssigned} onCheckedChange={() => toggleLeadSelect(l.id)} />
+                          </TableCell>
+                          <TableCell className="font-medium">{l.name}</TableCell>
+                          <TableCell className="text-sm">{l.phone || "—"}</TableCell>
+                          <TableCell className="text-sm">{l.company || "—"}</TableCell>
+                          <TableCell><Badge variant="outline" className="text-xs capitalize">{l.status}</Badge></TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{isAlreadyAssigned ? "This user" : l.assigned_to ? "Other" : "Unassigned"}</TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </ScrollArea>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setBulkOpen(false)}>Cancel</Button>
+              <Button disabled={selectedLeadIds.length === 0 || bulkAssignMutation.isPending} onClick={() => bulkAssignMutation.mutate(selectedLeadIds)}>
+                {bulkAssignMutation.isPending ? "Assigning..." : `Assign ${selectedLeadIds.length} Leads`}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
