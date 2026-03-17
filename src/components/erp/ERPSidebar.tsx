@@ -1,6 +1,7 @@
 import {
   LayoutDashboard, Phone, Calendar, ClipboardList, User, X,
-  Bell, GraduationCap, BarChart3, PhoneCall, Settings
+  Bell, GraduationCap, BarChart3, PhoneCall, Settings, UserPlus,
+  Target, List, PieChart
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -16,8 +17,14 @@ const counselorMenu = [
   { title: "Attendance", url: "/erp/attendance", icon: Calendar },
 ];
 
+const leadCaptureMenu = [
+  { title: "Lead Dashboard", url: "/erp/lead-capture", icon: PieChart, end: true },
+  { title: "All Leads", url: "/erp/lead-capture/list", icon: List },
+  { title: "Add New Lead", url: "/erp/lead-capture/add", icon: UserPlus },
+];
+
 const managementMenu = [
-  { title: "All Leads", url: "/erp/leads", icon: ClipboardList },
+  { title: "All ERP Leads", url: "/erp/leads", icon: ClipboardList },
   { title: "Performance", url: "/erp/performance", icon: BarChart3 },
   { title: "Assignment Rules", url: "/erp/settings", icon: Settings },
 ];
