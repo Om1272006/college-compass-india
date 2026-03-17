@@ -115,6 +115,7 @@ const App = () => (
             <Route path="/erp/attendance" element={<ProtectedERPRoute><AttendancePage /></ProtectedERPRoute>} />
             <Route path="/erp/performance" element={<ProtectedERPRoute><PerformancePage /></ProtectedERPRoute>} />
             <Route path="/erp/settings" element={<ProtectedERPRoute><AssignmentSettingsPage /></ProtectedERPRoute>} />
+            <Route path="/erp/assignments" element={<ProtectedERPRoute><LeadAssignmentDashboard /></ProtectedERPRoute>} />
             <Route path="/erp/profile" element={<ProtectedERPRoute><ProfilePage /></ProtectedERPRoute>} />
             <Route path="/erp/lead-capture" element={<ProtectedERPRoute><LeadCaptureDashboard /></ProtectedERPRoute>} />
             <Route path="/erp/lead-capture/list" element={<ProtectedERPRoute><LeadCaptureList /></ProtectedERPRoute>} />
