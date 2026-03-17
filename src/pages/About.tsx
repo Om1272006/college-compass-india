@@ -59,6 +59,18 @@ const trustPoints = [
 export default function About() {
   return (
     <Layout>
+      <SEOHead
+        title="About Aarambh Veda – India's College Discovery Platform"
+        description="Aarambh Veda is India's leading college search, course comparison, and admission guidance platform. Founded by Vaibhav Dubey from Mirzapur, UP."
+        canonical="/about"
+        jsonLd={[
+          getOrganizationSchema(),
+          getBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "About", url: "/about" },
+          ]),
+        ]}
+      />
       {/* Hero Section */}
       <div className="bg-gradient-to-br from-primary/10 to-accent/10 py-16">
         <div className="container mx-auto px-4">
