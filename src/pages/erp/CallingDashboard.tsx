@@ -887,8 +887,18 @@ export default function CallingDashboard() {
               <Label className="text-xs">Call Notes *</Label>
               <Textarea value={callForm.notes} onChange={(e) => setCallForm(f => ({ ...f, notes: e.target.value }))} rows={3} placeholder="What was discussed?" required />
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Next Follow-up Date</Label>
+                <Input type="date" value={callForm.next_follow_up} onChange={(e) => setCallForm(f => ({ ...f, next_follow_up: e.target.value }))} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Follow-up Reminder Note</Label>
+                <Input value={callForm.follow_up_note} onChange={(e) => setCallForm(f => ({ ...f, follow_up_note: e.target.value }))} placeholder="e.g. Call for fee discussion" />
+              </div>
+            </div>
             <Button type="submit" className="w-full" disabled={logCall.isPending}>
-              {logCall.isPending ? "Logging..." : "Log Call"}
+              {logCall.isPending ? "Logging..." : "Log Call & Save Follow-up"}
             </Button>
           </form>
         </DialogContent>
