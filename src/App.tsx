@@ -115,6 +115,10 @@ const App = () => (
             <Route path="/erp/performance" element={<ProtectedERPRoute><PerformancePage /></ProtectedERPRoute>} />
             <Route path="/erp/settings" element={<ProtectedERPRoute><AssignmentSettingsPage /></ProtectedERPRoute>} />
             <Route path="/erp/profile" element={<ProtectedERPRoute><ProfilePage /></ProtectedERPRoute>} />
+            <Route path="/erp/lead-capture" element={<ProtectedERPRoute><LeadCaptureDashboard /></ProtectedERPRoute>} />
+            <Route path="/erp/lead-capture/list" element={<ProtectedERPRoute><LeadCaptureList /></ProtectedERPRoute>} />
+            <Route path="/erp/lead-capture/add" element={<ProtectedERPRoute><AddLeadPage /></ProtectedERPRoute>} />
+            <Route path="/erp/lead-capture/:id" element={<ProtectedERPRoute><LeadCaptureDetail /></ProtectedERPRoute>} />
 
             {/* Secure Admin Panel */}
             <Route path="/secure-admin" element={<AdminLogin />} />
