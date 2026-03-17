@@ -20,6 +20,14 @@ import { useToast } from "@/hooks/use-toast";
 export default function UserDetailPage() {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
+  const { user, hasRole } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const isAdmin = hasRole("admin") || hasRole("super_admin");
+
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkSearch, setBulkSearch] = useState("");
+  const [selectedLeadIds, setSelectedLeadIds] = useState<string[]>([]);
 
   // Profile + roles
   const { data: profile, isLoading: profileLoading } = useQuery({
