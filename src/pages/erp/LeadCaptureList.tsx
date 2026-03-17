@@ -325,7 +325,24 @@ export default function LeadCaptureList() {
                       {format(new Date(lead.created_at), "dd MMM yyyy")}
                     </TableCell>
                     {isErpAdmin && (
-                      <TableCell className="text-xs">{getCounselorName(lead.assigned_to)}</TableCell>
+                      <TableCell onClick={e => e.stopPropagation()}>
+                        <Select
+                          value={lead.assigned_to || "unassigned"}
+                          onValueChange={(v) => assignLead.mutate({ leadId: lead.id, counselorId: v })}
+                        >
+                          <SelectTrigger className="h-7 text-xs w-[140px]">
+                            <SelectValue>{getCounselorName(lead.assigned_to)}</SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="unassigned">Unassigned</SelectItem>
+                            {teamMembers?.map(m => (
+                              <SelectItem key={m.user_id} value={m.user_id}>
+                                {m.full_name || m.email?.split("@")[0] || "Unknown"}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
                     )}
                     <TableCell className="text-right" onClick={e => e.stopPropagation()}>
                       <div className="flex justify-end gap-1">
