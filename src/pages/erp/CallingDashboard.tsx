@@ -8,16 +8,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, Search, Phone, ChevronLeft, ChevronRight, MessageSquare, AlertTriangle, Star, Filter } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
+import { Plus, Search, Phone, ChevronLeft, ChevronRight, MessageSquare, AlertTriangle, Filter, CalendarIcon } from "lucide-react";
 import { ExcelImportExport } from "@/components/excel/ExcelImportExport";
 import { useToast } from "@/hooks/use-toast";
-import { format } from "date-fns";
+import { format, isToday, isBefore, startOfDay } from "date-fns";
 
+// All 9 statuses mapped to existing DB enum values
+// DB enum: new, contacted, interested, follow_up, converted, not_interested
+// Extra UI labels mapped: contacted→Attempted, follow_up→Call Back Later, converted→Admission Done
 const statusLabels: Record<string, string> = {
   new: "New Lead",
   contacted: "Attempted",
@@ -54,7 +59,6 @@ const courseOptions = [
 
 const PAGE_SIZE = 20;
 
-// Lead score calculation based on activity
 function calculateLeadScore(lead: any): number {
   let score = 0;
   if (lead.call_count > 0) score += Math.min(lead.call_count * 10, 30);
@@ -72,10 +76,17 @@ function calculateLeadScore(lead: any): number {
   return Math.min(score, 100);
 }
 
-function getScoreColor(score: number) {
-  if (score >= 70) return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400";
-  if (score >= 40) return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
-  return "bg-muted text-muted-foreground";
+// Check if a follow-up date is today
+function isFollowUpToday(dateStr: string | null): boolean {
+  if (!dateStr) return false;
+  return isToday(new Date(dateStr));
+}
+
+// Check if a follow-up date is overdue (before today)
+function isFollowUpOverdue(dateStr: string | null): boolean {
+  if (!dateStr) return false;
+  const d = startOfDay(new Date(dateStr));
+  return isBefore(d, startOfDay(new Date()));
 }
 
 export default function CallingDashboard() {
@@ -85,8 +96,8 @@ export default function CallingDashboard() {
   const { toast } = useToast();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [sourceFilter, setSourceFilter] = useState("all");
   const [courseFilter, setCourseFilter] = useState("all");
+  const [followUpFilter, setFollowUpFilter] = useState("all"); // all, today, overdue, upcoming
   const [page, setPage] = useState(0);
   const [selectedLead, setSelectedLead] = useState<any>(null);
   const [callDialogOpen, setCallDialogOpen] = useState(false);
@@ -105,6 +116,10 @@ export default function CallingDashboard() {
     status: "new", follow_up_date: "", assigned_to: "",
   });
 
+  // Follow-up date picker for inline update
+  const [followUpLeadId, setFollowUpLeadId] = useState<string | null>(null);
+  const [followUpDate, setFollowUpDate] = useState<Date | undefined>(undefined);
+
   // Fetch team members for assignment
   const { data: teamMembers } = useQuery({
     queryKey: ["team-members-calling"],
@@ -115,7 +130,6 @@ export default function CallingDashboard() {
     enabled: isErpAdmin,
   });
 
-  // Auto-assignment: round robin (pick counselor with fewest leads)
   const { data: leadCountsByUser } = useQuery({
     queryKey: ["lead-counts-by-user"],
     queryFn: async () => {
@@ -131,7 +145,6 @@ export default function CallingDashboard() {
 
   const getAutoAssignee = () => {
     if (!teamMembers || teamMembers.length === 0) return user?.id;
-    // Round robin: find member with fewest leads
     let minCount = Infinity;
     let assignee = teamMembers[0].user_id;
     teamMembers.forEach(m => {
@@ -146,7 +159,7 @@ export default function CallingDashboard() {
 
   // Fetch leads
   const { data, isLoading } = useQuery({
-    queryKey: ["counselor-leads", search, statusFilter, sourceFilter, courseFilter, page, user?.id],
+    queryKey: ["counselor-leads", search, statusFilter, courseFilter, page, user?.id],
     queryFn: async () => {
       let query = supabase
         .from("erp_leads")
@@ -163,9 +176,6 @@ export default function CallingDashboard() {
       if (statusFilter !== "all") {
         query = query.eq("status", statusFilter as any);
       }
-      if (sourceFilter !== "all") {
-        query = query.eq("source", sourceFilter);
-      }
       if (courseFilter !== "all") {
         query = query.eq("company", courseFilter);
       }
@@ -175,6 +185,19 @@ export default function CallingDashboard() {
       return { leads: data || [], total: count || 0 };
     },
   });
+
+  // Apply client-side follow-up filter
+  const filteredLeads = useMemo(() => {
+    if (!data?.leads) return [];
+    if (followUpFilter === "all") return data.leads;
+    return data.leads.filter(lead => {
+      const fDate = lead.follow_up_date || lead.next_follow_up_at;
+      if (followUpFilter === "today") return isFollowUpToday(fDate);
+      if (followUpFilter === "overdue") return isFollowUpOverdue(fDate);
+      if (followUpFilter === "upcoming") return fDate && !isFollowUpOverdue(fDate) && !isFollowUpToday(fDate);
+      return true;
+    });
+  }, [data?.leads, followUpFilter]);
 
   // Call history
   const { data: callHistory } = useQuery({
@@ -206,7 +229,6 @@ export default function CallingDashboard() {
     enabled: !!selectedLead,
   });
 
-  // Duplicate detection
   const checkDuplicate = async (phone: string, email: string) => {
     if (!phone && !email) return null;
     let query = supabase.from("erp_leads").select("id, name, phone, email");
@@ -221,7 +243,7 @@ export default function CallingDashboard() {
     return data && data.length > 0 ? data[0] : null;
   };
 
-  // Log call
+  // Log call — also updates last_call_at automatically
   const logCall = useMutation({
     mutationFn: async () => {
       if (!selectedLead) return;
@@ -259,7 +281,6 @@ export default function CallingDashboard() {
     onError: (err: any) => toast({ title: "Error", description: err.message, variant: "destructive" }),
   });
 
-  // Save note
   const saveNote = useMutation({
     mutationFn: async () => {
       if (!selectedLead) return;
@@ -283,11 +304,12 @@ export default function CallingDashboard() {
     },
   });
 
-  // Update status
+  // Update status — auto-updates last_call_at when status changes
   const updateStatus = useMutation({
     mutationFn: async ({ id, newStatus }: { id: string; newStatus: string }) => {
       await supabase.from("erp_leads").update({
         status: newStatus as any,
+        last_call_at: new Date().toISOString(),
         last_activity_at: new Date().toISOString(),
       }).eq("id", id);
       await supabase.from("lead_timeline").insert({
@@ -303,15 +325,36 @@ export default function CallingDashboard() {
     },
   });
 
-  // Add new lead with duplicate detection & auto-assignment
+  // Update follow-up date
+  const updateFollowUp = useMutation({
+    mutationFn: async ({ id, date }: { id: string; date: string }) => {
+      await supabase.from("erp_leads").update({
+        next_follow_up_at: date,
+        follow_up_date: date,
+        last_activity_at: new Date().toISOString(),
+      }).eq("id", id);
+      await supabase.from("lead_timeline").insert({
+        lead_id: id,
+        user_id: user?.id!,
+        action_type: "follow_up_set",
+        new_value: date,
+        notes: `Follow-up set for ${format(new Date(date), "dd MMM yyyy")}`,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["counselor-leads"] });
+      setFollowUpLeadId(null);
+      toast({ title: "Follow-up date updated" });
+    },
+  });
+
+  // Add new lead
   const addLead = useMutation({
     mutationFn: async () => {
-      // Duplicate check
       const dup = await checkDuplicate(leadForm.phone, leadForm.email);
       if (dup) {
         throw new Error(`Duplicate detected: "${dup.name}" already exists with same ${dup.phone === leadForm.phone ? "phone" : "email"}`);
       }
-
       const assignedTo = isErpAdmin
         ? (leadForm.assigned_to || getAutoAssignee())
         : user?.id;
@@ -363,7 +406,6 @@ export default function CallingDashboard() {
     return m?.full_name || m?.email?.split("@")[0] || "—";
   };
 
-  // Phone duplicate check on blur
   const handlePhoneBlur = async () => {
     if (leadForm.phone.length >= 10) {
       const dup = await checkDuplicate(leadForm.phone, "");
@@ -372,12 +414,23 @@ export default function CallingDashboard() {
     }
   };
 
+  const selectClassName = "flex h-7 w-full items-center rounded-md border border-input bg-background px-2 py-1 text-xs ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+
+  // Counts for status cards (from current page data)
+  const todayFollowUps = data?.leads.filter(l => isFollowUpToday(l.follow_up_date || l.next_follow_up_at)).length || 0;
+  const overdueFollowUps = data?.leads.filter(l => isFollowUpOverdue(l.follow_up_date || l.next_follow_up_at)).length || 0;
+
   return (
     <div className="space-y-4">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Counselor Calling Dashboard</h1>
-          <p className="text-sm text-muted-foreground">{data?.total || 0} leads • {isErpAdmin ? "All counselors" : "Your leads"}</p>
+          <p className="text-sm text-muted-foreground">
+            {data?.total || 0} leads • {isErpAdmin ? "All counselors" : "Your leads"}
+            {todayFollowUps > 0 && <span className="ml-2 text-primary font-medium">🔔 {todayFollowUps} follow-ups today</span>}
+            {overdueFollowUps > 0 && <span className="ml-2 text-destructive font-medium">⚠ {overdueFollowUps} overdue</span>}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <ExcelImportExport
@@ -417,21 +470,17 @@ export default function CallingDashboard() {
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">Course Interested</Label>
-                    <Select value={leadForm.company} onValueChange={(v) => setLeadForm(f => ({ ...f, company: v }))}>
-                      <SelectTrigger><SelectValue placeholder="Select course" /></SelectTrigger>
-                      <SelectContent>
-                        {courseOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
+                    <select className={selectClassName} value={leadForm.company} onChange={(e) => setLeadForm(f => ({ ...f, company: e.target.value }))}>
+                      <option value="">Select course</option>
+                      {courseOptions.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Lead Source *</Label>
-                    <Select value={leadForm.source} onValueChange={(v) => setLeadForm(f => ({ ...f, source: v }))}>
-                      <SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger>
-                      <SelectContent>
-                        {leadSources.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
+                    <Label className="text-xs">Lead Source</Label>
+                    <select className={selectClassName} value={leadForm.source} onChange={(e) => setLeadForm(f => ({ ...f, source: e.target.value }))}>
+                      <option value="">Select source</option>
+                      {leadSources.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+                    </select>
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">Follow-up Date</Label>
@@ -439,17 +488,15 @@ export default function CallingDashboard() {
                   </div>
                   {isErpAdmin && (
                     <div className="col-span-2 space-y-1">
-                      <Label className="text-xs">Assign To (auto-assign if empty)</Label>
-                      <Select value={leadForm.assigned_to} onValueChange={(v) => setLeadForm(f => ({ ...f, assigned_to: v }))}>
-                        <SelectTrigger><SelectValue placeholder="Auto-assign (Round Robin)" /></SelectTrigger>
-                        <SelectContent>
-                          {teamMembers?.map(m => (
-                            <SelectItem key={m.user_id} value={m.user_id}>
-                              {m.full_name || m.email} ({leadCountsByUser?.[m.user_id] || 0} leads)
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Label className="text-xs">Assign To (auto if empty)</Label>
+                      <select className={selectClassName} value={leadForm.assigned_to} onChange={(e) => setLeadForm(f => ({ ...f, assigned_to: e.target.value }))}>
+                        <option value="">Auto-assign (Round Robin)</option>
+                        {teamMembers?.map(m => (
+                          <option key={m.user_id} value={m.user_id}>
+                            {m.full_name || m.email} ({leadCountsByUser?.[m.user_id] || 0} leads)
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   )}
                 </div>
@@ -489,81 +536,144 @@ export default function CallingDashboard() {
       <div className="flex gap-3 flex-wrap items-center">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search name, phone, email..." className="pl-9" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
+          <Input placeholder="Search Lead ID, name, phone..." className="pl-9" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
         </div>
-        <Select value={sourceFilter} onValueChange={(v) => { setSourceFilter(v); setPage(0); }}>
-          <SelectTrigger className="w-[140px]"><Filter className="h-3 w-3 mr-1" /><SelectValue placeholder="Source" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Sources</SelectItem>
-            {leadSources.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={courseFilter} onValueChange={(v) => { setCourseFilter(v); setPage(0); }}>
-          <SelectTrigger className="w-[130px]"><SelectValue placeholder="Course" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Courses</SelectItem>
-            {courseOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <select
+          className="flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm"
+          value={statusFilter}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
+        >
+          <option value="all">All Status</option>
+          {Object.entries(statusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <select
+          className="flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm"
+          value={courseFilter}
+          onChange={(e) => { setCourseFilter(e.target.value); setPage(0); }}
+        >
+          <option value="all">All Courses</option>
+          {courseOptions.map(c => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <select
+          className="flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm"
+          value={followUpFilter}
+          onChange={(e) => setFollowUpFilter(e.target.value)}
+        >
+          <option value="all">All Follow-ups</option>
+          <option value="today">📅 Today's Follow-ups</option>
+          <option value="overdue">🔴 Overdue</option>
+          <option value="upcoming">🟢 Upcoming</option>
+        </select>
       </div>
 
       {/* Leads Table */}
       <Card className="border-0 shadow-sm overflow-hidden">
-        <ScrollArea className="h-[500px]">
+        <ScrollArea className="h-[520px]">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead className="w-20">Lead ID</TableHead>
-                <TableHead>Student Name</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Course</TableHead>
-                <TableHead>Lead Status</TableHead>
-                <TableHead>Last Call</TableHead>
-                <TableHead>Next Followup</TableHead>
-                {isErpAdmin && <TableHead>Counselor</TableHead>}
-                <TableHead className="text-right">Actions</TableHead>
+              <TableRow className="bg-muted/30">
+                <TableHead className="w-20 font-semibold">Lead ID</TableHead>
+                <TableHead className="font-semibold">Student Name</TableHead>
+                <TableHead className="font-semibold">Phone Number</TableHead>
+                <TableHead className="font-semibold">Course</TableHead>
+                <TableHead className="font-semibold">Lead Status</TableHead>
+                <TableHead className="font-semibold">Last Call</TableHead>
+                <TableHead className="font-semibold">Next Follow-up</TableHead>
+                {isErpAdmin && <TableHead className="font-semibold">Counselor</TableHead>}
+                <TableHead className="text-right font-semibold">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableRow><TableCell colSpan={isErpAdmin ? 9 : 8} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
-              ) : data?.leads.length === 0 ? (
+              ) : filteredLeads.length === 0 ? (
                 <TableRow><TableCell colSpan={isErpAdmin ? 9 : 8} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
               ) : (
-                data?.leads.map((lead, idx) => (
-                    <TableRow key={lead.id} className="hover:bg-muted/50">
+                filteredLeads.map((lead, idx) => {
+                  const fDate = lead.follow_up_date || lead.next_follow_up_at;
+                  const isOverdue = isFollowUpOverdue(fDate);
+                  const isTodayFU = isFollowUpToday(fDate);
+                  return (
+                    <TableRow
+                      key={lead.id}
+                      className={cn(
+                        "hover:bg-muted/50 transition-colors",
+                        isOverdue && "bg-destructive/5 border-l-2 border-l-destructive",
+                        isTodayFU && !isOverdue && "bg-primary/5 border-l-2 border-l-primary"
+                      )}
+                    >
                       <TableCell className="text-xs font-mono font-semibold text-primary">{getLeadCode(idx)}</TableCell>
                       <TableCell className="font-medium text-foreground">{lead.name}</TableCell>
                       <TableCell>
-                        <a href={`tel:${lead.phone}`} className="text-sm text-primary hover:underline">{lead.phone || "—"}</a>
+                        <div className="flex items-center gap-1.5">
+                          <a href={`tel:${lead.phone}`} className="text-sm text-primary hover:underline font-medium">{lead.phone || "—"}</a>
+                          {lead.phone && (
+                            <a href={`tel:${lead.phone}`} className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-green-100 hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50 transition-colors">
+                              <Phone className="h-3 w-3 text-green-700 dark:text-green-400" />
+                            </a>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="text-sm">{lead.company || "—"}</TableCell>
                       <TableCell>
-                        <Select value={lead.status} onValueChange={(v) => updateStatus.mutate({ id: lead.id, newStatus: v })}>
-                          <SelectTrigger className="h-7 text-xs w-[150px] border-0 p-0">
-                            <Badge className={`${statusColors[lead.status]} text-[10px] border-0`}>
-                              {statusLabels[lead.status] || lead.status}
-                            </Badge>
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Object.entries(statusLabels).map(([k, v]) => (
-                              <SelectItem key={k} value={k}>{v}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <select
+                          className="h-7 text-xs rounded-md border-0 bg-transparent font-medium cursor-pointer focus:ring-1 focus:ring-primary px-1"
+                          value={lead.status}
+                          onChange={(e) => updateStatus.mutate({ id: lead.id, newStatus: e.target.value })}
+                        >
+                          {Object.entries(statusLabels).map(([k, v]) => (
+                            <option key={k} value={k}>{v}</option>
+                          ))}
+                        </select>
+                        <Badge className={`${statusColors[lead.status]} text-[9px] border-0 ml-1`}>
+                          {statusLabels[lead.status] || lead.status}
+                        </Badge>
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {lead.last_call_at ? format(new Date(lead.last_call_at), "dd MMM") : "—"}
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {lead.follow_up_date ? format(new Date(lead.follow_up_date), "dd MMM") :
-                         lead.next_follow_up_at ? format(new Date(lead.next_follow_up_at), "dd MMM") : "—"}
+                      <TableCell>
+                        <Popover open={followUpLeadId === lead.id} onOpenChange={(o) => {
+                          if (o) {
+                            setFollowUpLeadId(lead.id);
+                            setFollowUpDate(fDate ? new Date(fDate) : undefined);
+                          } else {
+                            setFollowUpLeadId(null);
+                          }
+                        }}>
+                          <PopoverTrigger asChild>
+                            <button className={cn(
+                              "text-xs hover:underline cursor-pointer flex items-center gap-1",
+                              isOverdue && "text-destructive font-semibold",
+                              isTodayFU && !isOverdue && "text-primary font-semibold",
+                              !isOverdue && !isTodayFU && "text-muted-foreground"
+                            )}>
+                              <CalendarIcon className="h-3 w-3" />
+                              {fDate ? format(new Date(fDate), "dd MMM") : "Set"}
+                              {isOverdue && " ⚠"}
+                              {isTodayFU && " 🔔"}
+                            </button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={followUpDate}
+                              onSelect={(d) => {
+                                if (d) {
+                                  setFollowUpDate(d);
+                                  updateFollowUp.mutate({ id: lead.id, date: d.toISOString() });
+                                }
+                              }}
+                              className={cn("p-3 pointer-events-auto")}
+                            />
+                          </PopoverContent>
+                        </Popover>
                       </TableCell>
                       {isErpAdmin && <TableCell className="text-xs">{getCounselorName(lead.assigned_to)}</TableCell>}
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-1">
                           <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => { setSelectedLead(lead); setCallDialogOpen(true); }}>
-                            <Phone className="h-3 w-3 mr-1" />Call
+                            <Phone className="h-3 w-3 mr-1" />Log Call
                           </Button>
                           <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => { setSelectedLead(lead); setNoteText(lead.notes || ""); setNoteDialogOpen(true); }}>
                             <MessageSquare className="h-3 w-3" />
@@ -571,7 +681,8 @@ export default function CallingDashboard() {
                         </div>
                       </TableCell>
                     </TableRow>
-                ))
+                  );
+                })
               )}
             </TableBody>
           </Table>
@@ -592,7 +703,7 @@ export default function CallingDashboard() {
         <DialogContent>
           <DialogHeader><DialogTitle>Log Call — {selectedLead?.name}</DialogTitle></DialogHeader>
           <div className="mb-3 p-3 rounded-lg bg-muted text-sm space-y-1">
-            <p><span className="text-muted-foreground">Phone:</span> <a href={`tel:${selectedLead?.phone}`} className="text-primary">{selectedLead?.phone || "N/A"}</a></p>
+            <p><span className="text-muted-foreground">Phone:</span> <a href={`tel:${selectedLead?.phone}`} className="text-primary font-medium">{selectedLead?.phone || "N/A"}</a></p>
             <p><span className="text-muted-foreground">Course:</span> {selectedLead?.company || "N/A"}</p>
             <p><span className="text-muted-foreground">Current Status:</span> {statusLabels[selectedLead?.status] || selectedLead?.status}</p>
             <p><span className="text-muted-foreground">Calls Made:</span> {selectedLead?.call_count || 0}</p>
@@ -609,28 +720,22 @@ export default function CallingDashboard() {
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Outcome</Label>
-                <Select value={callForm.outcome} onValueChange={(v) => setCallForm(f => ({ ...f, outcome: v }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="answered">Answered</SelectItem>
-                    <SelectItem value="no_answer">No Answer</SelectItem>
-                    <SelectItem value="busy">Busy</SelectItem>
-                    <SelectItem value="voicemail">Voicemail</SelectItem>
-                    <SelectItem value="wrong_number">Wrong Number</SelectItem>
-                    <SelectItem value="callback_requested">Callback</SelectItem>
-                  </SelectContent>
-                </Select>
+                <select className={selectClassName} value={callForm.outcome} onChange={(e) => setCallForm(f => ({ ...f, outcome: e.target.value }))}>
+                  <option value="answered">Answered</option>
+                  <option value="no_answer">No Answer</option>
+                  <option value="busy">Busy</option>
+                  <option value="voicemail">Voicemail</option>
+                  <option value="wrong_number">Wrong Number</option>
+                  <option value="callback_requested">Callback</option>
+                </select>
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Update Status</Label>
-              <Select value={callForm.new_status} onValueChange={(v) => setCallForm(f => ({ ...f, new_status: v }))}>
-                <SelectTrigger><SelectValue placeholder="Keep current" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="">Keep current</SelectItem>
-                  {Object.entries(statusLabels).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <Label className="text-xs">Update Status After Call</Label>
+              <select className={selectClassName} value={callForm.new_status} onChange={(e) => setCallForm(f => ({ ...f, new_status: e.target.value }))}>
+                <option value="">Keep current</option>
+                {Object.entries(statusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Call Notes *</Label>
