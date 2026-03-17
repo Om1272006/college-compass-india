@@ -269,7 +269,7 @@ export default function AddLeadPage() {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Lead Source *</Label>
-              <Select value={form.source} onValueChange={(v) => updateField("source", v)}>
+              <Select value={form.source || undefined} onValueChange={(v) => updateField("source", v)}>
                 <SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger>
                 <SelectContent>
                   {leadSources.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
