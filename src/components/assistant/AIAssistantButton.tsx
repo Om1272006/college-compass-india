@@ -1,10 +1,15 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Headphones } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { VoiceCallAgent } from "./VoiceCallAgent";
 
 export function AIAssistantButton() {
   const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
+  const isAdminPage = location.pathname.startsWith("/secure-admin");
+
+  if (isAdminPage) return null;
 
   return (
     <>
