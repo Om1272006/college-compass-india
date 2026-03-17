@@ -25,6 +25,15 @@ const Exams = () => {
 
   return (
     <Layout>
+      <SEOHead
+        title="Entrance Exams in India 2026 – JEE, NEET, CAT, CLAT & More"
+        description="Complete guide to all major entrance exams in India. Get exam dates, eligibility, syllabus, cutoffs and preparation tips."
+        canonical="/exams"
+        jsonLd={getBreadcrumbSchema([
+          { name: "Home", url: "/" },
+          { name: "Entrance Exams", url: "/exams" },
+        ])}
+      />
       <div className="container mx-auto px-4 py-12">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-foreground">Entrance Exams</h1>
