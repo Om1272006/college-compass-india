@@ -462,6 +462,22 @@ export default function UserDetailPage() {
             <DialogTitle>Bulk Assign Leads to {profile?.full_name || profile?.email}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
+            {/* Excel Upload Section */}
+            <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg border border-dashed">
+              <FileSpreadsheet className="h-5 w-5 text-green-600 shrink-0" />
+              <div className="flex-1 text-sm">
+                <p className="font-medium">Upload Excel to auto-select leads</p>
+                <p className="text-muted-foreground text-xs">Match by Name, Phone, or Email columns</p>
+              </div>
+              <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleExcelUpload} />
+              <Button variant="outline" size="sm" onClick={downloadTemplate} className="gap-1 text-xs">
+                <Download className="h-3 w-3" /> Template
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()} disabled={excelUploading} className="gap-1 text-xs">
+                <Upload className="h-3 w-3" /> {excelUploading ? "Processing..." : "Upload"}
+              </Button>
+            </div>
+
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Search leads by name, phone, email..." className="pl-9" value={bulkSearch} onChange={(e) => setBulkSearch(e.target.value)} />
