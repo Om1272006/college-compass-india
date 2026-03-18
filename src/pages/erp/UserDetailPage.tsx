@@ -29,6 +29,8 @@ export default function UserDetailPage() {
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkSearch, setBulkSearch] = useState("");
   const [selectedLeadIds, setSelectedLeadIds] = useState<string[]>([]);
+  const [excelUploading, setExcelUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Profile + roles
   const { data: profile, isLoading: profileLoading } = useQuery({
