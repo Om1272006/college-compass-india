@@ -37,6 +37,7 @@ import TeamPage from "./pages/erp/TeamPage";
 import CallingDashboard from "./pages/erp/CallingDashboard";
 import FollowUpsPage from "./pages/erp/FollowUpsPage";
 import AdmissionsPage from "./pages/erp/AdmissionsPage";
+import AdmissionAnalyticsPage from "./pages/erp/AdmissionAnalyticsPage";
 import PerformancePage from "./pages/erp/PerformancePage";
 import AssignmentSettingsPage from "./pages/erp/AssignmentSettingsPage";
 import LeadAssignmentDashboard from "./pages/erp/LeadAssignmentDashboard";
@@ -112,6 +113,7 @@ const App = () => (
             <Route path="/erp/leads" element={<ProtectedERPRoute><LeadsPage /></ProtectedERPRoute>} />
             <Route path="/erp/calls" element={<ProtectedERPRoute><CallLogsPage /></ProtectedERPRoute>} />
             <Route path="/erp/admissions" element={<ProtectedERPRoute><AdmissionsPage /></ProtectedERPRoute>} />
+            <Route path="/erp/admission-analytics" element={<ProtectedERPRoute><AdmissionAnalyticsPage /></ProtectedERPRoute>} />
             <Route path="/erp/attendance" element={<ProtectedERPRoute><AttendancePage /></ProtectedERPRoute>} />
             <Route path="/erp/performance" element={<ProtectedERPRoute><PerformancePage /></ProtectedERPRoute>} />
             <Route path="/erp/settings" element={<ProtectedERPRoute><AssignmentSettingsPage /></ProtectedERPRoute>} />
@@ -132,6 +134,8 @@ const App = () => (
             <Route path="/secure-admin/call-logs" element={<ProtectedAdminRoute><AdminLayout><CallLogsPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/attendance" element={<ProtectedAdminRoute><AdminLayout><AttendancePage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/lead-capture" element={<ProtectedAdminRoute><AdminLayout><LeadCaptureDashboard /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/admissions" element={<ProtectedAdminRoute><AdminLayout><AdmissionsPage /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/admission-analytics" element={<ProtectedAdminRoute><AdminLayout><AdmissionAnalyticsPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/lead-capture/list" element={<ProtectedAdminRoute><AdminLayout><LeadCaptureList /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/lead-capture/add" element={<ProtectedAdminRoute><AdminLayout><AddLeadPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/lead-capture/:id" element={<ProtectedAdminRoute><AdminLayout><LeadCaptureDetail /></AdminLayout></ProtectedAdminRoute>} />

@@ -17,6 +17,8 @@ const salesItems = [
   { title: "Leads", url: "/secure-admin/leads", icon: ClipboardList },
   { title: "Call Logs", url: "/secure-admin/call-logs", icon: Phone },
   { title: "Attendance", url: "/secure-admin/attendance", icon: CalendarCheck },
+  { title: "Admission Tracking", url: "/secure-admin/admissions", icon: GraduationCap },
+  { title: "Admission Analytics", url: "/secure-admin/admission-analytics", icon: BarChart3 },
 ];
 
 const leadCaptureItems = [

@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Phone, Calendar, ClipboardList, User, X,
   Bell, GraduationCap, BarChart3, PhoneCall, Settings, UserPlus,
-  Target, List, PieChart, Users, GitBranch
+  Target, List, PieChart, Users, GitBranch, TrendingUp
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -13,8 +13,12 @@ const counselorMenu = [
   { title: "Calling Dashboard", url: "/erp/calling", icon: PhoneCall },
   { title: "Follow-ups", url: "/erp/followups", icon: Bell },
   { title: "Call Logs", url: "/erp/calls", icon: Phone },
-  { title: "Admissions", url: "/erp/admissions", icon: GraduationCap },
   { title: "Attendance", url: "/erp/attendance", icon: Calendar },
+];
+
+const admissionMenu = [
+  { title: "Admission Tracking", url: "/erp/admissions", icon: GraduationCap },
+  { title: "Admission Analytics", url: "/erp/admission-analytics", icon: TrendingUp },
 ];
 
 const leadCaptureMenu = [
@@ -85,6 +89,15 @@ export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
           </p>
           <div className="space-y-1">
             {counselorMenu.map((item) => renderLink(item))}
+          </div>
+        </div>
+
+        <div>
+          <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
+            Admissions
+          </p>
+          <div className="space-y-1">
+            {admissionMenu.map((item) => renderLink(item))}
           </div>
         </div>
 
