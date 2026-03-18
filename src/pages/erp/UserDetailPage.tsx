@@ -154,6 +154,78 @@ export default function UserDetailPage() {
     }
   };
 
+  // Excel upload handler for bulk assign
+  const handleExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setExcelUploading(true);
+    try {
+      const data = await file.arrayBuffer();
+      const wb = XLSX.read(data);
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows: any[] = XLSX.utils.sheet_to_json(ws);
+
+      if (rows.length === 0) {
+        toast({ title: "Empty file", description: "No data found in Excel file", variant: "destructive" });
+        return;
+      }
+
+      // Extract phones/emails from Excel to match with existing leads
+      const phones = rows.map((r) => String(r.Phone || r.phone || r.PHONE || r["Phone Number"] || "").trim()).filter(Boolean);
+      const emails = rows.map((r) => String(r.Email || r.email || r.EMAIL || "").trim().toLowerCase()).filter(Boolean);
+      const names = rows.map((r) => String(r.Name || r.name || r.NAME || r["Student Name"] || "").trim().toLowerCase()).filter(Boolean);
+
+      // Match leads from allLeads
+      const matchedIds: string[] = [];
+      const unmatchedRows: string[] = [];
+
+      rows.forEach((row, idx) => {
+        const phone = String(row.Phone || row.phone || row.PHONE || row["Phone Number"] || "").trim();
+        const email = String(row.Email || row.email || row.EMAIL || "").trim().toLowerCase();
+        const name = String(row.Name || row.name || row.NAME || row["Student Name"] || "").trim().toLowerCase();
+
+        const match = allLeads.find((l) => {
+          if (phone && l.phone && l.phone.includes(phone.replace(/^\+91/, "").slice(-10))) return true;
+          if (email && l.email?.toLowerCase() === email) return true;
+          if (name && l.name?.toLowerCase() === name) return true;
+          return false;
+        });
+
+        if (match && match.assigned_to !== userId) {
+          matchedIds.push(match.id);
+        } else if (!match) {
+          unmatchedRows.push(row.Name || row.name || `Row ${idx + 2}`);
+        }
+      });
+
+      const uniqueIds = [...new Set(matchedIds)];
+      setSelectedLeadIds((prev) => [...new Set([...prev, ...uniqueIds])]);
+
+      const msg = [`${uniqueIds.length} leads matched from Excel`];
+      if (unmatchedRows.length > 0) msg.push(`${unmatchedRows.length} not found in system`);
+
+      toast({ title: "Excel Processed", description: msg.join(" • ") });
+    } catch (err: any) {
+      toast({ title: "Excel Error", description: err.message || "Failed to parse file", variant: "destructive" });
+    } finally {
+      setExcelUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  // Download sample template
+  const downloadTemplate = () => {
+    const ws = XLSX.utils.aoa_to_sheet([
+      ["Name", "Phone", "Email"],
+      ["John Doe", "9876543210", "john@example.com"],
+      ["Jane Smith", "8765432109", "jane@example.com"],
+    ]);
+    ws["!cols"] = [{ wch: 20 }, { wch: 15 }, { wch: 25 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Leads");
+    XLSX.writeFile(wb, "bulk_assign_template.xlsx");
+  };
+
   if (profileLoading) return <div className="p-8 text-center text-muted-foreground">Loading...</div>;
 
   const initials = (profile?.full_name || profile?.email || "U").slice(0, 2).toUpperCase();
