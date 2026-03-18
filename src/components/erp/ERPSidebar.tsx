@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Phone, Calendar, ClipboardList, User, X,
   Bell, GraduationCap, BarChart3, PhoneCall, Settings, UserPlus,
-  Target, List, PieChart, Users, GitBranch, TrendingUp
+  Target, List, PieChart, Users, GitBranch, TrendingUp, Gauge
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,7 @@ const assignmentMenu = [
 const managementMenu = [
   { title: "All ERP Leads", url: "/erp/leads", icon: ClipboardList },
   { title: "Performance", url: "/erp/performance", icon: BarChart3 },
+  { title: "Daily KPI", url: "/erp/daily-kpi", icon: Gauge },
 ];
 
 const personalMenu = [

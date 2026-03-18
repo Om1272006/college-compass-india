@@ -2,7 +2,7 @@ import {
   LayoutDashboard, GraduationCap, BookOpen, FileText, Users, MessageSquare,
   Image, Settings, BarChart3, ClipboardList, Shield, History, ImageIcon,
   Bell, Upload, CalendarCheck, Phone, UserPlus, UsersRound, TrendingUp,
-  Target, List, PieChart, GitBranch
+  Target, List, PieChart, GitBranch, Gauge
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
@@ -19,6 +19,7 @@ const salesItems = [
   { title: "Attendance", url: "/secure-admin/attendance", icon: CalendarCheck },
   { title: "Admission Tracking", url: "/secure-admin/admissions", icon: GraduationCap },
   { title: "Admission Analytics", url: "/secure-admin/admission-analytics", icon: BarChart3 },
+  { title: "Daily KPI Tracker", url: "/secure-admin/daily-kpi", icon: Gauge },
 ];
 
 const leadCaptureItems = [
