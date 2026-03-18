@@ -94,6 +94,15 @@ export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
 
         <div>
           <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
+            Admissions
+          </p>
+          <div className="space-y-1">
+            {admissionMenu.map((item) => renderLink(item))}
+          </div>
+        </div>
+
+        <div>
+          <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
             Lead Capture
           </p>
           <div className="space-y-1">
