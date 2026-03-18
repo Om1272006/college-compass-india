@@ -37,6 +37,7 @@ import TeamPage from "./pages/erp/TeamPage";
 import CallingDashboard from "./pages/erp/CallingDashboard";
 import FollowUpsPage from "./pages/erp/FollowUpsPage";
 import AdmissionsPage from "./pages/erp/AdmissionsPage";
+import AdmissionAnalyticsPage from "./pages/erp/AdmissionAnalyticsPage";
 import PerformancePage from "./pages/erp/PerformancePage";
 import AssignmentSettingsPage from "./pages/erp/AssignmentSettingsPage";
 import LeadAssignmentDashboard from "./pages/erp/LeadAssignmentDashboard";
