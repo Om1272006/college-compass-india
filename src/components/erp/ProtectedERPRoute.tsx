@@ -37,8 +37,9 @@ export function ProtectedERPRoute({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Admins go to admin panel, not user ERP
-  if (isAdmin) return <Navigate to="/secure-admin/dashboard" replace />;
+  // Only super_admin and admin go to admin panel, other roles use ERP
+  const isFullAdmin = roles.includes("super_admin") || roles.includes("admin");
+  if (isFullAdmin) return <Navigate to="/secure-admin/dashboard" replace />;
 
   return <ERPLayout>{children}</ERPLayout>;
 }
