@@ -13,8 +13,12 @@ const counselorMenu = [
   { title: "Calling Dashboard", url: "/erp/calling", icon: PhoneCall },
   { title: "Follow-ups", url: "/erp/followups", icon: Bell },
   { title: "Call Logs", url: "/erp/calls", icon: Phone },
-  { title: "Admissions", url: "/erp/admissions", icon: GraduationCap },
   { title: "Attendance", url: "/erp/attendance", icon: Calendar },
+];
+
+const admissionMenu = [
+  { title: "Admission Tracking", url: "/erp/admissions", icon: GraduationCap },
+  { title: "Admission Analytics", url: "/erp/admission-analytics", icon: TrendingUp },
 ];
 
 const leadCaptureMenu = [
