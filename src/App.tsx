@@ -134,6 +134,8 @@ const App = () => (
             <Route path="/secure-admin/call-logs" element={<ProtectedAdminRoute><AdminLayout><CallLogsPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/attendance" element={<ProtectedAdminRoute><AdminLayout><AttendancePage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/lead-capture" element={<ProtectedAdminRoute><AdminLayout><LeadCaptureDashboard /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/admissions" element={<ProtectedAdminRoute><AdminLayout><AdmissionsPage /></AdminLayout></ProtectedAdminRoute>} />
+            <Route path="/secure-admin/admission-analytics" element={<ProtectedAdminRoute><AdminLayout><AdmissionAnalyticsPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/lead-capture/list" element={<ProtectedAdminRoute><AdminLayout><LeadCaptureList /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/lead-capture/add" element={<ProtectedAdminRoute><AdminLayout><AddLeadPage /></AdminLayout></ProtectedAdminRoute>} />
             <Route path="/secure-admin/lead-capture/:id" element={<ProtectedAdminRoute><AdminLayout><LeadCaptureDetail /></AdminLayout></ProtectedAdminRoute>} />
