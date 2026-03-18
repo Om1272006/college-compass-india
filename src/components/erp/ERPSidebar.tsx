@@ -35,6 +35,7 @@ const assignmentMenu = [
 const managementMenu = [
   { title: "All ERP Leads", url: "/erp/leads", icon: ClipboardList },
   { title: "Performance", url: "/erp/performance", icon: BarChart3 },
+  { title: "Daily KPI", url: "/erp/daily-kpi", icon: Gauge },
 ];
 
 const personalMenu = [
