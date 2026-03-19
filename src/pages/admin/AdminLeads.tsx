@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Search, ChevronLeft, ChevronRight, Flag, Trash2 } from "lucide-react";
@@ -36,6 +37,7 @@ export default function AdminLeads() {
   const [page, setPage] = useState(0);
   const [selectedLead, setSelectedLead] = useState<any>(null);
   const [noteText, setNoteText] = useState("");
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const qc = useQueryClient();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -105,6 +107,24 @@ export default function AdminLeads() {
     }
   };
 
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    if (!confirm(`${selectedIds.size} leads ko trash mein move karna hai?`)) return;
+
+    const ids = Array.from(selectedIds);
+    let successCount = 0;
+    for (const id of ids) {
+      const { error } = await softDeleteLead(id);
+      if (!error) {
+        await logActivity("delete", "lead", id, { bulk: true });
+        successCount++;
+      }
+    }
+    setSelectedIds(new Set());
+    toast({ title: `${successCount} leads trash mein move ho gaye` });
+    qc.invalidateQueries({ queryKey: ["admin-leads"] });
+  };
+
   const handleSaveNotes = async () => {
     if (!selectedLead) return;
     await supabase.from("leads").update({ notes: noteText }).eq("id", selectedLead.id);
@@ -117,7 +137,35 @@ export default function AdminLeads() {
     qc.invalidateQueries({ queryKey: ["admin-leads"] });
   };
 
+  const toggleSelect = (id: string) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (!data?.leads) return;
+    const allOnPage = data.leads.map(l => l.id);
+    const allSelected = allOnPage.every(id => selectedIds.has(id));
+    if (allSelected) {
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        allOnPage.forEach(id => next.delete(id));
+        return next;
+      });
+    } else {
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        allOnPage.forEach(id => next.add(id));
+        return next;
+      });
+    }
+  };
+
   const totalPages = Math.ceil((data?.total || 0) / PAGE_SIZE);
+  const allOnPageSelected = data?.leads && data.leads.length > 0 && data.leads.every(l => selectedIds.has(l.id));
 
   return (
     <>
@@ -151,6 +199,17 @@ export default function AdminLeads() {
           })}
         </div>
 
+        {/* Bulk Actions Bar */}
+        {selectedIds.size > 0 && (
+          <div className="flex items-center gap-3 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
+            <span className="text-sm font-medium text-foreground">{selectedIds.size} leads selected</span>
+            <Button variant="destructive" size="sm" onClick={handleBulkDelete}>
+              <Trash2 className="h-4 w-4 mr-1" /> Delete Selected
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setSelectedIds(new Set())}>Clear Selection</Button>
+          </div>
+        )}
+
         <Card>
           <CardHeader className="pb-3">
             <div className="flex flex-wrap items-center gap-3">
@@ -178,6 +237,13 @@ export default function AdminLeads() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-[40px]">
+                    <Checkbox
+                      checked={allOnPageSelected || false}
+                      onCheckedChange={toggleSelectAll}
+                      aria-label="Select all"
+                    />
+                  </TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Contact</TableHead>
                   <TableHead>Course</TableHead>
@@ -189,12 +255,19 @@ export default function AdminLeads() {
               </TableHeader>
               <TableBody>
                 {isLoading ? (
-                  <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
                 ) : data?.leads.length === 0 ? (
-                  <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
                 ) : (
                   data?.leads.map((l) => (
-                    <TableRow key={l.id} className="cursor-pointer" onClick={() => { setSelectedLead(l); setNoteText(l.notes || ""); }}>
+                    <TableRow key={l.id} className={`cursor-pointer ${selectedIds.has(l.id) ? "bg-primary/5" : ""}`} onClick={() => { setSelectedLead(l); setNoteText(l.notes || ""); }}>
+                      <TableCell onClick={e => e.stopPropagation()}>
+                        <Checkbox
+                          checked={selectedIds.has(l.id)}
+                          onCheckedChange={() => toggleSelect(l.id)}
+                          aria-label={`Select ${l.name}`}
+                        />
+                      </TableCell>
                       <TableCell className="font-medium">
                         {l.name}
                         {l.reminder_flag && <Flag className="inline h-3 w-3 text-destructive ml-1" />}
