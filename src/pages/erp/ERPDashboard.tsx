@@ -55,7 +55,7 @@ export default function ERPDashboard() {
     },
   });
 
-  const funnelStages = ["new", "contacted", "interested", "follow_up", "converted", "not_interested"];
+  const funnelStages = erpFunnelStages;
   const funnelData = funnelStages.map((stage, idx) => ({
     name: statusLabels[stage],
     value: stats?.statusCounts[stage] || 0,
