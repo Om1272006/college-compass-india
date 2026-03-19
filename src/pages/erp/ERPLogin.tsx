@@ -156,20 +156,24 @@ export default function ERPLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const { signIn, isAdmin, user } = useAuth();
+  const { signIn, isAdmin, user, roles } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
     if (user) {
-      // Admins go to admin panel, ERP users go to ERP
       if (isAdmin) {
         navigate("/secure-admin/dashboard", { replace: true });
       } else {
-        navigate("/erp", { replace: true });
+        // Only redirect to ERP if user has an invited role
+        const hasInvitedRole = roles.some(r => r !== "user");
+        if (hasInvitedRole) {
+          navigate("/erp", { replace: true });
+        }
+        // If only 'user' role, stay on login page (they'll see access denied if they try /erp)
       }
     }
-  }, [user, isAdmin, navigate]);
+  }, [user, isAdmin, roles, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
