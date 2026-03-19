@@ -16,17 +16,9 @@ import { format } from "date-fns";
 import { logLeadStatusChange, softDeleteLead, logActivity } from "@/utils/adminHelpers";
 import { useToast } from "@/hooks/use-toast";
 
+import { adminStageLabels as stageLabels, adminStageColors as stageColors } from "@/utils/leadStatusConstants";
+
 const PAGE_SIZE = 20;
-const stageColors: Record<string, string> = {
-  new: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  contacted: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  interested: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
-  converted: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  lost: "bg-muted text-muted-foreground",
-};
-const stageLabels: Record<string, string> = {
-  new: "New", contacted: "Contacted", interested: "Interested", converted: "Converted", lost: "Lost",
-};
 
 export default function LeadsPage() {
   const { user } = useAuth();

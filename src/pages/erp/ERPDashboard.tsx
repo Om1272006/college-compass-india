@@ -7,16 +7,7 @@ import { Users, Phone, TrendingUp, Target, ArrowRight, GraduationCap } from "luc
 import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
-const statusLabels: Record<string, string> = {
-  new: "New Lead",
-  contacted: "Connected",
-  interested: "Interested",
-  follow_up: "Follow Up",
-  converted: "Admission Done",
-  not_interested: "Not Interested",
-};
-
-const funnelBarColors = ["#3b82f6", "#eab308", "#a855f7", "#f97316", "#22c55e", "#ef4444"];
+import { erpStatusLabels as statusLabels, erpFunnelStages, erpFunnelColors as funnelBarColors } from "@/utils/leadStatusConstants";
 
 export default function ERPDashboard() {
   const { user, hasRole } = useAuth();
@@ -64,7 +55,7 @@ export default function ERPDashboard() {
     },
   });
 
-  const funnelStages = ["new", "contacted", "interested", "follow_up", "converted", "not_interested"];
+  const funnelStages = erpFunnelStages;
   const funnelData = funnelStages.map((stage, idx) => ({
     name: statusLabels[stage],
     value: stats?.statusCounts[stage] || 0,

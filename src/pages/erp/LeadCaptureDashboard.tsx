@@ -28,20 +28,21 @@ const sourceLabels: Record<string, string> = {
   manual: "Manual Entry",
 };
 
-const statusLabels: Record<string, string> = {
-  new: "New Lead",
-  contacted: "Contacted",
-  interested: "Interested",
-  follow_up: "Follow-up Required",
-  converted: "Converted",
-  not_interested: "Not Interested",
-};
+import { erpStatusLabels as statusLabels } from "@/utils/leadStatusConstants";
 
 const statusColors: Record<string, string> = {
   new: "#3b82f6",
   contacted: "#eab308",
   interested: "#a855f7",
-  follow_up: "#f97316",
+  connected: "#10b981",
+  call_back: "#f97316",
+  wrong_number: "#ef4444",
+  connected_other_counselor: "#06b6d4",
+  future_prospects: "#6366f1",
+  switch_off: "#6b7280",
+  no_service: "#64748b",
+  admission_another_university: "#f43f5e",
+  follow_up: "#f59e0b",
   converted: "#22c55e",
   not_interested: "#ef4444",
 };

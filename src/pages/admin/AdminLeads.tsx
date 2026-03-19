@@ -18,17 +18,9 @@ import { logLeadStatusChange, softDeleteLead, logActivity } from "@/utils/adminH
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
+import { adminStageLabels as stageLabels, adminStageColors as stageColors } from "@/utils/leadStatusConstants";
+
 const PAGE_SIZE = 20;
-const stageColors: Record<string, string> = {
-  new: "bg-blue-100 text-blue-800",
-  contacted: "bg-yellow-100 text-yellow-800",
-  interested: "bg-purple-100 text-purple-800",
-  converted: "bg-green-100 text-green-800",
-  lost: "bg-muted text-muted-foreground",
-};
-const stageLabels: Record<string, string> = {
-  new: "New", contacted: "Contacted", interested: "Interested", converted: "Converted", lost: "Lost",
-};
 
 export default function AdminLeads() {
   const [search, setSearch] = useState("");
@@ -185,7 +177,7 @@ export default function AdminLeads() {
         </div>
 
         {/* Funnel Overview */}
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
           {Object.entries(stageLabels).map(([key, label]) => {
             const count = data?.leads.filter(l => (l.lead_stage || l.status) === key).length || 0;
             return (
