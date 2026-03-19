@@ -177,7 +177,7 @@ export default function AdminLeads() {
         </div>
 
         {/* Funnel Overview */}
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
           {Object.entries(stageLabels).map(([key, label]) => {
             const count = data?.leads.filter(l => (l.lead_stage || l.status) === key).length || 0;
             return (
