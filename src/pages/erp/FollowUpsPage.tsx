@@ -14,18 +14,7 @@ import { Bell, Phone, Calendar, Clock, AlertTriangle, CheckCircle2, ListTodo } f
 import { useToast } from "@/hooks/use-toast";
 import { format, isToday, isBefore, addDays, startOfDay } from "date-fns";
 
-const statusLabels: Record<string, string> = {
-  new: "New Lead", contacted: "Attempted", interested: "Interested",
-  follow_up: "Call Back Later", converted: "Admission Done", not_interested: "Not Interested",
-};
-const statusColors: Record<string, string> = {
-  new: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  contacted: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  interested: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  follow_up: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
-  converted: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
-  not_interested: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-};
+import { erpStatusLabels as statusLabels, erpStatusColors as statusColors } from "@/utils/leadStatusConstants";
 
 export default function FollowUpsPage() {
   const { user, hasRole } = useAuth();
