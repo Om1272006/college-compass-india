@@ -83,16 +83,25 @@ export default function UserDetailPage() {
     enabled: !!userId,
   });
 
-  // All leads for bulk assign (only for admin)
+  // All leads for bulk assign (only for admin) - fetch all leads
   const { data: allLeads = [], refetch: refetchAllLeads } = useQuery({
     queryKey: ["bulk-assign-leads", bulkOpen],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("erp_leads")
-        .select("id, name, phone, email, company, source, status, assigned_to")
-        .order("created_at", { ascending: false })
-        .limit(500);
-      return data || [];
+      let all: any[] = [];
+      let from = 0;
+      const batchSize = 1000;
+      while (true) {
+        const { data } = await supabase
+          .from("erp_leads")
+          .select("id, name, phone, email, company, source, status, assigned_to")
+          .order("created_at", { ascending: false })
+          .range(from, from + batchSize - 1);
+        if (!data || data.length === 0) break;
+        all = [...all, ...data];
+        if (data.length < batchSize) break;
+        from += batchSize;
+      }
+      return all;
     },
     enabled: bulkOpen && isAdmin,
   });
