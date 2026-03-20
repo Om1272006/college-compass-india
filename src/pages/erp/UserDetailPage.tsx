@@ -533,8 +533,8 @@ export default function UserDetailPage() {
             <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg border border-dashed">
               <FileSpreadsheet className="h-5 w-5 text-green-600 shrink-0" />
               <div className="flex-1 text-sm">
-                <p className="font-medium">Upload Excel to auto-select leads</p>
-                <p className="text-muted-foreground text-xs">Match by Name, Phone, or Email columns</p>
+                <p className="font-medium">Upload any Excel to auto-assign leads</p>
+                <p className="text-muted-foreground text-xs">Matches existing leads by Name/Phone/Email. Unmatched rows are created as new leads & assigned automatically.</p>
               </div>
               <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleExcelUpload} />
               <Button variant="outline" size="sm" onClick={downloadTemplate} className="gap-1 text-xs">
