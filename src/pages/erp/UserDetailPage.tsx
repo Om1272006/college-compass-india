@@ -83,16 +83,25 @@ export default function UserDetailPage() {
     enabled: !!userId,
   });
 
-  // All leads for bulk assign (only for admin)
+  // All leads for bulk assign (only for admin) - fetch all leads
   const { data: allLeads = [], refetch: refetchAllLeads } = useQuery({
     queryKey: ["bulk-assign-leads", bulkOpen],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("erp_leads")
-        .select("id, name, phone, email, company, source, status, assigned_to")
-        .order("created_at", { ascending: false })
-        .limit(500);
-      return data || [];
+      let all: any[] = [];
+      let from = 0;
+      const batchSize = 1000;
+      while (true) {
+        const { data } = await supabase
+          .from("erp_leads")
+          .select("id, name, phone, email, company, source, status, assigned_to")
+          .order("created_at", { ascending: false })
+          .range(from, from + batchSize - 1);
+        if (!data || data.length === 0) break;
+        all = [...all, ...data];
+        if (data.length < batchSize) break;
+        from += batchSize;
+      }
+      return all;
     },
     enabled: bulkOpen && isAdmin,
   });
@@ -154,7 +163,13 @@ export default function UserDetailPage() {
     }
   };
 
-  // Excel upload handler for bulk assign
+  // Flexible column name detection
+  const findColumn = (headers: string[], variations: string[]) => {
+    const idx = headers.findIndex((h) => variations.some((v) => h.includes(v)));
+    return idx >= 0 ? idx : -1;
+  };
+
+  // Excel upload handler for bulk assign - supports ANY Excel format
   const handleExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -163,48 +178,100 @@ export default function UserDetailPage() {
       const data = await file.arrayBuffer();
       const wb = XLSX.read(data);
       const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows: any[] = XLSX.utils.sheet_to_json(ws);
+      const rawRows: any[][] = XLSX.utils.sheet_to_json(ws, { header: 1 });
 
-      if (rows.length === 0) {
+      if (rawRows.length < 2) {
         toast({ title: "Empty file", description: "No data found in Excel file", variant: "destructive" });
         return;
       }
 
-      // Extract phones/emails from Excel to match with existing leads
-      const phones = rows.map((r) => String(r.Phone || r.phone || r.PHONE || r["Phone Number"] || "").trim()).filter(Boolean);
-      const emails = rows.map((r) => String(r.Email || r.email || r.EMAIL || "").trim().toLowerCase()).filter(Boolean);
-      const names = rows.map((r) => String(r.Name || r.name || r.NAME || r["Student Name"] || "").trim().toLowerCase()).filter(Boolean);
+      const headers = rawRows[0].map((h: any) => String(h).toLowerCase().trim());
 
-      // Match leads from allLeads
+      // Flexible column detection - supports many common variations
+      const nameIdx = findColumn(headers, ["name", "student", "full name", "candidate", "applicant", "naam"]);
+      const phoneIdx = findColumn(headers, ["phone", "mobile", "contact", "number", "cell", "tel", "whatsapp", "mob"]);
+      const emailIdx = findColumn(headers, ["email", "mail", "e-mail"]);
+      const courseIdx = findColumn(headers, ["course", "program", "stream", "degree", "subject", "company"]);
+      const sourceIdx = findColumn(headers, ["source", "lead source", "channel", "medium", "from", "campaign"]);
+      const notesIdx = findColumn(headers, ["note", "remark", "comment", "description", "detail"]);
+      const cityIdx = findColumn(headers, ["city", "location", "place", "district", "area"]);
+
       const matchedIds: string[] = [];
-      const unmatchedRows: string[] = [];
+      const newLeadsToCreate: any[] = [];
+      let matchedCount = 0;
 
-      rows.forEach((row, idx) => {
-        const phone = String(row.Phone || row.phone || row.PHONE || row["Phone Number"] || "").trim();
-        const email = String(row.Email || row.email || row.EMAIL || "").trim().toLowerCase();
-        const name = String(row.Name || row.name || row.NAME || row["Student Name"] || "").trim().toLowerCase();
+      for (let i = 1; i < rawRows.length; i++) {
+        const row = rawRows[i];
+        if (!row || row.every((cell: any) => !cell)) continue;
 
+        const name = nameIdx >= 0 ? String(row[nameIdx] || "").trim() : "";
+        const phone = phoneIdx >= 0 ? String(row[phoneIdx] || "").trim() : "";
+        const email = emailIdx >= 0 ? String(row[emailIdx] || "").trim().toLowerCase() : "";
+        const course = courseIdx >= 0 ? String(row[courseIdx] || "").trim() : "";
+        const source = sourceIdx >= 0 ? String(row[sourceIdx] || "").trim() : "";
+        const notes = notesIdx >= 0 ? String(row[notesIdx] || "").trim() : "";
+
+        if (!name && !phone && !email) continue;
+
+        // Try matching with existing leads
+        const phoneLast10 = phone.replace(/[^0-9]/g, "").slice(-10);
         const match = allLeads.find((l) => {
-          if (phone && l.phone && l.phone.includes(phone.replace(/^\+91/, "").slice(-10))) return true;
+          if (phoneLast10.length >= 10 && l.phone && l.phone.replace(/[^0-9]/g, "").slice(-10) === phoneLast10) return true;
           if (email && l.email?.toLowerCase() === email) return true;
-          if (name && l.name?.toLowerCase() === name) return true;
+          if (name && l.name?.toLowerCase() === name.toLowerCase()) return true;
           return false;
         });
 
-        if (match && match.assigned_to !== userId) {
-          matchedIds.push(match.id);
-        } else if (!match) {
-          unmatchedRows.push(row.Name || row.name || `Row ${idx + 2}`);
+        if (match) {
+          if (match.assigned_to !== userId) {
+            matchedIds.push(match.id);
+          }
+          matchedCount++;
+        } else {
+          // Create as new lead and assign to this counselor
+          newLeadsToCreate.push({
+            name: name || `Lead from Row ${i + 1}`,
+            phone: phone || null,
+            email: email || null,
+            company: course || null,
+            source: source || "excel_import",
+            notes: notes || null,
+            status: "new" as any,
+            assigned_to: userId!,
+            created_by: user?.id!,
+          });
         }
-      });
+      }
+
+      // Create new leads in batches
+      let createdCount = 0;
+      if (newLeadsToCreate.length > 0) {
+        const batchSize = 100;
+        for (let i = 0; i < newLeadsToCreate.length; i += batchSize) {
+          const batch = newLeadsToCreate.slice(i, i + batchSize);
+          const { data: inserted, error } = await supabase.from("erp_leads").insert(batch).select("id");
+          if (!error && inserted) {
+            createdCount += inserted.length;
+            inserted.forEach((l) => matchedIds.push(l.id));
+          }
+        }
+      }
 
       const uniqueIds = [...new Set(matchedIds)];
       setSelectedLeadIds((prev) => [...new Set([...prev, ...uniqueIds])]);
 
-      const msg = [`${uniqueIds.length} leads matched from Excel`];
-      if (unmatchedRows.length > 0) msg.push(`${unmatchedRows.length} not found in system`);
+      const msgParts: string[] = [];
+      if (matchedCount > 0) msgParts.push(`${matchedCount} existing leads matched`);
+      if (createdCount > 0) msgParts.push(`${createdCount} new leads created`);
+      msgParts.push(`${uniqueIds.length} total selected for assignment`);
 
-      toast({ title: "Excel Processed", description: msg.join(" • ") });
+      toast({ title: "Excel Processed ✅", description: msgParts.join(" • ") });
+
+      // Refresh leads list after creating new ones
+      if (createdCount > 0) {
+        queryClient.invalidateQueries({ queryKey: ["bulk-assign-leads"] });
+        queryClient.invalidateQueries({ queryKey: ["user-detail-leads"] });
+      }
     } catch (err: any) {
       toast({ title: "Excel Error", description: err.message || "Failed to parse file", variant: "destructive" });
     } finally {
@@ -466,8 +533,8 @@ export default function UserDetailPage() {
             <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg border border-dashed">
               <FileSpreadsheet className="h-5 w-5 text-green-600 shrink-0" />
               <div className="flex-1 text-sm">
-                <p className="font-medium">Upload Excel to auto-select leads</p>
-                <p className="text-muted-foreground text-xs">Match by Name, Phone, or Email columns</p>
+                <p className="font-medium">Upload any Excel to auto-assign leads</p>
+                <p className="text-muted-foreground text-xs">Matches existing leads by Name/Phone/Email. Unmatched rows are created as new leads & assigned automatically.</p>
               </div>
               <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleExcelUpload} />
               <Button variant="outline" size="sm" onClick={downloadTemplate} className="gap-1 text-xs">
