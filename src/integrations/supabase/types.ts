@@ -1243,6 +1243,14 @@ export type Database = {
         | "follow_up"
         | "converted"
         | "not_interested"
+        | "connected"
+        | "call_back"
+        | "wrong_number"
+        | "connected_other_counselor"
+        | "future_prospects"
+        | "switch_off"
+        | "no_service"
+        | "admission_another_university"
       prospect_call_outcome:
         | "connected"
         | "not_connected"
@@ -1403,6 +1411,14 @@ export const Constants = {
         "follow_up",
         "converted",
         "not_interested",
+        "connected",
+        "call_back",
+        "wrong_number",
+        "connected_other_counselor",
+        "future_prospects",
+        "switch_off",
+        "no_service",
+        "admission_another_university",
       ],
       prospect_call_outcome: [
         "connected",
