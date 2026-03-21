@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ArrowLeft, Phone, Mail, Calendar, Clock, TrendingUp, User, Activity, Plus, Search, Upload, FileSpreadsheet, Download } from "lucide-react";
+import { ArrowLeft, Phone, Mail, Calendar, Clock, TrendingUp, User, Activity, Plus, Search, Upload, FileSpreadsheet, Download, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import * as XLSX from "xlsx";
@@ -31,6 +31,8 @@ export default function UserDetailPage() {
   const [selectedLeadIds, setSelectedLeadIds] = useState<string[]>([]);
   const [excelUploading, setExcelUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedAssignedLeadIds, setSelectedAssignedLeadIds] = useState<string[]>([]);
+  const [deletingLeads, setDeletingLeads] = useState(false);
 
   // Profile + roles
   const { data: profile, isLoading: profileLoading } = useQuery({
@@ -381,7 +383,31 @@ export default function UserDetailPage() {
         {/* Leads Tab */}
         <TabsContent value="leads">
           {isAdmin && (
-            <div className="flex justify-end mb-3">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                {selectedAssignedLeadIds.length > 0 && (
+                  <Button size="sm" variant="destructive" disabled={deletingLeads} onClick={async () => {
+                    if (!confirm(`Are you sure you want to delete ${selectedAssignedLeadIds.length} lead(s)?`)) return;
+                    setDeletingLeads(true);
+                    try {
+                      const batchSize = 50;
+                      for (let i = 0; i < selectedAssignedLeadIds.length; i += batchSize) {
+                        const batch = selectedAssignedLeadIds.slice(i, i + batchSize);
+                        await supabase.from("erp_leads").delete().in("id", batch);
+                      }
+                      toast({ title: "Deleted", description: `${selectedAssignedLeadIds.length} lead(s) deleted successfully.` });
+                      setSelectedAssignedLeadIds([]);
+                      queryClient.invalidateQueries({ queryKey: ["user-detail-leads", userId] });
+                    } catch (e: any) {
+                      toast({ title: "Error", description: e.message, variant: "destructive" });
+                    } finally {
+                      setDeletingLeads(false);
+                    }
+                  }}>
+                    <Trash2 className="h-4 w-4 mr-1" /> Delete ({selectedAssignedLeadIds.length})
+                  </Button>
+                )}
+              </div>
               <Button size="sm" onClick={() => { setBulkOpen(true); setSelectedLeadIds([]); setBulkSearch(""); }}>
                 <Plus className="h-4 w-4 mr-1" /> Bulk Assign Leads
               </Button>
@@ -391,6 +417,20 @@ export default function UserDetailPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  {isAdmin && (
+                    <TableHead className="w-10">
+                      <Checkbox
+                        checked={leads && leads.length > 0 && selectedAssignedLeadIds.length === leads.length}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSelectedAssignedLeadIds(leads?.map(l => l.id) || []);
+                          } else {
+                            setSelectedAssignedLeadIds([]);
+                          }
+                        }}
+                      />
+                    </TableHead>
+                  )}
                   <TableHead>Name</TableHead>
                   <TableHead>Phone</TableHead>
                   <TableHead>Email</TableHead>
@@ -402,10 +442,22 @@ export default function UserDetailPage() {
               </TableHeader>
               <TableBody>
                 {leads?.length === 0 ? (
-                  <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No leads assigned</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={isAdmin ? 8 : 7} className="text-center py-8 text-muted-foreground">No leads assigned</TableCell></TableRow>
                 ) : (
                   leads?.map((l) => (
                     <TableRow key={l.id}>
+                      {isAdmin && (
+                        <TableCell>
+                          <Checkbox
+                            checked={selectedAssignedLeadIds.includes(l.id)}
+                            onCheckedChange={(checked) => {
+                              setSelectedAssignedLeadIds(prev =>
+                                checked ? [...prev, l.id] : prev.filter(id => id !== l.id)
+                              );
+                            }}
+                          />
+                        </TableCell>
+                      )}
                       <TableCell className="font-medium">{l.name}</TableCell>
                       <TableCell className="text-sm">{l.phone || "—"}</TableCell>
                       <TableCell className="text-sm">{l.email || "—"}</TableCell>
