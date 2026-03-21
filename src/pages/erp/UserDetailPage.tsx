@@ -31,6 +31,8 @@ export default function UserDetailPage() {
   const [selectedLeadIds, setSelectedLeadIds] = useState<string[]>([]);
   const [excelUploading, setExcelUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedAssignedLeadIds, setSelectedAssignedLeadIds] = useState<string[]>([]);
+  const [deletingLeads, setDeletingLeads] = useState(false);
 
   // Profile + roles
   const { data: profile, isLoading: profileLoading } = useQuery({
