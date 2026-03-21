@@ -51,6 +51,36 @@ const COLUMN_MAP: Record<TableType, typeof LEADS_COLUMNS> = {
   prospects: PROSPECTS_COLUMNS,
 };
 
+// ── Flexible header aliases ─────────────────────────────────────
+// Maps various possible Excel column names to our internal keys
+const HEADER_ALIASES: Record<string, string[]> = {
+  name: ["name", "naam", "student", "student name", "student_name", "full name", "full_name", "candidate", "candidate name", "applicant"],
+  email: ["email", "email id", "email_id", "e-mail", "mail", "email address", "emailid"],
+  phone: ["phone", "phone number", "phone_number", "mobile", "mobile number", "mobile_number", "contact", "contact number", "contact_number", "mob", "cell", "telephone", "whatsapp", "whatsapp number"],
+  company: ["company", "course", "course name", "course_name", "program", "programme", "stream", "branch", "department", "dept"],
+  source: ["source", "lead source", "lead_source", "channel", "medium", "how did you hear", "reference"],
+  status: ["status", "lead status", "lead_status", "current status"],
+  notes: ["notes", "note", "remarks", "remark", "comment", "comments", "description"],
+  follow_up_date: ["follow up date", "follow_up_date", "followup date", "follow-up date", "next follow up", "callback date"],
+  course_interest: ["course interest", "course_interest", "interested course", "course", "course name", "course_name", "program", "programme", "stream"],
+  city: ["city", "location", "place", "town", "district"],
+  lead_stage: ["stage", "lead stage", "lead_stage"],
+  source_page: ["source page", "source_page", "page", "landing page"],
+  call_count: ["call count", "call_count", "calls", "total calls"],
+  ai_score: ["ai score", "ai_score", "score"],
+  is_promoted: ["is promoted", "is_promoted", "promoted"],
+};
+
+function resolveHeaderKey(rawHeader: string): string | null {
+  const h = rawHeader.toLowerCase().trim().replace(/[_\-\s]+/g, " ");
+  for (const [key, aliases] of Object.entries(HEADER_ALIASES)) {
+    if (aliases.some((a) => a === h || h.includes(a))) {
+      return key;
+    }
+  }
+  return null;
+}
+
 // ── Export to Excel ─────────────────────────────────────────────
 export async function exportToExcel(tableType: TableType, existingData?: any[]) {
   const columns = COLUMN_MAP[tableType];
@@ -81,11 +111,10 @@ export async function exportToExcel(tableType: TableType, existingData?: any[]) 
   ];
 
   const ws = XLSX.utils.aoa_to_sheet(wsData);
-  // Auto-width columns
   ws["!cols"] = columns.map((_, i) => ({
     wch: Math.max(
       columns[i].header.length,
-      ...wsData.slice(1).map((r) => String(r[i]).length)
+      ...wsData.slice(1).map((r) => String(r[i] || "").length)
     ) + 2,
   }));
 
@@ -106,7 +135,6 @@ export function downloadTemplate(tableType: TableType) {
 
   const ws = XLSX.utils.aoa_to_sheet([
     columns.map((c) => c.header),
-    // Sample row
     columns.map((c) => {
       const samples: Record<string, string> = {
         name: "John Doe",
@@ -139,42 +167,93 @@ export async function importFromExcel(
   tableType: TableType,
   userId?: string
 ): Promise<{ inserted: number; errors: string[] }> {
-  const columns = COLUMN_MAP[tableType];
-  const headerToKey: Record<string, string> = {};
-  columns.forEach((c) => {
-    headerToKey[c.header.toLowerCase()] = c.key;
-  });
+  const skipKeys = ["created_at", "call_count", "ai_score", "is_promoted"];
 
   const buffer = await file.arrayBuffer();
   const wb = XLSX.read(buffer, { type: "array" });
+  
+  if (!wb.SheetNames || wb.SheetNames.length === 0) {
+    return { inserted: 0, errors: ["Excel file has no sheets."] };
+  }
+  
   const ws = wb.Sheets[wb.SheetNames[0]];
+  if (!ws) {
+    return { inserted: 0, errors: ["Could not read the first sheet."] };
+  }
+
   const rawRows: any[][] = XLSX.utils.sheet_to_json(ws, { header: 1 });
 
-  if (rawRows.length < 2) {
+  if (!rawRows || rawRows.length < 2) {
     return { inserted: 0, errors: ["File is empty or has no data rows."] };
   }
 
-  const headers = rawRows[0].map((h: any) => String(h).toLowerCase().trim());
+  const rawHeaders = rawRows[0];
+  if (!rawHeaders || !Array.isArray(rawHeaders)) {
+    return { inserted: 0, errors: ["Could not read column headers from the file."] };
+  }
+
+  // Build header-to-key mapping using flexible aliases
+  const headerKeyMap: (string | null)[] = rawHeaders.map((h) => {
+    if (h === undefined || h === null) return null;
+    return resolveHeaderKey(String(h));
+  });
+
+  // Determine which table-valid keys exist
+  const validTableKeys = COLUMN_MAP[tableType].map((c) => c.key);
+
   const errors: string[] = [];
   const records: any[] = [];
 
   for (let i = 1; i < rawRows.length; i++) {
     const row = rawRows[i];
-    if (!row || row.every((cell: any) => !cell)) continue;
+    if (!row || row.every((cell: any) => cell === undefined || cell === null || cell === "")) continue;
 
     const record: any = {};
-    headers.forEach((h, idx) => {
-      const key = headerToKey[h];
-      if (key && !["created_at", "call_count", "ai_score", "is_promoted"].includes(key)) {
-        const val = row[idx];
-        if (val !== undefined && val !== null && val !== "") {
-          record[key] = String(val).trim();
+    headerKeyMap.forEach((key, idx) => {
+      if (!key) return;
+      if (skipKeys.includes(key)) return;
+
+      const val = row[idx];
+      if (val !== undefined && val !== null && val !== "") {
+        let strVal = String(val).trim();
+        
+        // For phone numbers, clean up and keep digits
+        if (key === "phone") {
+          strVal = strVal.replace(/[^\d+]/g, "");
+          // If it's a number that Excel converted to scientific notation, fix it
+          if (/^\d+$/.test(strVal) && strVal.length > 15) {
+            strVal = strVal.slice(0, 15);
+          }
+        }
+        
+        // Map "course" related keys properly for different tables
+        if (key === "course_interest" && tableType === "erp_leads") {
+          record["company"] = strVal; // ERP leads use "company" for course
+        } else if (key === "company" && tableType === "leads") {
+          record["course_interest"] = strVal; // Website leads use "course_interest"
+        } else if (validTableKeys.includes(key)) {
+          record[key] = strVal;
         }
       }
     });
 
+    // Try to find name from any available field if not directly mapped
     if (!record.name) {
-      errors.push(`Row ${i + 1}: Name is required`);
+      // Check if there's any unmapped text column that could be a name
+      for (let idx = 0; idx < rawHeaders.length; idx++) {
+        if (headerKeyMap[idx] === null && row[idx] && typeof row[idx] === "string" && row[idx].trim().length > 1) {
+          const val = String(row[idx]).trim();
+          // If it looks like a name (not a number, not an email)
+          if (!/^\d+$/.test(val) && !val.includes("@") && val.length < 100) {
+            record.name = val;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!record.name) {
+      errors.push(`Row ${i + 1}: Name is required - skipped`);
       continue;
     }
 
@@ -199,7 +278,7 @@ export async function importFromExcel(
   }
 
   if (records.length === 0) {
-    return { inserted: 0, errors: errors.length ? errors : ["No valid rows found."] };
+    return { inserted: 0, errors: errors.length ? errors : ["No valid rows found. Make sure your file has a 'Name' column (or Student Name, Candidate, etc.)."] };
   }
 
   // Insert in batches
