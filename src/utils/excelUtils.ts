@@ -54,13 +54,13 @@ const COLUMN_MAP: Record<TableType, typeof LEADS_COLUMNS> = {
 // ── Flexible header aliases ─────────────────────────────────────
 // Maps various possible Excel column names to our internal keys
 const HEADER_ALIASES: Record<string, string[]> = {
-  name: ["name", "naam", "student", "student name", "student_name", "full name", "full_name", "candidate", "candidate name", "applicant"],
+  name: ["name", "naam", "student", "student name", "student_name", "full name", "full_name", "candidate", "candidate name", "applicant", "student's name"],
   email: ["email", "email id", "email_id", "e-mail", "mail", "email address", "emailid"],
-  phone: ["phone", "phone number", "phone_number", "mobile", "mobile number", "mobile_number", "contact", "contact number", "contact_number", "mob", "cell", "telephone", "whatsapp", "whatsapp number"],
-  company: ["company", "course", "course name", "course_name", "program", "programme", "stream", "branch", "department", "dept"],
+  phone: ["phone", "phone number", "phone_number", "mobile", "mobile number", "mobile_number", "contact", "contact number", "contact_number", "mob", "cell", "telephone", "whatsapp", "whatsapp number", "mobile no", "phone no", "contact no"],
+  company: ["course", "course name", "course_name", "program", "programme", "stream", "branch", "department", "dept", "course applied"],
   source: ["source", "lead source", "lead_source", "channel", "medium", "how did you hear", "reference"],
   status: ["status", "lead status", "lead_status", "current status"],
-  notes: ["notes", "note", "remarks", "remark", "comment", "comments", "description"],
+  notes: ["notes", "note", "remarks", "remark", "comment", "comments", "description", "college", "college name", "university", "institute", "institution", "company"],
   follow_up_date: ["follow up date", "follow_up_date", "followup date", "follow-up date", "next follow up", "callback date"],
   course_interest: ["course interest", "course_interest", "interested course", "course", "course name", "course_name", "program", "programme", "stream"],
   city: ["city", "location", "place", "town", "district"],
