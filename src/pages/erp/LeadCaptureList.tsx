@@ -276,9 +276,9 @@ export default function LeadCaptureList() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow><TableCell colSpan={isErpAdmin ? 10 : 9} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={isErpAdmin ? 11 : 10} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
               ) : data?.leads.length === 0 ? (
-                <TableRow><TableCell colSpan={isErpAdmin ? 10 : 9} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
+                <TableRow><TableCell colSpan={isErpAdmin ? 11 : 10} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
               ) : (
                 data?.leads.map((lead, idx) => (
                   <TableRow
@@ -295,6 +295,7 @@ export default function LeadCaptureList() {
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{lead.email || "—"}</TableCell>
                     <TableCell className="text-sm">{lead.company || "—"}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{getCollege(lead.notes)}</TableCell>
                     <TableCell className="text-xs text-muted-foreground capitalize">
                       {leadSources.find(s => s.value === lead.source)?.label || lead.source || "—"}
                     </TableCell>
