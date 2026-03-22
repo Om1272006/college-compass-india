@@ -165,6 +165,12 @@ export default function LeadCaptureList() {
     return `AV${baseNumber}`;
   };
 
+  const getCollege = (notes: string | null) => {
+    if (!notes) return "—";
+    const match = notes.match(/College:\s*(.+?)(?:\s*\||$)/);
+    return match ? match[1].trim() : "—";
+  };
+
   const totalPages = Math.ceil((data?.total || 0) / PAGE_SIZE);
 
   return (
@@ -260,6 +266,7 @@ export default function LeadCaptureList() {
                 <TableHead>Mobile</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Course</TableHead>
+                <TableHead>College</TableHead>
                 <TableHead>Source</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
@@ -269,9 +276,9 @@ export default function LeadCaptureList() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow><TableCell colSpan={isErpAdmin ? 10 : 9} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={isErpAdmin ? 11 : 10} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
               ) : data?.leads.length === 0 ? (
-                <TableRow><TableCell colSpan={isErpAdmin ? 10 : 9} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
+                <TableRow><TableCell colSpan={isErpAdmin ? 11 : 10} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
               ) : (
                 data?.leads.map((lead, idx) => (
                   <TableRow
@@ -288,6 +295,7 @@ export default function LeadCaptureList() {
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{lead.email || "—"}</TableCell>
                     <TableCell className="text-sm">{lead.company || "—"}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{getCollege(lead.notes)}</TableCell>
                     <TableCell className="text-xs text-muted-foreground capitalize">
                       {leadSources.find(s => s.value === lead.source)?.label || lead.source || "—"}
                     </TableCell>

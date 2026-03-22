@@ -21,7 +21,7 @@ const ERP_LEADS_COLUMNS = [
   { header: "Name", key: "name" },
   { header: "Email", key: "email" },
   { header: "Phone", key: "phone" },
-  { header: "Company", key: "company" },
+  { header: "Course", key: "company" },
   { header: "Source", key: "source" },
   { header: "Status", key: "status" },
   { header: "Notes", key: "notes" },
@@ -54,15 +54,16 @@ const COLUMN_MAP: Record<TableType, typeof LEADS_COLUMNS> = {
 // ── Flexible header aliases ─────────────────────────────────────
 // Maps various possible Excel column names to our internal keys
 const HEADER_ALIASES: Record<string, string[]> = {
-  name: ["name", "naam", "student", "student name", "student_name", "full name", "full_name", "candidate", "candidate name", "applicant"],
+  name: ["name", "naam", "student", "student name", "student_name", "full name", "full_name", "candidate", "candidate name", "applicant", "student's name"],
   email: ["email", "email id", "email_id", "e-mail", "mail", "email address", "emailid"],
-  phone: ["phone", "phone number", "phone_number", "mobile", "mobile number", "mobile_number", "contact", "contact number", "contact_number", "mob", "cell", "telephone", "whatsapp", "whatsapp number"],
-  company: ["company", "course", "course name", "course_name", "program", "programme", "stream", "branch", "department", "dept"],
+  phone: ["phone", "phone number", "phone_number", "mobile", "mobile number", "mobile_number", "contact", "contact number", "contact_number", "mob", "cell", "telephone", "whatsapp", "whatsapp number", "mobile no", "phone no", "contact no"],
+  company: ["course", "course name", "course_name", "program", "programme", "stream", "branch", "department", "dept", "course applied"],
+  college: ["college", "college name", "university", "institute", "institution", "company name", "company"],
   source: ["source", "lead source", "lead_source", "channel", "medium", "how did you hear", "reference"],
   status: ["status", "lead status", "lead_status", "current status"],
   notes: ["notes", "note", "remarks", "remark", "comment", "comments", "description"],
   follow_up_date: ["follow up date", "follow_up_date", "followup date", "follow-up date", "next follow up", "callback date"],
-  course_interest: ["course interest", "course_interest", "interested course", "course", "course name", "course_name", "program", "programme", "stream"],
+  course_interest: ["course interest", "course_interest", "interested course"],
   city: ["city", "location", "place", "town", "district"],
   lead_stage: ["stage", "lead stage", "lead_stage"],
   source_page: ["source page", "source_page", "page", "landing page"],
@@ -209,6 +210,7 @@ export async function importFromExcel(
     if (!row || row.every((cell: any) => cell === undefined || cell === null || cell === "")) continue;
 
     const record: any = {};
+    let collegeValue = "";
     headerKeyMap.forEach((key, idx) => {
       if (!key) return;
       if (skipKeys.includes(key)) return;
@@ -219,11 +221,20 @@ export async function importFromExcel(
         
         // For phone numbers, clean up and keep digits
         if (key === "phone") {
+          // Handle scientific notation from Excel (e.g., 9.87654E+09)
+          if (typeof val === "number") {
+            strVal = Math.round(val).toString();
+          }
           strVal = strVal.replace(/[^\d+]/g, "");
-          // If it's a number that Excel converted to scientific notation, fix it
           if (/^\d+$/.test(strVal) && strVal.length > 15) {
             strVal = strVal.slice(0, 15);
           }
+        }
+
+        // Store college separately to append to notes
+        if (key === "college") {
+          collegeValue = strVal;
+          return;
         }
         
         // Map "course" related keys properly for different tables
@@ -236,6 +247,12 @@ export async function importFromExcel(
         }
       }
     });
+
+    // Append college info to notes
+    if (collegeValue) {
+      const existingNotes = record.notes || "";
+      record.notes = existingNotes ? `${existingNotes} | College: ${collegeValue}` : `College: ${collegeValue}`;
+    }
 
     // Try to find name from any available field if not directly mapped
     if (!record.name) {
