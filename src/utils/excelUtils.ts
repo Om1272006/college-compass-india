@@ -210,6 +210,7 @@ export async function importFromExcel(
     if (!row || row.every((cell: any) => cell === undefined || cell === null || cell === "")) continue;
 
     const record: any = {};
+    let collegeValue = "";
     headerKeyMap.forEach((key, idx) => {
       if (!key) return;
       if (skipKeys.includes(key)) return;
@@ -220,11 +221,20 @@ export async function importFromExcel(
         
         // For phone numbers, clean up and keep digits
         if (key === "phone") {
+          // Handle scientific notation from Excel (e.g., 9.87654E+09)
+          if (typeof val === "number") {
+            strVal = Math.round(val).toString();
+          }
           strVal = strVal.replace(/[^\d+]/g, "");
-          // If it's a number that Excel converted to scientific notation, fix it
           if (/^\d+$/.test(strVal) && strVal.length > 15) {
             strVal = strVal.slice(0, 15);
           }
+        }
+
+        // Store college separately to append to notes
+        if (key === "college") {
+          collegeValue = strVal;
+          return;
         }
         
         // Map "course" related keys properly for different tables
@@ -237,6 +247,12 @@ export async function importFromExcel(
         }
       }
     });
+
+    // Append college info to notes
+    if (collegeValue) {
+      const existingNotes = record.notes || "";
+      record.notes = existingNotes ? `${existingNotes} | College: ${collegeValue}` : `College: ${collegeValue}`;
+    }
 
     // Try to find name from any available field if not directly mapped
     if (!record.name) {
