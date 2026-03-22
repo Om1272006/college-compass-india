@@ -21,7 +21,7 @@ const ERP_LEADS_COLUMNS = [
   { header: "Name", key: "name" },
   { header: "Email", key: "email" },
   { header: "Phone", key: "phone" },
-  { header: "Company", key: "company" },
+  { header: "Course", key: "company" },
   { header: "Source", key: "source" },
   { header: "Status", key: "status" },
   { header: "Notes", key: "notes" },
