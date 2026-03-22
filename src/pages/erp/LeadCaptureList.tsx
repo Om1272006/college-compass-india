@@ -264,11 +264,6 @@ export default function LeadCaptureList() {
                 <TableHead>Source</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Course</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
                 {isErpAdmin && <TableHead>Counselor</TableHead>}
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
