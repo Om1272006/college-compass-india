@@ -165,6 +165,12 @@ export default function LeadCaptureList() {
     return `AV${baseNumber}`;
   };
 
+  const getCollege = (notes: string | null) => {
+    if (!notes) return "—";
+    const match = notes.match(/College:\s*(.+?)(?:\s*\||$)/);
+    return match ? match[1].trim() : "—";
+  };
+
   const totalPages = Math.ceil((data?.total || 0) / PAGE_SIZE);
 
   return (
