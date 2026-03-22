@@ -260,6 +260,12 @@ export default function LeadCaptureList() {
                 <TableHead>Mobile</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Course</TableHead>
+                <TableHead>College</TableHead>
+                <TableHead>Source</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Course</TableHead>
                 <TableHead>Source</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
