@@ -385,6 +385,21 @@ export default function UserDetailPage() {
           {isAdmin && (
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">{selectedAssignedLeadIds.length} selected</span>
+                <Button
+                  variant="link"
+                  size="sm"
+                  className="text-xs px-1"
+                  onClick={() => {
+                    if (leads && selectedAssignedLeadIds.length === leads.length) {
+                      setSelectedAssignedLeadIds([]);
+                    } else {
+                      setSelectedAssignedLeadIds(leads?.map(l => l.id) || []);
+                    }
+                  }}
+                >
+                  {leads && selectedAssignedLeadIds.length === leads.length ? "Deselect All" : "Select All"}
+                </Button>
                 {selectedAssignedLeadIds.length > 0 && (
                   <Button size="sm" variant="destructive" disabled={deletingLeads} onClick={async () => {
                     if (!confirm(`Are you sure you want to delete ${selectedAssignedLeadIds.length} lead(s)?`)) return;
@@ -575,7 +590,12 @@ export default function UserDetailPage() {
       </Tabs>
 
       {/* Bulk Assign Dialog */}
-      <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
+      <Dialog open={bulkOpen} onOpenChange={(open) => {
+        setBulkOpen(open);
+        if (!open) {
+          queryClient.invalidateQueries({ queryKey: ["user-detail-leads", userId] });
+        }
+      }}>
         <DialogContent className="max-w-2xl max-h-[80vh]">
           <DialogHeader>
             <DialogTitle>Bulk Assign Leads to {profile?.full_name || profile?.email}</DialogTitle>
