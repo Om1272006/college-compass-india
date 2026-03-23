@@ -590,7 +590,12 @@ export default function UserDetailPage() {
       </Tabs>
 
       {/* Bulk Assign Dialog */}
-      <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
+      <Dialog open={bulkOpen} onOpenChange={(open) => {
+        setBulkOpen(open);
+        if (!open) {
+          queryClient.invalidateQueries({ queryKey: ["user-detail-leads", userId] });
+        }
+      }}>
         <DialogContent className="max-w-2xl max-h-[80vh]">
           <DialogHeader>
             <DialogTitle>Bulk Assign Leads to {profile?.full_name || profile?.email}</DialogTitle>
