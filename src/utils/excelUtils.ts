@@ -72,11 +72,18 @@ const HEADER_ALIASES: Record<string, string[]> = {
   is_promoted: ["is promoted", "is_promoted", "promoted"],
 };
 
-function resolveHeaderKey(rawHeader: string): string | null {
-  const h = rawHeader.toLowerCase().trim().replace(/[_\-\s]+/g, " ");
+function resolveHeaderKey(rawHeader: unknown): string | null {
+  if (rawHeader === undefined || rawHeader === null) return null;
+  const str = String(rawHeader);
+  if (!str || str.trim().length === 0) return null;
+  const h = str.toLowerCase().trim().replace(/[_\-\s]+/g, " ");
   for (const [key, aliases] of Object.entries(HEADER_ALIASES)) {
-    if (aliases.some((a) => a === h || h.includes(a))) {
-      return key;
+    try {
+      if (aliases.some((a) => a === h || h.includes(a))) {
+        return key;
+      }
+    } catch {
+      continue;
     }
   }
   return null;
