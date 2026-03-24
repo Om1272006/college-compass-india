@@ -19,11 +19,14 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
   const [isMounted, setIsMounted] = useState(false);
   const { toast } = useToast();
   const audioContextRef = useRef<AudioContext | null>(null);
+  const retryCountRef = useRef(0);
+  const maxRetries = 2;
 
   const conversation = useConversation({
     onConnect: () => {
       console.log("Connected to agent");
       setIsConnecting(false);
+      retryCountRef.current = 0;
     },
     onDisconnect: () => {
       console.log("Disconnected from agent");
@@ -49,19 +52,33 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
     },
     onError: (error) => {
       console.error("Conversation error:", error);
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      
+      // Auto-retry on signal connection errors
+      if (errorMsg.includes("signal connection") || errorMsg.includes("Abort handler")) {
+        if (retryCountRef.current < maxRetries) {
+          retryCountRef.current++;
+          console.log(`Retrying connection (${retryCountRef.current}/${maxRetries})...`);
+          toast({
+            title: "Reconnecting...",
+            description: `Attempt ${retryCountRef.current + 1}`,
+          });
+          setTimeout(() => startCall(), 1500);
+          return;
+        }
+      }
+
       toast({
         variant: "destructive",
         title: "Connection Error",
-        description: "Failed to connect. Please try again.",
+        description: "Could not connect. Please check your internet and try again.",
       });
       setIsConnecting(false);
     },
   });
 
-  // Get isSpeaking from conversation
   const isSpeaking = conversation.isSpeaking;
 
-  // Handle mounting state to avoid DOM conflicts
   useEffect(() => {
     if (isOpen) {
       setIsMounted(true);
@@ -71,7 +88,6 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
     }
   }, [isOpen]);
 
-  // Call duration timer
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
     if (conversation.status === "connected") {
@@ -82,7 +98,6 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
     return () => clearInterval(interval);
   }, [conversation.status]);
 
-  // Cleanup audio context on unmount
   useEffect(() => {
     return () => {
       if (audioContextRef.current) {
@@ -102,15 +117,20 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
     setTranscript([]);
 
     try {
-      if (!audioContextRef.current) {
+      // End any existing session first
+      try {
+        await conversation.endSession();
+      } catch {
+        // ignore - no active session
+      }
+
+      if (!audioContextRef.current || audioContextRef.current.state === "closed") {
         audioContextRef.current = new AudioContext();
       }
       if (audioContextRef.current.state === "suspended") {
         await audioContextRef.current.resume();
       }
 
-      // Request microphone with strong echo cancellation settings
-      // The browser + ElevenLabs Server VAD will handle filtering out AI voice
       await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
@@ -138,21 +158,31 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
       
     } catch (error) {
       console.error("Failed to start call:", error);
-      toast({
-        variant: "destructive",
-        title: "Call Failed",
-        description: error instanceof Error ? error.message : "Could not start the call. Please check microphone permissions.",
-      });
-      setIsConnecting(false);
+      const errorMsg = error instanceof Error ? error.message : "Could not start the call.";
+      
+      // Don't show toast if we're auto-retrying
+      if (retryCountRef.current >= maxRetries || (!errorMsg.includes("signal connection") && !errorMsg.includes("Abort handler"))) {
+        toast({
+          variant: "destructive",
+          title: "Call Failed",
+          description: errorMsg.includes("Permission") || errorMsg.includes("NotAllowed")
+            ? "Please allow microphone access and try again."
+            : "Could not connect. Please check your internet connection and try again.",
+        });
+        setIsConnecting(false);
+        retryCountRef.current = 0;
+      }
     }
   }, [conversation, toast]);
 
   const endCall = useCallback(async () => {
+    retryCountRef.current = maxRetries; // prevent auto-retry during manual end
     try {
       await conversation.endSession();
     } catch (e) {
       console.error("Error ending session:", e);
     }
+    retryCountRef.current = 0;
     setCallDuration(0);
     setTranscript([]);
     onClose();
@@ -208,7 +238,7 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
               </>
             ) : (
               <>
-                <span className="w-2 h-2 bg-gray-400 rounded-full" />
+                <span className="w-2 h-2 bg-muted-foreground rounded-full" />
                 Ready to call
               </>
             )}
