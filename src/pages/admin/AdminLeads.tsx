@@ -55,6 +55,23 @@ export default function AdminLeads() {
     },
   });
 
+  // Fetch stage counts independently (not affected by filters)
+  const { data: stageCounts } = useQuery({
+    queryKey: ["admin-leads-stage-counts"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("leads")
+        .select("lead_stage, status")
+        .is("deleted_at", null);
+      const counts: Record<string, number> = {};
+      (data || []).forEach((l) => {
+        const stage = l.lead_stage || l.status;
+        counts[stage] = (counts[stage] || 0) + 1;
+      });
+      return counts;
+    },
+  });
+
   const { data: sourcesData } = useQuery({
     queryKey: ["lead-sources"],
     queryFn: async () => {
