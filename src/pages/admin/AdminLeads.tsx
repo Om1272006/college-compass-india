@@ -199,7 +199,7 @@ export default function AdminLeads() {
         {/* Funnel Overview */}
         <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
           {Object.entries(stageLabels).map(([key, label]) => {
-            const count = data?.leads.filter(l => (l.lead_stage || l.status) === key).length || 0;
+            const count = stageCounts?.[key] || 0;
             return (
               <Card key={key} className="cursor-pointer hover:border-primary" onClick={() => { setStageFilter(key); setPage(0); }}>
                 <CardContent className="p-3 text-center">
