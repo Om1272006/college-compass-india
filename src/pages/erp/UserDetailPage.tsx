@@ -197,6 +197,7 @@ export default function UserDetailPage() {
       const sourceIdx = findColumn(headers, ["source", "lead source", "channel", "medium", "from", "campaign"]);
       const notesIdx = findColumn(headers, ["note", "remark", "comment", "description", "detail"]);
       const cityIdx = findColumn(headers, ["city", "location", "place", "district", "area"]);
+      const collegeIdx = findColumn(headers, ["college", "university", "institute", "institution", "school"]);
 
       const matchedIds: string[] = [];
       const newLeadsToCreate: any[] = [];
