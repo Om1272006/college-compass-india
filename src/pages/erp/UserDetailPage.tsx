@@ -291,11 +291,11 @@ export default function UserDetailPage() {
   // Download sample template
   const downloadTemplate = () => {
     const ws = XLSX.utils.aoa_to_sheet([
-      ["Name", "Phone", "Email"],
-      ["John Doe", "9876543210", "john@example.com"],
-      ["Jane Smith", "8765432109", "jane@example.com"],
+      ["Name", "Phone", "Email", "Course", "College", "City", "Source", "Notes"],
+      ["John Doe", "9876543210", "john@example.com", "MBA", "IIM Bangalore", "Bangalore", "Website", "Interested in finance"],
+      ["Jane Smith", "8765432109", "jane@example.com", "BCA", "DU", "Delhi", "WhatsApp", ""],
     ]);
-    ws["!cols"] = [{ wch: 20 }, { wch: 15 }, { wch: 25 }];
+    ws["!cols"] = [{ wch: 20 }, { wch: 15 }, { wch: 25 }, { wch: 15 }, { wch: 20 }, { wch: 15 }, { wch: 12 }, { wch: 25 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Leads");
     XLSX.writeFile(wb, "bulk_assign_template.xlsx");
