@@ -224,8 +224,8 @@ export default function CallLogsPage() {
                     <Input type="email" value={form.email} onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))} />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Company</Label>
-                    <Input value={form.company} onChange={(e) => setForm(f => ({ ...f, company: e.target.value }))} />
+                    <Label className="text-xs">Course</Label>
+                    <Input value={form.company} onChange={(e) => setForm(f => ({ ...f, company: e.target.value }))} placeholder="e.g. MBA, BBA" />
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">Source</Label>
