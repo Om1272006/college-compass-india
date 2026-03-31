@@ -36,14 +36,16 @@ export default function AdminLeads() {
   const { toast } = useToast();
 
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-leads", search, stageFilter, sourceFilter, page],
+    queryKey: ["admin-leads", search, stageFilter, sourceFilter, page, pageSize],
     queryFn: async () => {
       let query = supabase
         .from("leads")
         .select("*", { count: "exact" })
         .is("deleted_at", null)
-        .order("created_at", { ascending: false })
-        .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+        .order("created_at", { ascending: false });
+      if (pageSize > 0) {
+        query = query.range(page * pageSize, (page + 1) * pageSize - 1);
+      }
       if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
       if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
       if (sourceFilter !== "all") query = query.eq("source_page", sourceFilter);
