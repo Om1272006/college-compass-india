@@ -15,15 +15,28 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    // Get today's date range (IST - India Standard Time)
+    // Determine target date (IST)
     const now = new Date();
     const istOffset = 5.5 * 60 * 60 * 1000;
     const istNow = new Date(now.getTime() + istOffset);
-    const todayStr = istNow.toISOString().split("T")[0];
-    const todayStart = `${todayStr}T00:00:00+05:30`;
-    const todayEnd = `${todayStr}T23:59:59+05:30`;
 
-    // Get all ERP users (users with roles other than 'user')
+    let body: any = {};
+    try { body = await req.json(); } catch { /* empty body is fine */ }
+
+    let targetDate: Date;
+    if (body?.date === "previous") {
+      // Mark previous day absent
+      targetDate = new Date(istNow);
+      targetDate.setDate(targetDate.getDate() - 1);
+    } else {
+      targetDate = istNow;
+    }
+
+    const todayStr = targetDate.toISOString().split("T")[0];
+    const dayStart = `${todayStr}T00:00:00+05:30`;
+    const dayEnd = `${todayStr}T23:59:59+05:30`;
+
+    // Get all ERP users (roles other than 'user')
     const { data: erpUsers, error: usersError } = await supabase
       .from("user_roles")
       .select("user_id")
@@ -38,22 +51,22 @@ Deno.serve(async (req) => {
 
     const erpUserIds = [...new Set(erpUsers.map((u) => u.user_id))];
 
-    // Get today's attendance records (both present and absent)
-    const { data: todayAttendance, error: attError } = await supabase
+    // Get attendance records for target date
+    const { data: dayAttendance, error: attError } = await supabase
       .from("erp_attendance")
       .select("user_id")
-      .gte("check_in", todayStart)
-      .lte("check_in", todayEnd);
+      .gte("check_in", dayStart)
+      .lte("check_in", dayEnd);
 
     if (attError) throw attError;
 
-    const checkedInUserIds = new Set((todayAttendance || []).map((a) => a.user_id));
+    const checkedInUserIds = new Set((dayAttendance || []).map((a) => a.user_id));
 
     // Find users who didn't check in
     const absentUserIds = erpUserIds.filter((id) => !checkedInUserIds.has(id));
 
     if (absentUserIds.length === 0) {
-      return new Response(JSON.stringify({ message: "All users checked in today", marked: 0 }), {
+      return new Response(JSON.stringify({ message: "All users have records for " + todayStr, marked: 0 }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -73,7 +86,7 @@ Deno.serve(async (req) => {
     if (insertError) throw insertError;
 
     return new Response(
-      JSON.stringify({ message: `Marked ${absentUserIds.length} users absent`, marked: absentUserIds.length }),
+      JSON.stringify({ message: `Marked ${absentUserIds.length} users absent for ${todayStr}`, marked: absentUserIds.length }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
