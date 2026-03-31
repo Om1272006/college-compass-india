@@ -101,7 +101,7 @@ export default function AdminLeads() {
 
   const handleBulkDelete = async () => {
     if (selectedIds.size === 0) return;
-    if (!confirm(`${selectedIds.size} leads ko trash mein move karna hai?`)) return;
+    if (!confirm(`Move ${selectedIds.size} leads to trash?`)) return;
 
     const ids = Array.from(selectedIds);
     let successCount = 0;
