@@ -147,6 +147,8 @@ export default function UserDetailPage() {
   });
 
   const filteredBulkLeads = allLeads.filter((l) => {
+    // Hide leads already assigned to this user
+    if (l.assigned_to === userId) return false;
     if (!bulkSearch) return true;
     const s = bulkSearch.toLowerCase();
     return l.name?.toLowerCase().includes(s) || l.phone?.includes(s) || l.email?.toLowerCase().includes(s);
