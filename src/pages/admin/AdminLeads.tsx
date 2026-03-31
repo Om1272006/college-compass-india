@@ -20,13 +20,14 @@ import { useToast } from "@/hooks/use-toast";
 
 import { adminStageLabels as stageLabels, adminStageColors as stageColors } from "@/utils/leadStatusConstants";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE_OPTIONS = [20, 50, 100, 500, 1000, 0] as const; // 0 = All
 
 export default function AdminLeads() {
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
   const [selectedLead, setSelectedLead] = useState<any>(null);
   const [noteText, setNoteText] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -35,14 +36,16 @@ export default function AdminLeads() {
   const { toast } = useToast();
 
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-leads", search, stageFilter, sourceFilter, page],
+    queryKey: ["admin-leads", search, stageFilter, sourceFilter, page, pageSize],
     queryFn: async () => {
       let query = supabase
         .from("leads")
         .select("*", { count: "exact" })
         .is("deleted_at", null)
-        .order("created_at", { ascending: false })
-        .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+        .order("created_at", { ascending: false });
+      if (pageSize > 0) {
+        query = query.range(page * pageSize, (page + 1) * pageSize - 1);
+      }
       if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
       if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
       if (sourceFilter !== "all") query = query.eq("source_page", sourceFilter);
@@ -156,7 +159,7 @@ export default function AdminLeads() {
     }
   };
 
-  const totalPages = Math.ceil((data?.total || 0) / PAGE_SIZE);
+  const totalPages = pageSize > 0 ? Math.ceil((data?.total || 0) / pageSize) : 1;
   const allOnPageSelected = data?.leads && data.leads.length > 0 && data.leads.every(l => selectedIds.has(l.id));
 
   return (
@@ -221,6 +224,14 @@ export default function AdminLeads() {
                 <SelectContent>
                   <SelectItem value="all">All Sources</SelectItem>
                   {(sourcesData || []).map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={String(pageSize)} onValueChange={v => { setPageSize(Number(v)); setPage(0); }}>
+                <SelectTrigger className="w-[120px]"><SelectValue placeholder="Per Page" /></SelectTrigger>
+                <SelectContent>
+                  {PAGE_SIZE_OPTIONS.map(s => (
+                    <SelectItem key={s} value={String(s)}>{s === 0 ? "All" : `${s} / page`}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -295,15 +306,17 @@ export default function AdminLeads() {
                 )}
               </TableBody>
             </Table>
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-border">
-                <p className="text-sm text-muted-foreground">Page {page + 1} of {totalPages}</p>
+            <div className="flex items-center justify-between px-4 py-3 border-t border-border">
+              <p className="text-sm text-muted-foreground">
+                {pageSize === 0 ? `Showing all ${data?.total || 0} leads` : `Page ${page + 1} of ${totalPages}`}
+              </p>
+              {totalPages > 1 && pageSize > 0 && (
                 <div className="flex gap-1">
                   <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(p => p - 1)}><ChevronLeft className="h-4 w-4" /></Button>
                   <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}><ChevronRight className="h-4 w-4" /></Button>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>
