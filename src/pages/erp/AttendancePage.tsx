@@ -121,7 +121,11 @@ export default function AttendancePage() {
                   <TableCell>{format(new Date(a.check_in), "h:mm a")}</TableCell>
                   <TableCell>{a.check_out ? format(new Date(a.check_out), "h:mm a") : "—"}</TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                    <Badge variant="secondary" className={
+                      a.status === 'absent' 
+                        ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                        : "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                    }>
                       {a.status}
                     </Badge>
                   </TableCell>
