@@ -226,6 +226,14 @@ export default function AdminLeads() {
                   {(sourcesData || []).map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
               </Select>
+              <Select value={String(pageSize)} onValueChange={v => { setPageSize(Number(v)); setPage(0); }}>
+                <SelectTrigger className="w-[120px]"><SelectValue placeholder="Per Page" /></SelectTrigger>
+                <SelectContent>
+                  {PAGE_SIZE_OPTIONS.map(s => (
+                    <SelectItem key={s} value={String(s)}>{s === 0 ? "All" : `${s} / page`}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </CardHeader>
           <CardContent className="p-0">
