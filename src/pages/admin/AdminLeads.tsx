@@ -27,6 +27,7 @@ export default function AdminLeads() {
   const [stageFilter, setStageFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
   const [selectedLead, setSelectedLead] = useState<any>(null);
   const [noteText, setNoteText] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
