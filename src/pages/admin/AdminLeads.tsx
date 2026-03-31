@@ -159,7 +159,7 @@ export default function AdminLeads() {
     }
   };
 
-  const totalPages = Math.ceil((data?.total || 0) / PAGE_SIZE);
+  const totalPages = pageSize > 0 ? Math.ceil((data?.total || 0) / pageSize) : 1;
   const allOnPageSelected = data?.leads && data.leads.length > 0 && data.leads.every(l => selectedIds.has(l.id));
 
   return (
