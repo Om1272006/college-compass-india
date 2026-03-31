@@ -27,7 +27,11 @@ export default function AttendancePage() {
   });
 
   const todayRecord = attendance?.find(
-    (a) => new Date(a.check_in).toDateString() === new Date().toDateString()
+    (a) => new Date(a.check_in).toDateString() === new Date().toDateString() && a.status !== "absent"
+  );
+
+  const todayAbsent = attendance?.find(
+    (a) => new Date(a.check_in).toDateString() === new Date().toDateString() && a.status === "absent"
   );
 
   const checkIn = useMutation({
