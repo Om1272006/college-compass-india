@@ -197,6 +197,7 @@ export default function UserDetailPage() {
       const sourceIdx = findColumn(headers, ["source", "lead source", "channel", "medium", "from", "campaign"]);
       const notesIdx = findColumn(headers, ["note", "remark", "comment", "description", "detail"]);
       const cityIdx = findColumn(headers, ["city", "location", "place", "district", "area"]);
+      const collegeIdx = findColumn(headers, ["college", "university", "institute", "institution", "school"]);
 
       const matchedIds: string[] = [];
       const newLeadsToCreate: any[] = [];
@@ -212,6 +213,8 @@ export default function UserDetailPage() {
         const course = courseIdx >= 0 ? String(row[courseIdx] || "").trim() : "";
         const source = sourceIdx >= 0 ? String(row[sourceIdx] || "").trim() : "";
         const notes = notesIdx >= 0 ? String(row[notesIdx] || "").trim() : "";
+        const city = cityIdx >= 0 ? String(row[cityIdx] || "").trim() : "";
+        const college = collegeIdx >= 0 ? String(row[collegeIdx] || "").trim() : "";
 
         if (!name && !phone && !email) continue;
 
@@ -231,13 +234,16 @@ export default function UserDetailPage() {
           matchedCount++;
         } else {
           // Create as new lead and assign to this counselor
+          const noteParts: string[] = [];
+          if (college) noteParts.push(`College: ${college}`);
+          if (notes) noteParts.push(notes);
           newLeadsToCreate.push({
             name: name || `Lead from Row ${i + 1}`,
             phone: phone || null,
             email: email || null,
             company: course || null,
             source: source || "excel_import",
-            notes: notes || null,
+            notes: noteParts.length > 0 ? noteParts.join(" | ") : null,
             status: "new" as any,
             assigned_to: userId!,
             created_by: user?.id!,
@@ -285,11 +291,11 @@ export default function UserDetailPage() {
   // Download sample template
   const downloadTemplate = () => {
     const ws = XLSX.utils.aoa_to_sheet([
-      ["Name", "Phone", "Email"],
-      ["John Doe", "9876543210", "john@example.com"],
-      ["Jane Smith", "8765432109", "jane@example.com"],
+      ["Name", "Phone", "Email", "Course", "College", "City", "Source", "Notes"],
+      ["John Doe", "9876543210", "john@example.com", "MBA", "IIM Bangalore", "Bangalore", "Website", "Interested in finance"],
+      ["Jane Smith", "8765432109", "jane@example.com", "BCA", "DU", "Delhi", "WhatsApp", ""],
     ]);
-    ws["!cols"] = [{ wch: 20 }, { wch: 15 }, { wch: 25 }];
+    ws["!cols"] = [{ wch: 20 }, { wch: 15 }, { wch: 25 }, { wch: 15 }, { wch: 20 }, { wch: 15 }, { wch: 12 }, { wch: 25 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Leads");
     XLSX.writeFile(wb, "bulk_assign_template.xlsx");
