@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
 
     const erpUserIds = [...new Set(erpUsers.map((u) => u.user_id))];
 
-    // Get today's attendance records
+    // Get today's attendance records (both present and absent)
     const { data: todayAttendance, error: attError } = await supabase
       .from("erp_attendance")
       .select("user_id")
