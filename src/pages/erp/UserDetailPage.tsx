@@ -234,13 +234,16 @@ export default function UserDetailPage() {
           matchedCount++;
         } else {
           // Create as new lead and assign to this counselor
+          const noteParts: string[] = [];
+          if (college) noteParts.push(`College: ${college}`);
+          if (notes) noteParts.push(notes);
           newLeadsToCreate.push({
             name: name || `Lead from Row ${i + 1}`,
             phone: phone || null,
             email: email || null,
             company: course || null,
             source: source || "excel_import",
-            notes: notes || null,
+            notes: noteParts.length > 0 ? noteParts.join(" | ") : null,
             status: "new" as any,
             assigned_to: userId!,
             created_by: user?.id!,
