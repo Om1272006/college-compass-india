@@ -13,7 +13,31 @@ import { format } from "date-fns";
 export default function AttendancePage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const { toast } = useToast();
+  const markedAbsentRef = useRef(false);
+
+  // Auto-mark previous day absences on page load
+  useEffect(() => {
+    if (markedAbsentRef.current) return;
+    markedAbsentRef.current = true;
+    
+    const markPreviousDayAbsent = async () => {
+      try {
+        const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+        await fetch(
+          `https://${projectId}.supabase.co/functions/v1/mark-absent`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ date: "previous" }),
+          }
+        );
+        queryClient.invalidateQueries({ queryKey: ["erp-attendance"] });
+      } catch (e) {
+        // Silent fail - non-critical
+      }
+    };
+    markPreviousDayAbsent();
+  }, [queryClient]);
 
   const { data: attendance } = useQuery({
     queryKey: ["erp-attendance", user?.id],
