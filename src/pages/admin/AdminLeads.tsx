@@ -55,6 +55,23 @@ export default function AdminLeads() {
     },
   });
 
+  // Fetch stage counts independently (not affected by filters)
+  const { data: stageCounts } = useQuery({
+    queryKey: ["admin-leads-stage-counts"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("leads")
+        .select("lead_stage, status")
+        .is("deleted_at", null);
+      const counts: Record<string, number> = {};
+      (data || []).forEach((l) => {
+        const stage = l.lead_stage || l.status;
+        counts[stage] = (counts[stage] || 0) + 1;
+      });
+      return counts;
+    },
+  });
+
   const { data: sourcesData } = useQuery({
     queryKey: ["lead-sources"],
     queryFn: async () => {
@@ -182,7 +199,7 @@ export default function AdminLeads() {
         {/* Funnel Overview */}
         <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
           {Object.entries(stageLabels).map(([key, label]) => {
-            const count = data?.leads.filter(l => (l.lead_stage || l.status) === key).length || 0;
+            const count = stageCounts?.[key] || 0;
             return (
               <Card key={key} className="cursor-pointer hover:border-primary" onClick={() => { setStageFilter(key); setPage(0); }}>
                 <CardContent className="p-3 text-center">
