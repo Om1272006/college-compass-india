@@ -20,7 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 
 import { adminStageLabels as stageLabels, adminStageColors as stageColors } from "@/utils/leadStatusConstants";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE_OPTIONS = [20, 50, 100, 500, 1000, 0] as const; // 0 = All
 
 export default function AdminLeads() {
   const [search, setSearch] = useState("");
