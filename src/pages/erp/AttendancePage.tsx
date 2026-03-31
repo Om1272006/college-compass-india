@@ -13,6 +13,7 @@ import { format } from "date-fns";
 export default function AttendancePage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const markedAbsentRef = useRef(false);
 
   // Auto-mark previous day absences on page load
