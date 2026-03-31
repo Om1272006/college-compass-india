@@ -213,6 +213,8 @@ export default function UserDetailPage() {
         const course = courseIdx >= 0 ? String(row[courseIdx] || "").trim() : "";
         const source = sourceIdx >= 0 ? String(row[sourceIdx] || "").trim() : "";
         const notes = notesIdx >= 0 ? String(row[notesIdx] || "").trim() : "";
+        const city = cityIdx >= 0 ? String(row[cityIdx] || "").trim() : "";
+        const college = collegeIdx >= 0 ? String(row[collegeIdx] || "").trim() : "";
 
         if (!name && !phone && !email) continue;
 
