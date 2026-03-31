@@ -113,7 +113,7 @@ export default function AdminLeads() {
       }
     }
     setSelectedIds(new Set());
-    toast({ title: `${successCount} leads trash mein move ho gaye` });
+    toast({ title: `${successCount} leads moved to trash` });
     qc.invalidateQueries({ queryKey: ["admin-leads"] });
   };
 
