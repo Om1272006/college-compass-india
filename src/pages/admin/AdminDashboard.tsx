@@ -35,20 +35,34 @@ export default function AdminDashboard() {
       const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString();
       const monthAgo = new Date(now.getTime() - 30 * 86400000).toISOString();
 
-      const [colleges, leads, todayL, weekL, monthL, featured] = await Promise.all([
+      // Fetch all leads in batches to avoid 1000-row limit
+      const fetchAllLeads = async () => {
+        let allLeads: { id: string; status: string }[] = [];
+        const batchSize = 1000;
+        let from = 0;
+        while (true) {
+          const { data } = await supabase.from("leads").select("id, status").range(from, from + batchSize - 1);
+          if (!data || data.length === 0) break;
+          allLeads = [...allLeads, ...data];
+          if (data.length < batchSize) break;
+          from += batchSize;
+        }
+        return allLeads;
+      };
+
+      const [colleges, leadsData, todayL, weekL, monthL, featured] = await Promise.all([
         supabase.from("colleges").select("id", { count: "exact", head: true }),
-        supabase.from("leads").select("id, status", { count: "exact" }),
+        fetchAllLeads(),
         supabase.from("leads").select("id", { count: "exact", head: true }).gte("created_at", today),
         supabase.from("leads").select("id", { count: "exact", head: true }).gte("created_at", weekAgo),
         supabase.from("leads").select("id", { count: "exact", head: true }).gte("created_at", monthAgo),
         supabase.from("colleges").select("id", { count: "exact", head: true }).eq("is_featured", true),
       ]);
 
-      const leadsData = leads.data || [];
       const newL = leadsData.filter(l => l.status === "new").length;
       const contacted = leadsData.filter(l => l.status === "contacted").length;
       const converted = leadsData.filter(l => l.status === "converted").length;
-      const total = leads.count || 0;
+      const total = leadsData.length;
 
       setStats({
         totalColleges: colleges.count || 0,
