@@ -42,6 +42,7 @@ import PerformancePage from "./pages/erp/PerformancePage";
 import DailyKPIPage from "./pages/erp/DailyKPIPage";
 import AssignmentSettingsPage from "./pages/erp/AssignmentSettingsPage";
 import LeadAssignmentDashboard from "./pages/erp/LeadAssignmentDashboard";
+import LeadTransferPage from "./pages/erp/LeadTransferPage";
 import InviteUserPage from "./pages/erp/InviteUserPage";
 import UserDetailPage from "./pages/erp/UserDetailPage";
 import LeadCaptureDashboard from "./pages/erp/LeadCaptureDashboard";
