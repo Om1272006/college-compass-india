@@ -152,6 +152,7 @@ export default function AttendancePage() {
         <Table>
           <TableHeader>
             <TableRow>
+              {isAdmin && <TableHead>User</TableHead>}
               <TableHead>Date</TableHead>
               <TableHead>Check In</TableHead>
               <TableHead>Check Out</TableHead>
@@ -164,10 +165,19 @@ export default function AttendancePage() {
               const dur = a.check_out
                 ? Math.round((new Date(a.check_out).getTime() - new Date(a.check_in).getTime()) / 60000)
                 : null;
+              const profile = profileMap[a.user_id];
               return (
                 <TableRow key={a.id}>
+                  {isAdmin && (
+                    <TableCell>
+                      <div>
+                        <p className="font-medium text-sm">{profile?.name || "Unknown"}</p>
+                        <p className="text-xs text-muted-foreground">{profile?.email || ""}</p>
+                      </div>
+                    </TableCell>
+                  )}
                   <TableCell className="font-medium">{format(new Date(a.check_in), "MMM d, yyyy")}</TableCell>
-                  <TableCell>{format(new Date(a.check_in), "h:mm a")}</TableCell>
+                  <TableCell>{a.status === 'absent' ? "—" : format(new Date(a.check_in), "h:mm a")}</TableCell>
                   <TableCell>{a.check_out ? format(new Date(a.check_out), "h:mm a") : "—"}</TableCell>
                   <TableCell>
                     <Badge variant="secondary" className={
