@@ -319,5 +319,42 @@ export async function importFromExcel(
     }
   }
 
+  // Sync: if uploaded to "leads", also insert into "erp_leads" (and vice versa)
+  if (inserted > 0) {
+    try {
+      if (tableType === "leads") {
+        const erpRecords = records.map((r) => ({
+          name: r.name,
+          email: r.email || null,
+          phone: r.phone || null,
+          company: r.course_interest || null,
+          source: r.source_page || null,
+          notes: r.notes || null,
+          status: "new" as const,
+          created_by: userId || null,
+        }));
+        for (let i = 0; i < erpRecords.length; i += batchSize) {
+          await supabase.from("erp_leads").insert(erpRecords.slice(i, i + batchSize));
+        }
+      } else if (tableType === "erp_leads") {
+        const websiteRecords = records.map((r) => ({
+          name: r.name,
+          email: r.email || null,
+          phone: r.phone || null,
+          course_interest: r.company || null,
+          source_page: r.source || null,
+          notes: r.notes || null,
+          status: "new",
+          lead_stage: "new",
+        }));
+        for (let i = 0; i < websiteRecords.length; i += batchSize) {
+          await supabase.from("leads").insert(websiteRecords.slice(i, i + batchSize));
+        }
+      }
+    } catch (syncErr: any) {
+      console.warn("Sync to other table failed:", syncErr.message);
+    }
+  }
+
   return { inserted, errors };
 }
