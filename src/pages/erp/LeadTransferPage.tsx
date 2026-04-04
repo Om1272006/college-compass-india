@@ -32,11 +32,21 @@ export default function LeadTransferPage() {
   const { data: leads = [], isLoading } = useQuery({
     queryKey: ["transfer-leads"],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("erp_leads")
-        .select("*")
-        .order("created_at", { ascending: false });
-      return data || [];
+      let allLeads: any[] = [];
+      let from = 0;
+      const batchSize = 1000;
+      while (true) {
+        const { data } = await supabase
+          .from("erp_leads")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .range(from, from + batchSize - 1);
+        if (!data || data.length === 0) break;
+        allLeads = [...allLeads, ...data];
+        if (data.length < batchSize) break;
+        from += batchSize;
+      }
+      return allLeads;
     },
     enabled: isAdmin,
   });
