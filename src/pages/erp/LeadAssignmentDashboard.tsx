@@ -11,10 +11,11 @@ import {
 } from "@/components/ui/table";
 import {
   Users, Search, Download, RefreshCw, Filter, ArrowUpDown, UserCheck, Clock,
-  ChevronLeft, ChevronRight,
+  ChevronLeft, ChevronRight, CheckSquare, Send,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const PAGE_SIZE = 15;
 
