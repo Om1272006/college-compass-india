@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -11,10 +11,11 @@ import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
 export default function AttendancePage() {
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const markedAbsentRef = useRef(false);
+  const isAdmin = hasRole("admin") || hasRole("super_admin");
 
   // Auto-mark previous day absences on page load
   useEffect(() => {
@@ -47,10 +48,28 @@ export default function AttendancePage() {
         .from("erp_attendance")
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(30);
+        .limit(100);
       return data || [];
     },
   });
+
+  // Fetch profiles for admin to show user names
+  const { data: profiles } = useQuery({
+    queryKey: ["profiles-for-attendance"],
+    queryFn: async () => {
+      const { data } = await supabase.from("profiles").select("user_id, full_name, email");
+      return data || [];
+    },
+    enabled: isAdmin,
+  });
+
+  const profileMap = useMemo(() => {
+    const map: Record<string, { name: string; email: string }> = {};
+    profiles?.forEach((p) => {
+      map[p.user_id] = { name: p.full_name || p.email || "Unknown", email: p.email || "" };
+    });
+    return map;
+  }, [profiles]);
 
   const todayRecord = attendance?.find(
     (a) => new Date(a.check_in).toDateString() === new Date().toDateString() && a.status !== "absent"
@@ -133,6 +152,7 @@ export default function AttendancePage() {
         <Table>
           <TableHeader>
             <TableRow>
+              {isAdmin && <TableHead>User</TableHead>}
               <TableHead>Date</TableHead>
               <TableHead>Check In</TableHead>
               <TableHead>Check Out</TableHead>
@@ -145,10 +165,19 @@ export default function AttendancePage() {
               const dur = a.check_out
                 ? Math.round((new Date(a.check_out).getTime() - new Date(a.check_in).getTime()) / 60000)
                 : null;
+              const profile = profileMap[a.user_id];
               return (
                 <TableRow key={a.id}>
+                  {isAdmin && (
+                    <TableCell>
+                      <div>
+                        <p className="font-medium text-sm">{profile?.name || "Unknown"}</p>
+                        <p className="text-xs text-muted-foreground">{profile?.email || ""}</p>
+                      </div>
+                    </TableCell>
+                  )}
                   <TableCell className="font-medium">{format(new Date(a.check_in), "MMM d, yyyy")}</TableCell>
-                  <TableCell>{format(new Date(a.check_in), "h:mm a")}</TableCell>
+                  <TableCell>{a.status === 'absent' ? "—" : format(new Date(a.check_in), "h:mm a")}</TableCell>
                   <TableCell>{a.check_out ? format(new Date(a.check_out), "h:mm a") : "—"}</TableCell>
                   <TableCell>
                     <Badge variant="secondary" className={
