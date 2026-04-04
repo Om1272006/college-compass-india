@@ -55,16 +55,26 @@ export default function AdminLeads() {
     },
   });
 
-  // Fetch stage counts independently (not affected by filters)
+  // Fetch stage counts independently with batched fetching to avoid 1000-row limit
   const { data: stageCounts } = useQuery({
     queryKey: ["admin-leads-stage-counts"],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("leads")
-        .select("lead_stage, status")
-        .is("deleted_at", null);
+      let allLeads: { lead_stage: string | null; status: string }[] = [];
+      const batchSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data } = await supabase
+          .from("leads")
+          .select("lead_stage, status")
+          .is("deleted_at", null)
+          .range(from, from + batchSize - 1);
+        if (!data || data.length === 0) break;
+        allLeads = [...allLeads, ...data];
+        if (data.length < batchSize) break;
+        from += batchSize;
+      }
       const counts: Record<string, number> = {};
-      (data || []).forEach((l) => {
+      allLeads.forEach((l) => {
         const stage = l.lead_stage || l.status;
         counts[stage] = (counts[stage] || 0) + 1;
       });
