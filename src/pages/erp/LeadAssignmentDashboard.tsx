@@ -44,6 +44,8 @@ export default function LeadAssignmentDashboard() {
   const [page, setPage] = useState(0);
   const [reassigning, setReassigning] = useState<string | null>(null);
   const [reassignTo, setReassignTo] = useState("");
+  const [selectedLeads, setSelectedLeads] = useState<Set<string>>(new Set());
+  const [bulkTransferTo, setBulkTransferTo] = useState("");
 
   // Fetch leads
   const { data: leads = [], isLoading } = useQuery({
