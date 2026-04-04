@@ -30,6 +30,7 @@ const leadCaptureItems = [
 
 const leadAssignmentItems = [
   { title: "Assignment Dashboard", url: "/secure-admin/assignments", icon: GitBranch },
+  { title: "Lead Transfer", url: "/secure-admin/lead-transfer", icon: ArrowLeftRight },
   { title: "Assignment Rules", url: "/secure-admin/assignment-rules", icon: Settings },
 ];
 
