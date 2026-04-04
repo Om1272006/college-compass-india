@@ -11,10 +11,11 @@ import {
 } from "@/components/ui/table";
 import {
   Users, Search, Download, RefreshCw, Filter, ArrowUpDown, UserCheck, Clock,
-  ChevronLeft, ChevronRight,
+  ChevronLeft, ChevronRight, CheckSquare, Send,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const PAGE_SIZE = 15;
 
@@ -43,6 +44,8 @@ export default function LeadAssignmentDashboard() {
   const [page, setPage] = useState(0);
   const [reassigning, setReassigning] = useState<string | null>(null);
   const [reassignTo, setReassignTo] = useState("");
+  const [selectedLeads, setSelectedLeads] = useState<Set<string>>(new Set());
+  const [bulkTransferTo, setBulkTransferTo] = useState("");
 
   // Fetch leads
   const { data: leads = [], isLoading } = useQuery({
@@ -154,6 +157,60 @@ export default function LeadAssignmentDashboard() {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     },
   });
+
+  // Bulk transfer mutation
+  const bulkTransferMutation = useMutation({
+    mutationFn: async ({ leadIds, newCounselorId }: { leadIds: string[]; newCounselorId: string }) => {
+      for (const leadId of leadIds) {
+        const { error } = await supabase
+          .from("erp_leads")
+          .update({ assigned_to: newCounselorId, updated_at: new Date().toISOString() })
+          .eq("id", leadId);
+        if (error) throw error;
+
+        await supabase.from("lead_timeline").insert({
+          lead_id: leadId,
+          user_id: user?.id!,
+          action_type: "reassigned",
+          notes: `Bulk transferred to ${counselorMap[newCounselorId] || "counselor"}`,
+          new_value: newCounselorId,
+        });
+      }
+
+      await supabase.from("admin_notifications").insert({
+        title: `${leadIds.length} Leads Transferred`,
+        message: `${leadIds.length} leads have been bulk transferred to you.`,
+        type: "assignment",
+        module: "lead_assignment",
+        user_id: newCounselorId,
+      });
+    },
+    onSuccess: (_, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["assignment-leads"] });
+      toast({ title: `${selectedLeads.size} leads transferred ✅` });
+      setSelectedLeads(new Set());
+      setBulkTransferTo("");
+    },
+    onError: (err: any) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const toggleSelectLead = (id: string) => {
+    setSelectedLeads((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedLeads.size === pagedLeads.length) {
+      setSelectedLeads(new Set());
+    } else {
+      setSelectedLeads(new Set(pagedLeads.map((l) => l.id)));
+    }
+  };
 
   // Lead ID generation
   const getLeadId = (idx: number) => `AV${1001 + idx}`;
@@ -295,12 +352,54 @@ export default function LeadAssignmentDashboard() {
         </div>
       </Card>
 
+      {/* Bulk Action Bar */}
+      {isErpAdmin && selectedLeads.size > 0 && (
+        <Card className="p-4 border-0 shadow-sm bg-primary/5">
+          <div className="flex items-center gap-3 flex-wrap">
+            <CheckSquare className="h-5 w-5 text-primary" />
+            <span className="text-sm font-medium">{selectedLeads.size} leads selected</span>
+            <select
+              className={selectClassName + " w-[200px]"}
+              value={bulkTransferTo}
+              onChange={(e) => setBulkTransferTo(e.target.value)}
+            >
+              <option value="">Transfer to...</option>
+              {teamMembers.map((m) => (
+                <option key={m.user_id} value={m.user_id}>
+                  {m.full_name || m.email}
+                </option>
+              ))}
+            </select>
+            <Button
+              size="sm"
+              disabled={!bulkTransferTo || bulkTransferMutation.isPending}
+              onClick={() => bulkTransferMutation.mutate({ leadIds: Array.from(selectedLeads), newCounselorId: bulkTransferTo })}
+              className="gap-1"
+            >
+              <Send className="h-3.5 w-3.5" />
+              {bulkTransferMutation.isPending ? "Transferring..." : "Transfer"}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setSelectedLeads(new Set())}>
+              Clear Selection
+            </Button>
+          </div>
+        </Card>
+      )}
+
       {/* Table */}
       <Card className="border-0 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/50">
+                {isErpAdmin && (
+                  <TableHead className="w-[40px]">
+                    <Checkbox
+                      checked={pagedLeads.length > 0 && selectedLeads.size === pagedLeads.length}
+                      onCheckedChange={toggleSelectAll}
+                    />
+                  </TableHead>
+                )}
                 <TableHead className="w-[90px]">Lead ID</TableHead>
                 <TableHead>Student Name</TableHead>
                 <TableHead className="hidden md:table-cell">Phone</TableHead>
@@ -315,13 +414,13 @@ export default function LeadAssignmentDashboard() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12 text-muted-foreground">
+                  <TableCell colSpan={isErpAdmin ? 11 : 9} className="text-center py-12 text-muted-foreground">
                     Loading leads...
                   </TableCell>
                 </TableRow>
               ) : pagedLeads.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12 text-muted-foreground">
+                  <TableCell colSpan={isErpAdmin ? 11 : 9} className="text-center py-12 text-muted-foreground">
                     No leads found matching filters.
                   </TableCell>
                 </TableRow>
@@ -329,7 +428,15 @@ export default function LeadAssignmentDashboard() {
                 pagedLeads.map((lead) => {
                   const globalIdx = leadIndexMap[lead.id] ?? 0;
                   return (
-                    <TableRow key={lead.id} className="hover:bg-muted/30">
+                    <TableRow key={lead.id} className={`hover:bg-muted/30 ${selectedLeads.has(lead.id) ? "bg-primary/5" : ""}`}>
+                      {isErpAdmin && (
+                        <TableCell>
+                          <Checkbox
+                            checked={selectedLeads.has(lead.id)}
+                            onCheckedChange={() => toggleSelectLead(lead.id)}
+                          />
+                        </TableCell>
+                      )}
                       <TableCell className="font-mono text-xs font-bold text-primary">
                         {getLeadId(globalIdx)}
                       </TableCell>
