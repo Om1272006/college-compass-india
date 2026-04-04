@@ -2,7 +2,7 @@ import {
   LayoutDashboard, GraduationCap, BookOpen, FileText, Users, MessageSquare,
   Image, Settings, BarChart3, ClipboardList, Shield, History, ImageIcon,
   Bell, Upload, CalendarCheck, Phone, UserPlus, UsersRound, TrendingUp,
-  Target, List, PieChart, GitBranch, Gauge
+  Target, List, PieChart, GitBranch, Gauge, ArrowLeftRight
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
