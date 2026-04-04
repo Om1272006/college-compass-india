@@ -67,7 +67,7 @@ export default function LeadTransferPage() {
         l.name?.toLowerCase().includes(search.toLowerCase()) ||
         l.phone?.includes(search) ||
         l.email?.toLowerCase().includes(search.toLowerCase());
-      const matchFrom = !filterFrom || l.assigned_to === filterFrom;
+      const matchFrom = !filterFrom || (filterFrom === "__unassigned__" ? !l.assigned_to : l.assigned_to === filterFrom);
       return matchSearch && matchFrom;
     });
   }, [leads, search, filterFrom]);
