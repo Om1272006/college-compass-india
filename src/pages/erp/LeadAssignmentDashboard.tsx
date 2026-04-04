@@ -158,6 +158,60 @@ export default function LeadAssignmentDashboard() {
     },
   });
 
+  // Bulk transfer mutation
+  const bulkTransferMutation = useMutation({
+    mutationFn: async ({ leadIds, newCounselorId }: { leadIds: string[]; newCounselorId: string }) => {
+      for (const leadId of leadIds) {
+        const { error } = await supabase
+          .from("erp_leads")
+          .update({ assigned_to: newCounselorId, updated_at: new Date().toISOString() })
+          .eq("id", leadId);
+        if (error) throw error;
+
+        await supabase.from("lead_timeline").insert({
+          lead_id: leadId,
+          user_id: user?.id!,
+          action_type: "reassigned",
+          notes: `Bulk transferred to ${counselorMap[newCounselorId] || "counselor"}`,
+          new_value: newCounselorId,
+        });
+      }
+
+      await supabase.from("admin_notifications").insert({
+        title: `${leadIds.length} Leads Transferred`,
+        message: `${leadIds.length} leads have been bulk transferred to you.`,
+        type: "assignment",
+        module: "lead_assignment",
+        user_id: newCounselorId,
+      });
+    },
+    onSuccess: (_, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["assignment-leads"] });
+      toast({ title: `${selectedLeads.size} leads transferred ✅` });
+      setSelectedLeads(new Set());
+      setBulkTransferTo("");
+    },
+    onError: (err: any) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const toggleSelectLead = (id: string) => {
+    setSelectedLeads((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedLeads.size === pagedLeads.length) {
+      setSelectedLeads(new Set());
+    } else {
+      setSelectedLeads(new Set(pagedLeads.map((l) => l.id)));
+    }
+  };
+
   // Lead ID generation
   const getLeadId = (idx: number) => `AV${1001 + idx}`;
 
