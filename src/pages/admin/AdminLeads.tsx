@@ -38,33 +38,66 @@ export default function AdminLeads() {
   const { data, isLoading } = useQuery({
     queryKey: ["admin-leads", search, stageFilter, sourceFilter, page, pageSize],
     queryFn: async () => {
-      let query = supabase
-        .from("leads")
-        .select("*", { count: "exact" })
-        .is("deleted_at", null)
-        .order("created_at", { ascending: false });
       if (pageSize > 0) {
-        query = query.range(page * pageSize, (page + 1) * pageSize - 1);
+        let query = supabase
+          .from("leads")
+          .select("*", { count: "exact" })
+          .is("deleted_at", null)
+          .order("created_at", { ascending: false })
+          .range(page * pageSize, (page + 1) * pageSize - 1);
+        if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
+        if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
+        if (sourceFilter !== "all") query = query.eq("source_page", sourceFilter);
+        const { data, count, error } = await query;
+        if (error) throw error;
+        return { leads: data || [], total: count || 0 };
+      } else {
+        // "All" mode: fetch in batches
+        let allLeads: any[] = [];
+        const batchSize = 1000;
+        let from = 0;
+        while (true) {
+          let query = supabase
+            .from("leads")
+            .select("*")
+            .is("deleted_at", null)
+            .order("created_at", { ascending: false })
+            .range(from, from + batchSize - 1);
+          if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
+          if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
+          if (sourceFilter !== "all") query = query.eq("source_page", sourceFilter);
+          const { data, error } = await query;
+          if (error) throw error;
+          if (!data || data.length === 0) break;
+          allLeads = [...allLeads, ...data];
+          if (data.length < batchSize) break;
+          from += batchSize;
+        }
+        return { leads: allLeads, total: allLeads.length };
       }
-      if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
-      if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
-      if (sourceFilter !== "all") query = query.eq("source_page", sourceFilter);
-      const { data, count, error } = await query;
-      if (error) throw error;
-      return { leads: data || [], total: count || 0 };
     },
   });
 
-  // Fetch stage counts independently (not affected by filters)
+  // Fetch stage counts independently with batched fetching to avoid 1000-row limit
   const { data: stageCounts } = useQuery({
     queryKey: ["admin-leads-stage-counts"],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("leads")
-        .select("lead_stage, status")
-        .is("deleted_at", null);
+      let allLeads: { lead_stage: string | null; status: string }[] = [];
+      const batchSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data } = await supabase
+          .from("leads")
+          .select("lead_stage, status")
+          .is("deleted_at", null)
+          .range(from, from + batchSize - 1);
+        if (!data || data.length === 0) break;
+        allLeads = [...allLeads, ...data];
+        if (data.length < batchSize) break;
+        from += batchSize;
+      }
       const counts: Record<string, number> = {};
-      (data || []).forEach((l) => {
+      allLeads.forEach((l) => {
         const stage = l.lead_stage || l.status;
         counts[stage] = (counts[stage] || 0) + 1;
       });
