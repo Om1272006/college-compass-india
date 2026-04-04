@@ -352,12 +352,54 @@ export default function LeadAssignmentDashboard() {
         </div>
       </Card>
 
+      {/* Bulk Action Bar */}
+      {isErpAdmin && selectedLeads.size > 0 && (
+        <Card className="p-4 border-0 shadow-sm bg-primary/5">
+          <div className="flex items-center gap-3 flex-wrap">
+            <CheckSquare className="h-5 w-5 text-primary" />
+            <span className="text-sm font-medium">{selectedLeads.size} leads selected</span>
+            <select
+              className={selectClassName + " w-[200px]"}
+              value={bulkTransferTo}
+              onChange={(e) => setBulkTransferTo(e.target.value)}
+            >
+              <option value="">Transfer to...</option>
+              {teamMembers.map((m) => (
+                <option key={m.user_id} value={m.user_id}>
+                  {m.full_name || m.email}
+                </option>
+              ))}
+            </select>
+            <Button
+              size="sm"
+              disabled={!bulkTransferTo || bulkTransferMutation.isPending}
+              onClick={() => bulkTransferMutation.mutate({ leadIds: Array.from(selectedLeads), newCounselorId: bulkTransferTo })}
+              className="gap-1"
+            >
+              <Send className="h-3.5 w-3.5" />
+              {bulkTransferMutation.isPending ? "Transferring..." : "Transfer"}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setSelectedLeads(new Set())}>
+              Clear Selection
+            </Button>
+          </div>
+        </Card>
+      )}
+
       {/* Table */}
       <Card className="border-0 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/50">
+                {isErpAdmin && (
+                  <TableHead className="w-[40px]">
+                    <Checkbox
+                      checked={pagedLeads.length > 0 && selectedLeads.size === pagedLeads.length}
+                      onCheckedChange={toggleSelectAll}
+                    />
+                  </TableHead>
+                )}
                 <TableHead className="w-[90px]">Lead ID</TableHead>
                 <TableHead>Student Name</TableHead>
                 <TableHead className="hidden md:table-cell">Phone</TableHead>
