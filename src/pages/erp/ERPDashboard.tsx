@@ -16,21 +16,32 @@ export default function ERPDashboard() {
   const { data: stats } = useQuery({
     queryKey: ["erp-dashboard-stats", user?.id],
     queryFn: async () => {
-      const { data: leads } = await supabase.from("erp_leads").select("status, assigned_to, created_at");
+      // Fetch all leads in batches to avoid 1000-row limit
+      let allLeads: { status: string; assigned_to: string | null; created_at: string }[] = [];
+      const batchSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data } = await supabase.from("erp_leads").select("status, assigned_to, created_at").range(from, from + batchSize - 1);
+        if (!data || data.length === 0) break;
+        allLeads = [...allLeads, ...data];
+        if (data.length < batchSize) break;
+        from += batchSize;
+      }
+
       const { count: callsToday } = await supabase
         .from("erp_call_logs")
         .select("*", { count: "exact", head: true })
         .gte("created_at", new Date().toISOString().split("T")[0]);
 
-      const myLeads = isErpAdmin ? leads : leads?.filter(l => l.assigned_to === user?.id);
+      const myLeads = isErpAdmin ? allLeads : allLeads.filter(l => l.assigned_to === user?.id);
       const statusCounts: Record<string, number> = {};
-      myLeads?.forEach(l => { statusCounts[l.status] = (statusCounts[l.status] || 0) + 1; });
+      myLeads.forEach(l => { statusCounts[l.status] = (statusCounts[l.status] || 0) + 1; });
 
       const todayStr = new Date().toISOString().split("T")[0];
-      const todayLeads = myLeads?.filter(l => l.created_at?.startsWith(todayStr)).length || 0;
+      const todayLeads = myLeads.filter(l => l.created_at?.startsWith(todayStr)).length || 0;
 
       return {
-        total: myLeads?.length || 0,
+        total: myLeads.length || 0,
         statusCounts,
         callsToday: callsToday || 0,
         todayLeads,
