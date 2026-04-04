@@ -414,13 +414,13 @@ export default function LeadAssignmentDashboard() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12 text-muted-foreground">
+                  <TableCell colSpan={isErpAdmin ? 11 : 9} className="text-center py-12 text-muted-foreground">
                     Loading leads...
                   </TableCell>
                 </TableRow>
               ) : pagedLeads.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12 text-muted-foreground">
+                  <TableCell colSpan={isErpAdmin ? 11 : 9} className="text-center py-12 text-muted-foreground">
                     No leads found matching filters.
                   </TableCell>
                 </TableRow>
@@ -428,7 +428,15 @@ export default function LeadAssignmentDashboard() {
                 pagedLeads.map((lead) => {
                   const globalIdx = leadIndexMap[lead.id] ?? 0;
                   return (
-                    <TableRow key={lead.id} className="hover:bg-muted/30">
+                    <TableRow key={lead.id} className={`hover:bg-muted/30 ${selectedLeads.has(lead.id) ? "bg-primary/5" : ""}`}>
+                      {isErpAdmin && (
+                        <TableCell>
+                          <Checkbox
+                            checked={selectedLeads.has(lead.id)}
+                            onCheckedChange={() => toggleSelectLead(lead.id)}
+                          />
+                        </TableCell>
+                      )}
                       <TableCell className="font-mono text-xs font-bold text-primary">
                         {getLeadId(globalIdx)}
                       </TableCell>
