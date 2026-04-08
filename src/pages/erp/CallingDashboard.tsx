@@ -114,14 +114,43 @@ export default function CallingDashboard() {
   const { data: leadCountsByUser } = useQuery({
     queryKey: ["lead-counts-by-user"],
     queryFn: async () => {
-      const { data } = await supabase.from("erp_leads").select("assigned_to");
+      let all: { assigned_to: string | null }[] = [];
+      let from = 0;
+      while (true) {
+        const { data } = await supabase.from("erp_leads").select("assigned_to").range(from, from + 999);
+        if (!data || data.length === 0) break;
+        all = [...all, ...data];
+        if (data.length < 1000) break;
+        from += 1000;
+      }
       const counts: Record<string, number> = {};
-      data?.forEach(l => {
+      all.forEach(l => {
         if (l.assigned_to) counts[l.assigned_to] = (counts[l.assigned_to] || 0) + 1;
       });
       return counts;
     },
     enabled: isErpAdmin,
+  });
+
+  // Fetch ALL leads for accurate status counts (not limited by pagination)
+  const { data: allLeadsForCounts } = useQuery({
+    queryKey: ["all-leads-status-counts", user?.id],
+    queryFn: async () => {
+      let all: { status: string; assigned_to: string | null; follow_up_date: string | null; next_follow_up_at: string | null }[] = [];
+      let from = 0;
+      while (true) {
+        let query = supabase.from("erp_leads").select("status, assigned_to, follow_up_date, next_follow_up_at").range(from, from + 999);
+        if (!isErpAdmin) {
+          query = query.eq("assigned_to", user?.id || "");
+        }
+        const { data } = await query;
+        if (!data || data.length === 0) break;
+        all = [...all, ...data];
+        if (data.length < 1000) break;
+        from += 1000;
+      }
+      return all;
+    },
   });
 
   const getAutoAssignee = () => {
@@ -415,9 +444,9 @@ export default function CallingDashboard() {
 
   const selectClassName = "flex h-7 w-full items-center rounded-md border border-input bg-background px-2 py-1 text-xs ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
-  // Counts for status cards (from current page data)
-  const todayFollowUps = data?.leads.filter(l => isFollowUpToday(l.follow_up_date || l.next_follow_up_at)).length || 0;
-  const overdueFollowUps = data?.leads.filter(l => isFollowUpOverdue(l.follow_up_date || l.next_follow_up_at)).length || 0;
+  // Counts for status cards (from ALL leads, not just current page)
+  const todayFollowUps = allLeadsForCounts?.filter(l => isFollowUpToday(l.follow_up_date || l.next_follow_up_at)).length || 0;
+  const overdueFollowUps = allLeadsForCounts?.filter(l => isFollowUpOverdue(l.follow_up_date || l.next_follow_up_at)).length || 0;
 
   return (
     <div className="space-y-4">
@@ -426,7 +455,7 @@ export default function CallingDashboard() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Counselor Calling Dashboard</h1>
           <p className="text-sm text-muted-foreground">
-            {data?.total || 0} leads • {isErpAdmin ? "All counselors" : "Your leads"}
+            {allLeadsForCounts?.length || data?.total || 0} leads • {isErpAdmin ? "All counselors" : "Your leads"}
             {todayFollowUps > 0 && <span className="ml-2 text-primary font-medium">🔔 {todayFollowUps} follow-ups today</span>}
             {overdueFollowUps > 0 && <span className="ml-2 text-destructive font-medium">⚠ {overdueFollowUps} overdue</span>}
           </p>
@@ -643,7 +672,7 @@ export default function CallingDashboard() {
       {/* Status Filter Cards */}
       <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
         {Object.entries(statusLabels).map(([key, label]) => {
-          const count = data?.leads.filter(l => l.status === key).length || 0;
+          const count = allLeadsForCounts?.filter(l => l.status === key).length || 0;
           return (
             <Card
               key={key}
