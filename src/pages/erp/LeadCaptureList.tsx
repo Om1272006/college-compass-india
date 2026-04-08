@@ -257,8 +257,8 @@ export default function LeadCaptureList() {
 
       {/* Leads Table */}
       <Card className="border-0 shadow-sm overflow-hidden">
-        <ScrollArea className="h-[550px]">
-          <Table>
+        <div className="h-[550px] overflow-auto">
+          <Table className="min-w-[1200px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-20">Lead ID</TableHead>
@@ -356,7 +356,7 @@ export default function LeadCaptureList() {
               )}
             </TableBody>
           </Table>
-        </ScrollArea>
+        </div>
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t border-border">
             <p className="text-sm text-muted-foreground">Page {page + 1} of {totalPages} ({data?.total} leads)</p>
