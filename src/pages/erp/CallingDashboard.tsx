@@ -773,7 +773,7 @@ export default function CallingDashboard() {
                       <TableCell className="text-sm">{lead.company || "—"}</TableCell>
                       <TableCell>
                         <select
-                          className="h-7 text-xs rounded-md border-0 bg-transparent font-medium cursor-pointer focus:ring-1 focus:ring-primary px-1"
+                          className={`h-7 text-[10px] rounded-full font-medium cursor-pointer border-0 px-3 py-1 focus:ring-1 focus:ring-primary appearance-none text-center transition-all duration-200 hover:opacity-80 ${statusColors[lead.status]}`}
                           value={lead.status}
                           onChange={(e) => updateStatus.mutate({ id: lead.id, newStatus: e.target.value })}
                         >
@@ -781,9 +781,6 @@ export default function CallingDashboard() {
                             <option key={k} value={k}>{v}</option>
                           ))}
                         </select>
-                        <Badge className={`${statusColors[lead.status]} text-[9px] border-0 ml-1`}>
-                          {statusLabels[lead.status] || lead.status}
-                        </Badge>
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {lead.last_call_at ? format(new Date(lead.last_call_at), "dd MMM") : "—"}
