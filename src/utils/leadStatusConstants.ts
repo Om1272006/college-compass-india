@@ -57,7 +57,6 @@ export const erpStatusLabels: Record<string, string> = {
 
 export const erpStatusColors: Record<string, string> = {
   new: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  contacted: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
   interested: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
   connected: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
   call_back: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
