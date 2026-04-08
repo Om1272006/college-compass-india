@@ -17,16 +17,9 @@ import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { Checkbox } from "@/components/ui/checkbox";
 
-const PAGE_SIZE = 15;
+import { erpStatusLabels as statusLabels, erpStatusColors as statusColors } from "@/utils/leadStatusConstants";
 
-const statusColors: Record<string, string> = {
-  new: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
-  contacted: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
-  interested: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
-  follow_up: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
-  converted: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300",
-  not_interested: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
-};
+const PAGE_SIZE = 15;
 
 const selectClassName =
   "flex h-9 items-center rounded-md border border-input bg-background px-3 py-1 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring";
@@ -332,12 +325,9 @@ export default function LeadAssignmentDashboard() {
             onChange={(e) => { setFilterStatus(e.target.value); setPage(0); }}
           >
             <option value="">All Statuses</option>
-            <option value="new">New</option>
-            <option value="contacted">Contacted</option>
-            <option value="interested">Interested</option>
-            <option value="follow_up">Follow-up</option>
-            <option value="converted">Converted</option>
-            <option value="not_interested">Not Interested</option>
+            {Object.entries(statusLabels).map(([k, v]) => (
+              <option key={k} value={k}>{v}</option>
+            ))}
           </select>
 
           {(search || filterCounselor || filterCourse || filterStatus) && (
