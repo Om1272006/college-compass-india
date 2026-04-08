@@ -38,7 +38,7 @@ const courseOptions = [
   "M.Pharm", "BPT", "MPT", "B.Ed", "M.Ed", "BHM", "PGDM", "PhD",
 ];
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 1000;
 
 function calculateLeadScore(lead: any): number {
   let score = 0;
