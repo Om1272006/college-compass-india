@@ -73,5 +73,5 @@ export const erpStatusColors: Record<string, string> = {
 };
 
 // For ERP funnel overview on dashboard
-export const erpFunnelStages = ["new", "contacted", "interested", "connected", "call_back", "follow_up", "converted", "not_interested"];
-export const erpFunnelColors = ["#3b82f6", "#eab308", "#a855f7", "#10b981", "#f97316", "#f59e0b", "#22c55e", "#ef4444"];
+export const erpFunnelStages = ["new", "interested", "connected", "call_back", "follow_up", "converted", "not_interested"];
+export const erpFunnelColors = ["#3b82f6", "#a855f7", "#10b981", "#f97316", "#f59e0b", "#22c55e", "#ef4444"];
