@@ -49,8 +49,16 @@ export default function UserDetailPage() {
   const { data: leads } = useQuery({
     queryKey: ["user-detail-leads", userId],
     queryFn: async () => {
-      const { data } = await supabase.from("erp_leads").select("*").eq("assigned_to", userId!).order("created_at", { ascending: false }).limit(100);
-      return data || [];
+      let all: any[] = [];
+      let from = 0;
+      while (true) {
+        const { data } = await supabase.from("erp_leads").select("*").eq("assigned_to", userId!).order("created_at", { ascending: false }).range(from, from + 999);
+        if (!data || data.length === 0) break;
+        all = [...all, ...data];
+        if (data.length < 1000) break;
+        from += 1000;
+      }
+      return all;
     },
     enabled: !!userId,
   });

@@ -114,14 +114,43 @@ export default function CallingDashboard() {
   const { data: leadCountsByUser } = useQuery({
     queryKey: ["lead-counts-by-user"],
     queryFn: async () => {
-      const { data } = await supabase.from("erp_leads").select("assigned_to");
+      let all: { assigned_to: string | null }[] = [];
+      let from = 0;
+      while (true) {
+        const { data } = await supabase.from("erp_leads").select("assigned_to").range(from, from + 999);
+        if (!data || data.length === 0) break;
+        all = [...all, ...data];
+        if (data.length < 1000) break;
+        from += 1000;
+      }
       const counts: Record<string, number> = {};
-      data?.forEach(l => {
+      all.forEach(l => {
         if (l.assigned_to) counts[l.assigned_to] = (counts[l.assigned_to] || 0) + 1;
       });
       return counts;
     },
     enabled: isErpAdmin,
+  });
+
+  // Fetch ALL leads for accurate status counts (not limited by pagination)
+  const { data: allLeadsForCounts } = useQuery({
+    queryKey: ["all-leads-status-counts", user?.id],
+    queryFn: async () => {
+      let all: { status: string; assigned_to: string | null; follow_up_date: string | null; next_follow_up_at: string | null }[] = [];
+      let from = 0;
+      while (true) {
+        let query = supabase.from("erp_leads").select("status, assigned_to, follow_up_date, next_follow_up_at").range(from, from + 999);
+        if (!isErpAdmin) {
+          query = query.eq("assigned_to", user?.id || "");
+        }
+        const { data } = await query;
+        if (!data || data.length === 0) break;
+        all = [...all, ...data];
+        if (data.length < 1000) break;
+        from += 1000;
+      }
+      return all;
+    },
   });
 
   const getAutoAssignee = () => {
