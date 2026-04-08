@@ -326,7 +326,7 @@ export default function AdminLeads() {
                   <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
                 ) : (
                   data?.leads.map((l) => (
-                    <TableRow key={l.id} className={`cursor-pointer ${selectedIds.has(l.id) ? "bg-primary/5" : ""} ${l.deleted_at ? "opacity-60" : ""}`} onClick={() => { setSelectedLead(l); setNoteText(l.notes || ""); }}>
+                    <TableRow key={l.id} className={`cursor-pointer ${selectedIds.has(l.id) ? "bg-primary/5" : ""}`} onClick={() => { setSelectedLead(l); setNoteText(l.notes || ""); }}>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <Checkbox
                           checked={selectedIds.has(l.id)}
@@ -338,7 +338,7 @@ export default function AdminLeads() {
                         {l.name}
                         {l.reminder_flag && <Flag className="inline h-3 w-3 text-destructive ml-1" />}
                         {l.is_duplicate && <Badge variant="destructive" className="ml-1 text-[10px]">DUP</Badge>}
-                        {l.deleted_at && <Badge variant="secondary" className="ml-1 text-[10px]">TRASH</Badge>}
+                        
                       </TableCell>
                       <TableCell>
                         <div className="text-sm">{l.email}</div>
@@ -361,11 +361,9 @@ export default function AdminLeads() {
                         <Button variant="ghost" size="icon" onClick={() => handleToggleReminder(l.id, l.reminder_flag || false)}>
                           <Flag className={`h-4 w-4 ${l.reminder_flag ? "text-destructive fill-destructive" : "text-muted-foreground"}`} />
                         </Button>
-                        {!l.deleted_at && (
-                          <Button variant="ghost" size="icon" onClick={() => handleSoftDelete(l.id, l.name)}>
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        )}
+                        <Button variant="ghost" size="icon" onClick={() => handleSoftDelete(l.id, l.name)}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))
