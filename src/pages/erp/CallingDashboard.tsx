@@ -877,12 +877,12 @@ export default function CallingDashboard() {
               <div className="space-y-1">
                 <Label className="text-xs">Outcome</Label>
                 <select className={selectClassName} value={callForm.outcome} onChange={(e) => setCallForm(f => ({ ...f, outcome: e.target.value }))}>
-                  <option value="answered">Answered</option>
+                  <option value="answered">Connected / Answered</option>
                   <option value="no_answer">No Answer</option>
-                  <option value="busy">Busy</option>
-                  <option value="voicemail">Voicemail</option>
+                  <option value="busy">Busy / Switch Off</option>
+                  <option value="voicemail">No Service / Voicemail</option>
                   <option value="wrong_number">Wrong Number</option>
-                  <option value="callback_requested">Callback</option>
+                  <option value="callback_requested">Callback Requested</option>
                 </select>
               </div>
             </div>
