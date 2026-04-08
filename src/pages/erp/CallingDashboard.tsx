@@ -773,7 +773,8 @@ export default function CallingDashboard() {
                       <TableCell className="text-sm">{lead.company || "—"}</TableCell>
                       <TableCell>
                         <select
-                          className={`h-7 text-[10px] rounded-full font-medium cursor-pointer border-0 px-3 py-1 focus:ring-1 focus:ring-primary appearance-none text-center transition-all duration-200 hover:opacity-80 ${statusColors[lead.status]}`}
+                          className={`h-7 text-[10px] rounded-full font-medium cursor-pointer border-0 pl-3 pr-6 py-1 focus:ring-1 focus:ring-primary bg-no-repeat bg-[length:12px] bg-[right_4px_center] transition-all duration-200 hover:opacity-80 ${statusColors[lead.status]}`}
+                          style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
                           value={lead.status}
                           onChange={(e) => updateStatus.mutate({ id: lead.id, newStatus: e.target.value })}
                         >
