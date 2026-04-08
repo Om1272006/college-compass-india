@@ -300,12 +300,15 @@ export default function LeadCaptureList() {
                       {leadSources.find(s => s.value === lead.source)?.label || lead.source || "—"}
                     </TableCell>
                     <TableCell onClick={e => e.stopPropagation()}>
-                      <Select value={lead.status} onValueChange={(v) => updateStatus.mutate({ id: lead.id, newStatus: v })}>
-                        <SelectTrigger className="h-7 text-xs w-[140px]">
-                          <Badge className={`${statusColors[lead.status]} text-[10px] border-0`}>
-                            {statusLabels[lead.status] || lead.status}
-                          </Badge>
-                        </SelectTrigger>
+                      <select
+                        value={lead.status}
+                        onChange={(e) => updateStatus.mutate({ id: lead.id, newStatus: e.target.value })}
+                        className={`h-7 text-xs rounded-md px-2 border border-input bg-background cursor-pointer focus:outline-none focus:ring-1 focus:ring-ring ${statusColors[lead.status]}`}
+                      >
+                        {Object.entries(statusLabels).map(([k, v]) => (
+                          <option key={k} value={k}>{v}</option>
+                        ))}
+                      </select>
                         <SelectContent>
                           {Object.entries(statusLabels).map(([k, v]) => (
                             <SelectItem key={k} value={k}>{v}</SelectItem>
