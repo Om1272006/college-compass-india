@@ -117,11 +117,36 @@ export default function LeadTransferPage() {
   const transferMutation = useMutation({
     mutationFn: async ({ leadIds, newCounselorId }: { leadIds: string[]; newCounselorId: string }) => {
       for (const leadId of leadIds) {
+        const lead = leads.find(l => l.id === leadId);
+        
+        // If lead is from website-only (not in erp_leads), sync it first
+        if (lead?._from_website) {
+          const { data: inserted } = await supabase.from("erp_leads").insert({
+            name: lead.name,
+            email: lead.email,
+            phone: lead.phone,
+            company: lead.course_interest || lead.company,
+            source: lead.source_page || lead.source,
+            status: "new",
+            assigned_to: newCounselorId,
+            notes: lead.notes,
+          }).select("id").single();
+          
+          // Also update the website leads table
+          await supabase.from("leads").update({ assigned_to: newCounselorId }).eq("id", leadId);
+          continue;
+        }
+
         const { error } = await supabase
           .from("erp_leads")
           .update({ assigned_to: newCounselorId, updated_at: new Date().toISOString() })
           .eq("id", leadId);
         if (error) throw error;
+
+        // Also update in leads table if exists
+        if (lead?.email) {
+          await supabase.from("leads").update({ assigned_to: newCounselorId }).eq("email", lead.email);
+        }
 
         await supabase.from("lead_timeline").insert({
           lead_id: leadId,
