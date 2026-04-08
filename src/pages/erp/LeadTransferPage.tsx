@@ -32,21 +32,46 @@ export default function LeadTransferPage() {
   const { data: leads = [], isLoading } = useQuery({
     queryKey: ["transfer-leads"],
     queryFn: async () => {
-      let allLeads: any[] = [];
-      let from = 0;
-      const batchSize = 1000;
-      while (true) {
-        const { data } = await supabase
-          .from("erp_leads")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .range(from, from + batchSize - 1);
-        if (!data || data.length === 0) break;
-        allLeads = [...allLeads, ...data];
-        if (data.length < batchSize) break;
-        from += batchSize;
-      }
-      return allLeads;
+      // Fetch from both leads and erp_leads tables, merge by email/phone to show all
+      const fetchAll = async (table: "leads" | "erp_leads") => {
+        let all: any[] = [];
+        let from = 0;
+        const batchSize = 1000;
+        while (true) {
+          const { data } = await supabase
+            .from(table)
+            .select("*")
+            .order("created_at", { ascending: false })
+            .range(from, from + batchSize - 1);
+          if (!data || data.length === 0) break;
+          all = [...all, ...data];
+          if (data.length < batchSize) break;
+          from += batchSize;
+        }
+        return all;
+      };
+
+      const [websiteLeads, erpLeads] = await Promise.all([
+        fetchAll("leads"),
+        fetchAll("erp_leads"),
+      ]);
+
+      // Use erp_leads as base, add any website leads not already in erp_leads (by email or phone)
+      const erpEmails = new Set(erpLeads.map(l => l.email?.toLowerCase()).filter(Boolean));
+      const erpPhones = new Set(erpLeads.map(l => l.phone).filter(Boolean));
+
+      const missingLeads = websiteLeads.filter(l => {
+        const emailMatch = l.email && erpEmails.has(l.email.toLowerCase());
+        const phoneMatch = l.phone && erpPhones.has(l.phone);
+        return !emailMatch && !phoneMatch;
+      }).map(l => ({
+        ...l,
+        company: l.course_interest || l.company,
+        source: l.source_page || l.source,
+        _from_website: true,
+      }));
+
+      return [...erpLeads, ...missingLeads];
     },
     enabled: isAdmin,
   });
@@ -92,11 +117,36 @@ export default function LeadTransferPage() {
   const transferMutation = useMutation({
     mutationFn: async ({ leadIds, newCounselorId }: { leadIds: string[]; newCounselorId: string }) => {
       for (const leadId of leadIds) {
+        const lead = leads.find(l => l.id === leadId);
+        
+        // If lead is from website-only (not in erp_leads), sync it first
+        if (lead?._from_website) {
+          const { data: inserted } = await supabase.from("erp_leads").insert({
+            name: lead.name,
+            email: lead.email,
+            phone: lead.phone,
+            company: lead.course_interest || lead.company,
+            source: lead.source_page || lead.source,
+            status: "new",
+            assigned_to: newCounselorId,
+            notes: lead.notes,
+          }).select("id").single();
+          
+          // Also update the website leads table
+          await supabase.from("leads").update({ assigned_to: newCounselorId }).eq("id", leadId);
+          continue;
+        }
+
         const { error } = await supabase
           .from("erp_leads")
           .update({ assigned_to: newCounselorId, updated_at: new Date().toISOString() })
           .eq("id", leadId);
         if (error) throw error;
+
+        // Also update in leads table if exists
+        if (lead?.email) {
+          await supabase.from("leads").update({ assigned_to: newCounselorId }).eq("email", lead.email);
+        }
 
         await supabase.from("lead_timeline").insert({
           lead_id: leadId,
