@@ -38,11 +38,12 @@ export default function LeadTransferPage() {
         let from = 0;
         const batchSize = 1000;
         while (true) {
-          const { data } = await supabase
+          let query = supabase
             .from(table)
             .select("*")
             .order("created_at", { ascending: false })
             .range(from, from + batchSize - 1);
+          if (table === "leads") query = query.is("deleted_at", null);
           if (!data || data.length === 0) break;
           all = [...all, ...data];
           if (data.length < batchSize) break;
