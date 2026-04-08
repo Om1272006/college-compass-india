@@ -24,7 +24,7 @@ const PAGE_SIZE_OPTIONS = [20, 50, 100, 500, 1000, 0] as const; // 0 = All
 
 export default function AdminLeads() {
   const [search, setSearch] = useState("");
-  const [visibilityFilter, setVisibilityFilter] = useState("all");
+  
   const [stageFilter, setStageFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [page, setPage] = useState(0);
@@ -36,20 +36,18 @@ export default function AdminLeads() {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const scopeLabel = visibilityFilter === "active" ? "active" : visibilityFilter === "trash" ? "trash" : "total";
+  
 
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-leads", search, visibilityFilter, stageFilter, sourceFilter, page, pageSize],
+    queryKey: ["admin-leads", search, stageFilter, sourceFilter, page, pageSize],
     queryFn: async () => {
       if (pageSize > 0) {
         let query = supabase
           .from("leads")
           .select("*", { count: "exact" })
           .order("created_at", { ascending: false })
+          .is("deleted_at", null)
           .range(page * pageSize, (page + 1) * pageSize - 1);
-
-        if (visibilityFilter === "active") query = query.is("deleted_at", null);
-        else if (visibilityFilter === "trash") query = query.not("deleted_at", "is", null);
 
         if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
         if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
@@ -68,10 +66,8 @@ export default function AdminLeads() {
             .from("leads")
             .select("*")
             .order("created_at", { ascending: false })
+            .is("deleted_at", null)
             .range(from, from + batchSize - 1);
-
-          if (visibilityFilter === "active") query = query.is("deleted_at", null);
-          else if (visibilityFilter === "trash") query = query.not("deleted_at", "is", null);
 
           if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
           if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
@@ -92,7 +88,7 @@ export default function AdminLeads() {
   });
 
   const { data: stageCounts } = useQuery({
-    queryKey: ["admin-leads-stage-counts", visibilityFilter],
+    queryKey: ["admin-leads-stage-counts"],
     queryFn: async () => {
       let allLeads: { lead_stage: string | null; status: string }[] = [];
       const batchSize = 1000;
@@ -102,10 +98,8 @@ export default function AdminLeads() {
         let query = supabase
           .from("leads")
           .select("lead_stage, status")
+          .is("deleted_at", null)
           .range(from, from + batchSize - 1);
-
-        if (visibilityFilter === "active") query = query.is("deleted_at", null);
-        else if (visibilityFilter === "trash") query = query.not("deleted_at", "is", null);
 
         const { data } = await query;
         if (!data || data.length === 0) break;
@@ -125,15 +119,13 @@ export default function AdminLeads() {
   });
 
   const { data: sourcesData } = useQuery({
-    queryKey: ["lead-sources", visibilityFilter],
+    queryKey: ["lead-sources"],
     queryFn: async () => {
       let query = supabase
         .from("leads")
         .select("source_page")
+        .is("deleted_at", null)
         .not("source_page", "is", null);
-
-      if (visibilityFilter === "active") query = query.is("deleted_at", null);
-      else if (visibilityFilter === "trash") query = query.not("deleted_at", "is", null);
 
       const { data } = await query;
       const unique = [...new Set((data || []).map((d) => d.source_page).filter(Boolean))].sort();
@@ -241,7 +233,7 @@ export default function AdminLeads() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-foreground">Lead Management</h1>
-            <p className="text-sm text-muted-foreground">{data?.total || 0} {scopeLabel} leads</p>
+            <p className="text-sm text-muted-foreground">{data?.total || 0} active leads</p>
           </div>
           <ExcelImportExport
             tableType="leads"
@@ -283,14 +275,6 @@ export default function AdminLeads() {
                 <Search className="h-4 w-4 text-muted-foreground" />
                 <Input placeholder="Search name, email, phone..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
               </div>
-              <Select value={visibilityFilter} onValueChange={(v) => { setVisibilityFilter(v); setPage(0); }}>
-                <SelectTrigger className="w-[150px]"><SelectValue placeholder="Visibility" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Leads</SelectItem>
-                  <SelectItem value="active">Active Only</SelectItem>
-                  <SelectItem value="trash">Trash Only</SelectItem>
-                </SelectContent>
-              </Select>
               <Select value={stageFilter} onValueChange={(v) => { setStageFilter(v); setPage(0); }}>
                 <SelectTrigger className="w-[140px]"><SelectValue placeholder="Stage" /></SelectTrigger>
                 <SelectContent>
