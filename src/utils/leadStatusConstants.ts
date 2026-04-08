@@ -40,7 +40,6 @@ export const adminStageColors: Record<string, string> = {
 // We map extra UI statuses to the closest enum values
 export const erpStatusLabels: Record<string, string> = {
   new: "New Lead",
-  contacted: "Contacted",
   interested: "Interested",
   connected: "Connected",
   call_back: "Call Back",
