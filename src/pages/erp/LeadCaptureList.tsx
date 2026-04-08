@@ -309,12 +309,6 @@ export default function LeadCaptureList() {
                           <option key={k} value={k}>{v}</option>
                         ))}
                       </select>
-                        <SelectContent>
-                          {Object.entries(statusLabels).map(([k, v]) => (
-                            <SelectItem key={k} value={k}>{v}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {format(new Date(lead.created_at), "dd MMM yyyy")}
