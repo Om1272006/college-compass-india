@@ -257,8 +257,8 @@ export default function LeadCaptureList() {
 
       {/* Leads Table */}
       <Card className="border-0 shadow-sm overflow-hidden">
-        <ScrollArea className="h-[550px]">
-          <Table>
+        <ScrollArea className="h-[550px]" orientation="both">
+          <Table className="min-w-[1200px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-20">Lead ID</TableHead>
