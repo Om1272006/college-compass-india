@@ -672,7 +672,7 @@ export default function CallingDashboard() {
       {/* Status Filter Cards */}
       <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
         {Object.entries(statusLabels).map(([key, label]) => {
-          const count = data?.leads.filter(l => l.status === key).length || 0;
+          const count = allLeadsForCounts?.filter(l => l.status === key).length || 0;
           return (
             <Card
               key={key}
