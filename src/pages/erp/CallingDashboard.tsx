@@ -444,9 +444,9 @@ export default function CallingDashboard() {
 
   const selectClassName = "flex h-7 w-full items-center rounded-md border border-input bg-background px-2 py-1 text-xs ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
-  // Counts for status cards (from current page data)
-  const todayFollowUps = data?.leads.filter(l => isFollowUpToday(l.follow_up_date || l.next_follow_up_at)).length || 0;
-  const overdueFollowUps = data?.leads.filter(l => isFollowUpOverdue(l.follow_up_date || l.next_follow_up_at)).length || 0;
+  // Counts for status cards (from ALL leads, not just current page)
+  const todayFollowUps = allLeadsForCounts?.filter(l => isFollowUpToday(l.follow_up_date || l.next_follow_up_at)).length || 0;
+  const overdueFollowUps = allLeadsForCounts?.filter(l => isFollowUpOverdue(l.follow_up_date || l.next_follow_up_at)).length || 0;
 
   return (
     <div className="space-y-4">
