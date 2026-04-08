@@ -41,7 +41,7 @@ export default function AdminDashboard() {
         const batchSize = 1000;
         let from = 0;
         while (true) {
-          const { data } = await supabase.from("leads").select("id, status").range(from, from + batchSize - 1);
+          const { data } = await supabase.from("leads").select("id, status").is("deleted_at", null).range(from, from + batchSize - 1);
           if (!data || data.length === 0) break;
           allLeads = [...allLeads, ...data];
           if (data.length < batchSize) break;
