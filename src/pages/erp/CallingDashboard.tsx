@@ -724,8 +724,8 @@ export default function CallingDashboard() {
 
       {/* Leads Table */}
       <Card className="border-0 shadow-sm overflow-hidden">
-        <ScrollArea className="h-[520px]">
-          <Table>
+        <div className="h-[520px] overflow-auto">
+          <Table className="min-w-[1100px]">
             <TableHeader>
               <TableRow className="bg-muted/30">
                 <TableHead className="w-20 font-semibold">Lead ID</TableHead>
