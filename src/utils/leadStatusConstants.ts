@@ -8,7 +8,7 @@ export const adminStageLabels: Record<string, string> = {
   connected: "Connected",
   call_back: "Call Back",
   wrong_number: "Wrong Number",
-  connected_other_counselor: "Connected with Other Counselor",
+  no_answer: "No Answer",
   future_prospects: "Future Prospects",
   switch_off: "Switch Off",
   no_service: "No Service",
