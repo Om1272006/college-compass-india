@@ -1251,6 +1251,7 @@ export type Database = {
         | "switch_off"
         | "no_service"
         | "admission_another_university"
+        | "no_answer"
       prospect_call_outcome:
         | "connected"
         | "not_connected"
@@ -1419,6 +1420,7 @@ export const Constants = {
         "switch_off",
         "no_service",
         "admission_another_university",
+        "no_answer",
       ],
       prospect_call_outcome: [
         "connected",
