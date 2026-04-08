@@ -24,6 +24,7 @@ const PAGE_SIZE_OPTIONS = [20, 50, 100, 500, 1000, 0] as const; // 0 = All
 
 export default function AdminLeads() {
   const [search, setSearch] = useState("");
+  const [visibilityFilter, setVisibilityFilter] = useState("all");
   const [stageFilter, setStageFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [page, setPage] = useState(0);
@@ -35,67 +36,85 @@ export default function AdminLeads() {
   const { user } = useAuth();
   const { toast } = useToast();
 
+  const scopeLabel = visibilityFilter === "active" ? "active" : visibilityFilter === "trash" ? "trash" : "total";
+
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-leads", search, stageFilter, sourceFilter, page, pageSize],
+    queryKey: ["admin-leads", search, visibilityFilter, stageFilter, sourceFilter, page, pageSize],
     queryFn: async () => {
       if (pageSize > 0) {
         let query = supabase
           .from("leads")
           .select("*", { count: "exact" })
-          .is("deleted_at", null)
           .order("created_at", { ascending: false })
           .range(page * pageSize, (page + 1) * pageSize - 1);
+
+        if (visibilityFilter === "active") query = query.is("deleted_at", null);
+        else if (visibilityFilter === "trash") query = query.not("deleted_at", "is", null);
+
         if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
         if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
         if (sourceFilter !== "all") query = query.eq("source_page", sourceFilter);
+
         const { data, count, error } = await query;
         if (error) throw error;
         return { leads: data || [], total: count || 0 };
       } else {
-        // "All" mode: fetch in batches
         let allLeads: any[] = [];
         const batchSize = 1000;
         let from = 0;
+
         while (true) {
           let query = supabase
             .from("leads")
             .select("*")
-            .is("deleted_at", null)
             .order("created_at", { ascending: false })
             .range(from, from + batchSize - 1);
+
+          if (visibilityFilter === "active") query = query.is("deleted_at", null);
+          else if (visibilityFilter === "trash") query = query.not("deleted_at", "is", null);
+
           if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
           if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
           if (sourceFilter !== "all") query = query.eq("source_page", sourceFilter);
+
           const { data, error } = await query;
           if (error) throw error;
           if (!data || data.length === 0) break;
+
           allLeads = [...allLeads, ...data];
           if (data.length < batchSize) break;
           from += batchSize;
         }
+
         return { leads: allLeads, total: allLeads.length };
       }
     },
   });
 
-  // Fetch stage counts independently with batched fetching to avoid 1000-row limit
   const { data: stageCounts } = useQuery({
-    queryKey: ["admin-leads-stage-counts"],
+    queryKey: ["admin-leads-stage-counts", visibilityFilter],
     queryFn: async () => {
       let allLeads: { lead_stage: string | null; status: string }[] = [];
       const batchSize = 1000;
       let from = 0;
+
       while (true) {
-        const { data } = await supabase
+        let query = supabase
           .from("leads")
           .select("lead_stage, status")
-          .is("deleted_at", null)
           .range(from, from + batchSize - 1);
+
+        if (visibilityFilter === "active") query = query.is("deleted_at", null);
+        else if (visibilityFilter === "trash") query = query.not("deleted_at", "is", null);
+
+        const { data } = await query;
         if (!data || data.length === 0) break;
+
         allLeads = [...allLeads, ...data];
         if (data.length < batchSize) break;
         from += batchSize;
       }
+
       const counts: Record<string, number> = {};
       allLeads.forEach((l) => {
         const stage = l.lead_stage || l.status;
@@ -106,14 +125,18 @@ export default function AdminLeads() {
   });
 
   const { data: sourcesData } = useQuery({
-    queryKey: ["lead-sources"],
+    queryKey: ["lead-sources", visibilityFilter],
     queryFn: async () => {
-      const { data } = await supabase
+      let query = supabase
         .from("leads")
         .select("source_page")
-        .is("deleted_at", null)
         .not("source_page", "is", null);
-      const unique = [...new Set((data || []).map(d => d.source_page).filter(Boolean))].sort();
+
+      if (visibilityFilter === "active") query = query.is("deleted_at", null);
+      else if (visibilityFilter === "trash") query = query.not("deleted_at", "is", null);
+
+      const { data } = await query;
+      const unique = [...new Set((data || []).map((d) => d.source_page).filter(Boolean))].sort();
       return unique as string[];
     },
   });
@@ -183,7 +206,7 @@ export default function AdminLeads() {
   };
 
   const toggleSelect = (id: string) => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id); else next.add(id);
       return next;
@@ -192,25 +215,25 @@ export default function AdminLeads() {
 
   const toggleSelectAll = () => {
     if (!data?.leads) return;
-    const allOnPage = data.leads.map(l => l.id);
-    const allSelected = allOnPage.every(id => selectedIds.has(id));
+    const allOnPage = data.leads.map((l) => l.id);
+    const allSelected = allOnPage.every((id) => selectedIds.has(id));
     if (allSelected) {
-      setSelectedIds(prev => {
+      setSelectedIds((prev) => {
         const next = new Set(prev);
-        allOnPage.forEach(id => next.delete(id));
+        allOnPage.forEach((id) => next.delete(id));
         return next;
       });
     } else {
-      setSelectedIds(prev => {
+      setSelectedIds((prev) => {
         const next = new Set(prev);
-        allOnPage.forEach(id => next.add(id));
+        allOnPage.forEach((id) => next.add(id));
         return next;
       });
     }
   };
 
   const totalPages = pageSize > 0 ? Math.ceil((data?.total || 0) / pageSize) : 1;
-  const allOnPageSelected = data?.leads && data.leads.length > 0 && data.leads.every(l => selectedIds.has(l.id));
+  const allOnPageSelected = data?.leads && data.leads.length > 0 && data.leads.every((l) => selectedIds.has(l.id));
 
   return (
     <>
@@ -218,7 +241,7 @@ export default function AdminLeads() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-foreground">Lead Management</h1>
-            <p className="text-sm text-muted-foreground">{data?.total || 0} active leads</p>
+            <p className="text-sm text-muted-foreground">{data?.total || 0} {scopeLabel} leads</p>
           </div>
           <ExcelImportExport
             tableType="leads"
@@ -229,7 +252,6 @@ export default function AdminLeads() {
           />
         </div>
 
-        {/* Funnel Overview */}
         <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
           {Object.entries(stageLabels).map(([key, label]) => {
             const count = stageCounts?.[key] || 0;
@@ -244,7 +266,6 @@ export default function AdminLeads() {
           })}
         </div>
 
-        {/* Bulk Actions Bar */}
         {selectedIds.size > 0 && (
           <div className="flex items-center gap-3 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
             <span className="text-sm font-medium text-foreground">{selectedIds.size} leads selected</span>
@@ -260,26 +281,34 @@ export default function AdminLeads() {
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2 flex-1 min-w-[200px]">
                 <Search className="h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search name, email, phone..." value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} />
+                <Input placeholder="Search name, email, phone..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
               </div>
-              <Select value={stageFilter} onValueChange={v => { setStageFilter(v); setPage(0); }}>
+              <Select value={visibilityFilter} onValueChange={(v) => { setVisibilityFilter(v); setPage(0); }}>
+                <SelectTrigger className="w-[150px]"><SelectValue placeholder="Visibility" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Leads</SelectItem>
+                  <SelectItem value="active">Active Only</SelectItem>
+                  <SelectItem value="trash">Trash Only</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={stageFilter} onValueChange={(v) => { setStageFilter(v); setPage(0); }}>
                 <SelectTrigger className="w-[140px]"><SelectValue placeholder="Stage" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Stages</SelectItem>
                   {Object.entries(stageLabels).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Select value={sourceFilter} onValueChange={v => { setSourceFilter(v); setPage(0); }}>
+              <Select value={sourceFilter} onValueChange={(v) => { setSourceFilter(v); setPage(0); }}>
                 <SelectTrigger className="w-[160px]"><SelectValue placeholder="Source" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Sources</SelectItem>
-                  {(sourcesData || []).map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                  {(sourcesData || []).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <Select value={String(pageSize)} onValueChange={v => { setPageSize(Number(v)); setPage(0); }}>
+              <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(0); }}>
                 <SelectTrigger className="w-[120px]"><SelectValue placeholder="Per Page" /></SelectTrigger>
                 <SelectContent>
-                  {PAGE_SIZE_OPTIONS.map(s => (
+                  {PAGE_SIZE_OPTIONS.map((s) => (
                     <SelectItem key={s} value={String(s)}>{s === 0 ? "All" : `${s} / page`}</SelectItem>
                   ))}
                 </SelectContent>
@@ -313,8 +342,8 @@ export default function AdminLeads() {
                   <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
                 ) : (
                   data?.leads.map((l) => (
-                    <TableRow key={l.id} className={`cursor-pointer ${selectedIds.has(l.id) ? "bg-primary/5" : ""}`} onClick={() => { setSelectedLead(l); setNoteText(l.notes || ""); }}>
-                      <TableCell onClick={e => e.stopPropagation()}>
+                    <TableRow key={l.id} className={`cursor-pointer ${selectedIds.has(l.id) ? "bg-primary/5" : ""} ${l.deleted_at ? "opacity-60" : ""}`} onClick={() => { setSelectedLead(l); setNoteText(l.notes || ""); }}>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
                         <Checkbox
                           checked={selectedIds.has(l.id)}
                           onCheckedChange={() => toggleSelect(l.id)}
@@ -325,6 +354,7 @@ export default function AdminLeads() {
                         {l.name}
                         {l.reminder_flag && <Flag className="inline h-3 w-3 text-destructive ml-1" />}
                         {l.is_duplicate && <Badge variant="destructive" className="ml-1 text-[10px]">DUP</Badge>}
+                        {l.deleted_at && <Badge variant="secondary" className="ml-1 text-[10px]">TRASH</Badge>}
                       </TableCell>
                       <TableCell>
                         <div className="text-sm">{l.email}</div>
@@ -333,8 +363,8 @@ export default function AdminLeads() {
                       <TableCell className="text-sm">{l.course_interest || "—"}</TableCell>
                       <TableCell className="text-xs text-muted-foreground">{l.source_page || "—"}</TableCell>
                       <TableCell>
-                        <Select value={l.lead_stage || l.status} onValueChange={v => { updateStage.mutate({ id: l.id, oldStage: l.lead_stage || l.status, newStage: v }); }} >
-                          <SelectTrigger className="h-7 text-xs w-[120px]" onClick={e => e.stopPropagation()}>
+                        <Select value={l.lead_stage || l.status} onValueChange={(v) => { updateStage.mutate({ id: l.id, oldStage: l.lead_stage || l.status, newStage: v }); }}>
+                          <SelectTrigger className="h-7 text-xs w-[120px]" onClick={(e) => e.stopPropagation()}>
                             <Badge className={`${stageColors[l.lead_stage || l.status]} text-xs border-0`}>{stageLabels[l.lead_stage || l.status] || l.status}</Badge>
                           </SelectTrigger>
                           <SelectContent>
@@ -343,13 +373,15 @@ export default function AdminLeads() {
                         </Select>
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">{format(new Date(l.created_at), "dd MMM yyyy")}</TableCell>
-                      <TableCell className="text-right" onClick={e => e.stopPropagation()}>
+                      <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                         <Button variant="ghost" size="icon" onClick={() => handleToggleReminder(l.id, l.reminder_flag || false)}>
                           <Flag className={`h-4 w-4 ${l.reminder_flag ? "text-destructive fill-destructive" : "text-muted-foreground"}`} />
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleSoftDelete(l.id, l.name)}>
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
+                        {!l.deleted_at && (
+                          <Button variant="ghost" size="icon" onClick={() => handleSoftDelete(l.id, l.name)}>
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   ))
@@ -362,8 +394,8 @@ export default function AdminLeads() {
               </p>
               {totalPages > 1 && pageSize > 0 && (
                 <div className="flex gap-1">
-                  <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(p => p - 1)}><ChevronLeft className="h-4 w-4" /></Button>
-                  <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}><ChevronRight className="h-4 w-4" /></Button>
+                  <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}><ChevronLeft className="h-4 w-4" /></Button>
+                  <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage((p) => p + 1)}><ChevronRight className="h-4 w-4" /></Button>
                 </div>
               )}
             </div>
@@ -371,7 +403,6 @@ export default function AdminLeads() {
         </Card>
       </div>
 
-      {/* Lead Detail Dialog */}
       <Dialog open={!!selectedLead} onOpenChange={() => setSelectedLead(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>Lead: {selectedLead?.name}</DialogTitle></DialogHeader>
@@ -386,14 +417,14 @@ export default function AdminLeads() {
             </div>
             <div className="space-y-1">
               <label className="text-sm font-medium">Notes</label>
-              <Textarea value={noteText} onChange={e => setNoteText(e.target.value)} rows={3} />
+              <Textarea value={noteText} onChange={(e) => setNoteText(e.target.value)} rows={3} />
               <Button size="sm" onClick={handleSaveNotes}>Save Notes</Button>
             </div>
             {statusHistory && statusHistory.length > 0 && (
               <div>
                 <h4 className="text-sm font-medium mb-2">Status History</h4>
                 <div className="space-y-1 max-h-40 overflow-y-auto">
-                  {statusHistory.map(h => (
+                  {statusHistory.map((h) => (
                     <div key={h.id} className="text-xs flex items-center gap-2 py-1 border-b border-border">
                       <Badge className={`${stageColors[h.old_status || "new"]} text-[10px] border-0`}>{h.old_status || "—"}</Badge>
                       <span>→</span>
@@ -410,3 +441,4 @@ export default function AdminLeads() {
     </>
   );
 }
+
