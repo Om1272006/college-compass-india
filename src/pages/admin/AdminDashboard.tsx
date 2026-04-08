@@ -41,7 +41,7 @@ export default function AdminDashboard() {
         const batchSize = 1000;
         let from = 0;
         while (true) {
-          const { data } = await supabase.from("leads").select("id, status").range(from, from + batchSize - 1);
+          const { data } = await supabase.from("leads").select("id, status").is("deleted_at", null).range(from, from + batchSize - 1);
           if (!data || data.length === 0) break;
           allLeads = [...allLeads, ...data];
           if (data.length < batchSize) break;
@@ -53,9 +53,9 @@ export default function AdminDashboard() {
       const [colleges, leadsData, todayL, weekL, monthL, featured] = await Promise.all([
         supabase.from("colleges").select("id", { count: "exact", head: true }),
         fetchAllLeads(),
-        supabase.from("leads").select("id", { count: "exact", head: true }).gte("created_at", today),
-        supabase.from("leads").select("id", { count: "exact", head: true }).gte("created_at", weekAgo),
-        supabase.from("leads").select("id", { count: "exact", head: true }).gte("created_at", monthAgo),
+        supabase.from("leads").select("id", { count: "exact", head: true }).is("deleted_at", null).gte("created_at", today),
+        supabase.from("leads").select("id", { count: "exact", head: true }).is("deleted_at", null).gte("created_at", weekAgo),
+        supabase.from("leads").select("id", { count: "exact", head: true }).is("deleted_at", null).gte("created_at", monthAgo),
         supabase.from("colleges").select("id", { count: "exact", head: true }).eq("is_featured", true),
       ]);
 
