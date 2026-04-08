@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Search, ChevronLeft, ChevronRight, Filter, UserPlus, Download,
-  Eye, Phone, Trash2, ArrowUpDown
+  Eye, Phone, Trash2, ArrowUpDown, MessageSquare
 } from "lucide-react";
 import { ExcelImportExport } from "@/components/excel/ExcelImportExport";
 import { useToast } from "@/hooks/use-toast";
@@ -171,6 +171,14 @@ export default function LeadCaptureList() {
     return match ? match[1].trim() : "—";
   };
 
+  const getLastNote = (notes: string | null) => {
+    if (!notes) return "—";
+    // Remove College: prefix part to show actual counselor notes
+    const cleaned = notes.replace(/College:\s*.+?(?:\s*\||$)/, "").trim();
+    if (!cleaned) return "—";
+    return cleaned.length > 50 ? cleaned.slice(0, 50) + "…" : cleaned;
+  };
+
   const totalPages = Math.ceil((data?.total || 0) / PAGE_SIZE);
 
   return (
@@ -258,7 +266,7 @@ export default function LeadCaptureList() {
       {/* Leads Table */}
       <Card className="border-0 shadow-sm overflow-hidden">
         <div className="max-h-[600px] overflow-auto">
-          <Table className="min-w-[1200px]">
+          <Table className="min-w-[1400px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-20">Lead ID</TableHead>
@@ -270,15 +278,16 @@ export default function LeadCaptureList() {
                 <TableHead>Source</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
+                {isErpAdmin && <TableHead>Latest Note</TableHead>}
                 {isErpAdmin && <TableHead>Counselor</TableHead>}
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow><TableCell colSpan={isErpAdmin ? 11 : 10} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={isErpAdmin ? 12 : 10} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
               ) : data?.leads.length === 0 ? (
-                <TableRow><TableCell colSpan={isErpAdmin ? 11 : 10} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
+                <TableRow><TableCell colSpan={isErpAdmin ? 12 : 10} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
               ) : (
                 data?.leads.map((lead, idx) => (
                   <TableRow
@@ -316,6 +325,14 @@ export default function LeadCaptureList() {
                     <TableCell className="text-xs text-muted-foreground">
                       {format(new Date(lead.created_at), "dd MMM yyyy")}
                     </TableCell>
+                    {isErpAdmin && (
+                      <TableCell className="text-xs text-muted-foreground max-w-[180px]">
+                        <div className="flex items-start gap-1">
+                          {getLastNote(lead.notes) !== "—" && <MessageSquare className="h-3 w-3 text-primary mt-0.5 shrink-0" />}
+                          <span className="truncate">{getLastNote(lead.notes)}</span>
+                        </div>
+                      </TableCell>
+                    )}
                     {isErpAdmin && (
                       <TableCell onClick={e => e.stopPropagation()}>
                         <Select
