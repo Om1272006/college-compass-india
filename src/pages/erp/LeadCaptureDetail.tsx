@@ -398,12 +398,12 @@ export default function LeadCaptureDetail() {
                 <Select value={callForm.outcome} onValueChange={(v) => setCallForm(f => ({ ...f, outcome: v }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="answered">Answered</SelectItem>
+                    <SelectItem value="answered">Connected / Answered</SelectItem>
                     <SelectItem value="no_answer">No Answer</SelectItem>
-                    <SelectItem value="busy">Busy</SelectItem>
-                    <SelectItem value="voicemail">Voicemail</SelectItem>
+                    <SelectItem value="busy">Busy / Switch Off</SelectItem>
+                    <SelectItem value="voicemail">No Service / Voicemail</SelectItem>
                     <SelectItem value="wrong_number">Wrong Number</SelectItem>
-                    <SelectItem value="callback_requested">Callback</SelectItem>
+                    <SelectItem value="callback_requested">Callback Requested</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
