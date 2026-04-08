@@ -301,10 +301,10 @@ export default function LeadCaptureList() {
                     </TableCell>
                     <TableCell onClick={e => e.stopPropagation()}>
                       <Select value={lead.status} onValueChange={(v) => updateStatus.mutate({ id: lead.id, newStatus: v })}>
-                        <SelectTrigger className="h-7 text-xs w-[140px]">
-                          <Badge className={`${statusColors[lead.status]} text-[10px] border-0`}>
+                        <SelectTrigger className="h-8 text-xs w-[180px]">
+                          <span className={`${statusColors[lead.status]} text-[10px] px-2 py-0.5 rounded-full truncate max-w-[150px] inline-block`}>
                             {statusLabels[lead.status] || lead.status}
-                          </Badge>
+                          </span>
                         </SelectTrigger>
                         <SelectContent>
                           {Object.entries(statusLabels).map(([k, v]) => (
