@@ -40,7 +40,6 @@ export const adminStageColors: Record<string, string> = {
 // We map extra UI statuses to the closest enum values
 export const erpStatusLabels: Record<string, string> = {
   new: "New Lead",
-  contacted: "Contacted",
   interested: "Interested",
   connected: "Connected",
   call_back: "Call Back",
@@ -58,7 +57,6 @@ export const erpStatusLabels: Record<string, string> = {
 
 export const erpStatusColors: Record<string, string> = {
   new: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
-  contacted: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
   interested: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400",
   connected: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
   call_back: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
@@ -75,5 +73,5 @@ export const erpStatusColors: Record<string, string> = {
 };
 
 // For ERP funnel overview on dashboard
-export const erpFunnelStages = ["new", "contacted", "interested", "connected", "call_back", "follow_up", "converted", "not_interested"];
-export const erpFunnelColors = ["#3b82f6", "#eab308", "#a855f7", "#10b981", "#f97316", "#f59e0b", "#22c55e", "#ef4444"];
+export const erpFunnelStages = ["new", "interested", "connected", "call_back", "follow_up", "converted", "not_interested"];
+export const erpFunnelColors = ["#3b82f6", "#a855f7", "#10b981", "#f97316", "#f59e0b", "#22c55e", "#ef4444"];
