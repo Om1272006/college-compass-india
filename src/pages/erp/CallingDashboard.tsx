@@ -455,7 +455,7 @@ export default function CallingDashboard() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Counselor Calling Dashboard</h1>
           <p className="text-sm text-muted-foreground">
-            {data?.total || 0} leads • {isErpAdmin ? "All counselors" : "Your leads"}
+            {allLeadsForCounts?.length || data?.total || 0} leads • {isErpAdmin ? "All counselors" : "Your leads"}
             {todayFollowUps > 0 && <span className="ml-2 text-primary font-medium">🔔 {todayFollowUps} follow-ups today</span>}
             {overdueFollowUps > 0 && <span className="ml-2 text-destructive font-medium">⚠ {overdueFollowUps} overdue</span>}
           </p>
