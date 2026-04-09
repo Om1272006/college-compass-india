@@ -613,13 +613,13 @@ export default function UserDetailPage() {
           queryClient.invalidateQueries({ queryKey: ["user-detail-leads", userId] });
         }
       }}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden">
+        <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col overflow-hidden">
           <DialogHeader>
             <DialogTitle>Bulk Assign Leads to {profile?.full_name || profile?.email}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3 overflow-hidden">
+          <div className="flex-1 flex flex-col space-y-3 overflow-hidden min-h-0">
             {/* Excel Upload Section */}
-            <div className="flex flex-wrap items-center gap-2 p-3 bg-muted/50 rounded-lg border border-dashed">
+            <div className="flex flex-wrap items-center gap-2 p-3 bg-muted/50 rounded-lg border border-dashed shrink-0">
               <FileSpreadsheet className="h-5 w-5 text-green-600 shrink-0" />
               <div className="flex-1 min-w-0 text-sm">
                 <p className="font-medium">Upload any Excel to auto-assign leads</p>
@@ -636,17 +636,17 @@ export default function UserDetailPage() {
               </div>
             </div>
 
-            <div className="relative">
+            <div className="relative shrink-0">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Search leads by name, phone, email..." className="pl-9" value={bulkSearch} onChange={(e) => setBulkSearch(e.target.value)} />
             </div>
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <div className="flex items-center justify-between text-sm text-muted-foreground shrink-0">
               <span>{selectedLeadIds.length} selected</span>
               <Button variant="ghost" size="sm" onClick={toggleSelectAll}>
                 {filteredBulkLeads.every((l) => selectedLeadIds.includes(l.id)) ? "Deselect All" : "Select All"}
               </Button>
             </div>
-            <ScrollArea className="h-[400px] border rounded-md overflow-x-auto">
+            <ScrollArea className="flex-1 min-h-0 border rounded-md">
               <Table className="table-fixed w-full">
                 <TableHeader>
                   <TableRow>
@@ -678,12 +678,12 @@ export default function UserDetailPage() {
                 </TableBody>
               </Table>
             </ScrollArea>
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setBulkOpen(false)}>Cancel</Button>
-              <Button disabled={selectedLeadIds.length === 0 || bulkAssignMutation.isPending} onClick={() => bulkAssignMutation.mutate(selectedLeadIds)}>
-                {bulkAssignMutation.isPending ? "Assigning..." : `Assign ${selectedLeadIds.length} Leads`}
-              </Button>
-            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-3 border-t shrink-0">
+            <Button variant="outline" onClick={() => setBulkOpen(false)}>Cancel</Button>
+            <Button disabled={selectedLeadIds.length === 0 || bulkAssignMutation.isPending} onClick={() => bulkAssignMutation.mutate(selectedLeadIds)}>
+              {bulkAssignMutation.isPending ? "Assigning..." : `Assign ${selectedLeadIds.length} Leads`}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
