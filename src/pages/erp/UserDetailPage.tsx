@@ -146,8 +146,8 @@ export default function UserDetailPage() {
     },
     onSuccess: (_, leadIds) => {
       queryClient.invalidateQueries({ queryKey: ["user-detail-leads"] });
-      toast({ title: `${leadIds.length} leads assigned ✅` });
-      setBulkOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["bulk-assign-leads"] });
+      toast({ title: `${leadIds.length} leads assigned successfully ✅` });
       setSelectedLeadIds([]);
     },
     onError: (err: any) => {
@@ -613,25 +613,27 @@ export default function UserDetailPage() {
           queryClient.invalidateQueries({ queryKey: ["user-detail-leads", userId] });
         }
       }}>
-        <DialogContent className="max-w-2xl max-h-[80vh]">
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden">
           <DialogHeader>
             <DialogTitle>Bulk Assign Leads to {profile?.full_name || profile?.email}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3">
+          <div className="space-y-3 overflow-hidden">
             {/* Excel Upload Section */}
-            <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg border border-dashed">
+            <div className="flex flex-wrap items-center gap-2 p-3 bg-muted/50 rounded-lg border border-dashed">
               <FileSpreadsheet className="h-5 w-5 text-green-600 shrink-0" />
-              <div className="flex-1 text-sm">
+              <div className="flex-1 min-w-0 text-sm">
                 <p className="font-medium">Upload any Excel to auto-assign leads</p>
                 <p className="text-muted-foreground text-xs">Matches existing leads by Name/Phone/Email. Unmatched rows are created as new leads & assigned automatically.</p>
               </div>
               <input ref={fileInputRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleExcelUpload} />
-              <Button variant="outline" size="sm" onClick={downloadTemplate} className="gap-1 text-xs">
-                <Download className="h-3 w-3" /> Template
-              </Button>
-              <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()} disabled={excelUploading} className="gap-1 text-xs">
-                <Upload className="h-3 w-3" /> {excelUploading ? "Processing..." : "Upload"}
-              </Button>
+              <div className="flex gap-1 shrink-0">
+                <Button variant="outline" size="sm" onClick={downloadTemplate} className="gap-1 text-xs">
+                  <Download className="h-3 w-3" /> Template
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()} disabled={excelUploading} className="gap-1 text-xs">
+                  <Upload className="h-3 w-3" /> {excelUploading ? "Processing..." : "Upload"}
+                </Button>
+              </div>
             </div>
 
             <div className="relative">
