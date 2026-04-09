@@ -163,7 +163,7 @@ export default function AdminLeads() {
     if (!error) {
       await logActivity("delete", "lead", id, { name });
       toast({ title: "Lead moved to trash" });
-      qc.invalidateQueries({ queryKey: ["admin-leads"] });
+      qc.invalidateQueries({ queryKey: ["admin-leads"] }); qc.invalidateQueries({ queryKey: ["admin-leads-stage-counts"] });
     }
   };
 
@@ -182,7 +182,7 @@ export default function AdminLeads() {
     }
     setSelectedIds(new Set());
     toast({ title: `${successCount} leads moved to trash` });
-    qc.invalidateQueries({ queryKey: ["admin-leads"] });
+    qc.invalidateQueries({ queryKey: ["admin-leads"] }); qc.invalidateQueries({ queryKey: ["admin-leads-stage-counts"] });
   };
 
   const handleSaveNotes = async () => {
@@ -239,7 +239,7 @@ export default function AdminLeads() {
             tableType="leads"
             userId={user?.id}
             existingData={data?.leads}
-            onImportComplete={() => qc.invalidateQueries({ queryKey: ["admin-leads"] })}
+            onImportComplete={() => { qc.invalidateQueries({ queryKey: ["admin-leads"] }); qc.invalidateQueries({ queryKey: ["admin-leads-stage-counts"] }); }}
             label="Leads"
           />
         </div>
