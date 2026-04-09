@@ -44,7 +44,6 @@ export default function CallLogsPage() {
       const { data } = await supabase.from("profiles").select("user_id, email, full_name, display_name");
       return data || [];
     },
-    enabled: isErpAdmin,
   });
 
   const { data: leads, isLoading } = useQuery({
