@@ -171,8 +171,14 @@ export default function LeadCaptureDetail() {
 
   const saveNotes = useMutation({
     mutationFn: async () => {
+      if (!noteText.trim()) throw new Error("Please enter a remark");
+      const timestamp = format(new Date(), "dd MMM yyyy, h:mm a");
+      const newEntry = `[${timestamp}] ${noteText.trim()}`;
+      const updatedNotes = lead?.notes
+        ? `${newEntry}\n---\n${lead.notes}`
+        : newEntry;
       await supabase.from("erp_leads").update({
-        notes: noteText,
+        notes: updatedNotes,
         last_note_at: new Date().toISOString(),
         last_activity_at: new Date().toISOString(),
       }).eq("id", id!);
@@ -180,13 +186,17 @@ export default function LeadCaptureDetail() {
         lead_id: id!,
         user_id: user?.id!,
         action_type: "note_added",
-        notes: noteText,
+        notes: noteText.trim(),
       });
     },
     onSuccess: () => {
+      setNoteText("");
       queryClient.invalidateQueries({ queryKey: ["lead-detail", id] });
       queryClient.invalidateQueries({ queryKey: ["lead-timeline-detail", id] });
-      toast({ title: "Notes saved" });
+      toast({ title: "Remark added successfully" });
+    },
+    onError: (err: any) => {
+      toast({ title: err.message || "Error saving remark", variant: "destructive" });
     },
   });
 
@@ -606,26 +616,33 @@ export default function LeadCaptureDetail() {
             {/* Notes Tab */}
             <TabsContent value="notes" className="mt-4">
               <Card className="p-5 border-0 shadow-sm">
-                <h4 className="text-sm font-medium text-foreground mb-3">Current Notes / Remarks</h4>
-                {lead.notes ? (
-                  <div className="p-3 rounded-lg bg-muted/50 mb-4 text-sm text-foreground whitespace-pre-wrap">
-                    {lead.notes}
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground mb-4">No notes added yet.</p>
-                )}
-                <Separator className="my-4" />
-                <h4 className="text-sm font-medium text-foreground mb-2">Update Notes</h4>
+                <h4 className="text-sm font-medium text-foreground mb-3">Add New Remark</h4>
                 <Textarea
-                  value={noteText || lead.notes || ""}
+                  value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
-                  rows={5}
-                  placeholder="Add notes about this lead..."
+                  rows={3}
+                  placeholder="Type your remark here..."
                   className="mb-3"
                 />
-                <Button size="sm" onClick={() => saveNotes.mutate()} disabled={saveNotes.isPending}>
-                  <Save className="h-4 w-4 mr-1" /> Save Notes
+                <Button size="sm" onClick={() => saveNotes.mutate()} disabled={saveNotes.isPending || !noteText.trim()}>
+                  <Save className="h-4 w-4 mr-1" /> {saveNotes.isPending ? "Saving..." : "Add Remark"}
                 </Button>
+
+                <Separator className="my-4" />
+                <h4 className="text-sm font-medium text-foreground mb-3">Remark History</h4>
+                {lead.notes ? (
+                  <ScrollArea className="max-h-[400px]">
+                    <div className="space-y-2">
+                      {lead.notes.split("\n---\n").map((entry, idx) => (
+                        <div key={idx} className="p-3 rounded-lg bg-muted/50 border border-border/50 text-sm text-foreground whitespace-pre-wrap">
+                          {entry}
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-6">No remarks added yet.</p>
+                )}
               </Card>
             </TabsContent>
 
