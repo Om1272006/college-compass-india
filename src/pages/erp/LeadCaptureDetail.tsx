@@ -616,26 +616,33 @@ export default function LeadCaptureDetail() {
             {/* Notes Tab */}
             <TabsContent value="notes" className="mt-4">
               <Card className="p-5 border-0 shadow-sm">
-                <h4 className="text-sm font-medium text-foreground mb-3">Current Notes / Remarks</h4>
-                {lead.notes ? (
-                  <div className="p-3 rounded-lg bg-muted/50 mb-4 text-sm text-foreground whitespace-pre-wrap">
-                    {lead.notes}
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground mb-4">No notes added yet.</p>
-                )}
-                <Separator className="my-4" />
-                <h4 className="text-sm font-medium text-foreground mb-2">Update Notes</h4>
+                <h4 className="text-sm font-medium text-foreground mb-3">Add New Remark</h4>
                 <Textarea
-                  value={noteText || lead.notes || ""}
+                  value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
-                  rows={5}
-                  placeholder="Add notes about this lead..."
+                  rows={3}
+                  placeholder="Type your remark here..."
                   className="mb-3"
                 />
-                <Button size="sm" onClick={() => saveNotes.mutate()} disabled={saveNotes.isPending}>
-                  <Save className="h-4 w-4 mr-1" /> Save Notes
+                <Button size="sm" onClick={() => saveNotes.mutate()} disabled={saveNotes.isPending || !noteText.trim()}>
+                  <Save className="h-4 w-4 mr-1" /> {saveNotes.isPending ? "Saving..." : "Add Remark"}
                 </Button>
+
+                <Separator className="my-4" />
+                <h4 className="text-sm font-medium text-foreground mb-3">Remark History</h4>
+                {lead.notes ? (
+                  <ScrollArea className="max-h-[400px]">
+                    <div className="space-y-2">
+                      {lead.notes.split("\n---\n").map((entry, idx) => (
+                        <div key={idx} className="p-3 rounded-lg bg-muted/50 border border-border/50 text-sm text-foreground whitespace-pre-wrap">
+                          {entry}
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-6">No remarks added yet.</p>
+                )}
               </Card>
             </TabsContent>
 
