@@ -81,6 +81,7 @@ function normalizeLeadStatus(status: string | null | undefined): string {
 }
 
 export default function CallingDashboard() {
+  const navigate = useNavigate();
   const { user, hasRole } = useAuth();
   const isErpAdmin = hasRole("admin") || hasRole("super_admin");
   const queryClient = useQueryClient();
