@@ -51,6 +51,7 @@ export default function FollowUpsPage() {
   const completedToday = allFollowups?.filter(l => l.follow_up_date && isToday(new Date(l.follow_up_date)) && l.last_call_at && isToday(new Date(l.last_call_at))).length || 0;
   const pendingToday = totalToday - completedToday;
   const overdueCount = allFollowups?.filter(l => l.follow_up_date && isBefore(new Date(l.follow_up_date), today) && !isToday(new Date(l.follow_up_date))).length || 0;
+  const upcomingCount = allFollowups?.filter(l => l.follow_up_date && !isToday(new Date(l.follow_up_date)) && !isBefore(new Date(l.follow_up_date), today)).length || 0;
 
   const { data: followups, isLoading } = useQuery({
     queryKey: ["followups", filter, user?.id],
