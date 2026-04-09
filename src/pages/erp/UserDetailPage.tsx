@@ -646,21 +646,20 @@ export default function UserDetailPage() {
                 {filteredBulkLeads.every((l) => selectedLeadIds.includes(l.id)) ? "Deselect All" : "Select All"}
               </Button>
             </div>
-            <ScrollArea className="h-[400px] border rounded-md">
-              <Table>
+            <ScrollArea className="h-[400px] border rounded-md overflow-x-auto">
+              <Table className="table-fixed w-full">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-10"></TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Phone</TableHead>
-                    <TableHead>Course</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Current Assignee</TableHead>
+                    <TableHead className="w-[30%]">Name</TableHead>
+                    <TableHead className="w-[20%]">Phone</TableHead>
+                    <TableHead className="w-[18%]">Course</TableHead>
+                    <TableHead className="w-[22%]">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredBulkLeads.length === 0 ? (
-                    <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">No leads found</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={5} className="text-center py-6 text-muted-foreground">No leads found</TableCell></TableRow>
                   ) : (
                     filteredBulkLeads.map((l) => {
                       return (
@@ -668,11 +667,10 @@ export default function UserDetailPage() {
                           <TableCell>
                             <Checkbox checked={selectedLeadIds.includes(l.id)} onCheckedChange={() => toggleLeadSelect(l.id)} />
                           </TableCell>
-                          <TableCell className="font-medium">{l.name}</TableCell>
+                          <TableCell className="font-medium truncate">{l.name}</TableCell>
                           <TableCell className="text-sm">{l.phone || "—"}</TableCell>
-                          <TableCell className="text-sm">{l.company || "—"}</TableCell>
-                          <TableCell><Badge variant="secondary" className={`text-[10px] whitespace-nowrap ${statusColors[l.status] || ""}`}>{statusLabels[l.status] || l.status}</Badge></TableCell>
-                          <TableCell className="text-xs text-muted-foreground">{l.assigned_to ? "Other" : "Unassigned"}</TableCell>
+                          <TableCell className="text-sm truncate">{l.company || "—"}</TableCell>
+                          <TableCell><Badge variant="secondary" className={`text-[10px] whitespace-nowrap overflow-hidden text-ellipsis max-w-full inline-block ${statusColors[l.status] || ""}`}>{statusLabels[l.status] || l.status}</Badge></TableCell>
                         </TableRow>
                       );
                     })
