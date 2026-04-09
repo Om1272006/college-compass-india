@@ -494,7 +494,7 @@ export default function UserDetailPage() {
                       <TableCell className="text-sm">{l.phone || "—"}</TableCell>
                       <TableCell className="text-sm">{l.email || "—"}</TableCell>
                       <TableCell className="text-sm">{l.source || "—"}</TableCell>
-                      <TableCell><Badge className={statusColor(l.status)}>{l.status}</Badge></TableCell>
+                      <TableCell><Badge variant="secondary" className={`text-[10px] whitespace-nowrap ${statusColors[l.status] || ""}`}>{statusLabels[l.status] || l.status}</Badge></TableCell>
                       <TableCell className="text-sm">{l.next_follow_up_at ? format(new Date(l.next_follow_up_at), "dd MMM") : "—"}</TableCell>
                       <TableCell className="text-sm">{format(new Date(l.created_at), "dd MMM yyyy")}</TableCell>
                     </TableRow>
