@@ -9,6 +9,13 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 
 import { erpStatusLabels as statusLabels, erpFunnelStages, erpFunnelColors as funnelBarColors } from "@/utils/leadStatusConstants";
 
+function normalizeStatus(status: string | null | undefined): string {
+  if (!status) return "new";
+  const n = status.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  if (n === "new_lead") return "new";
+  return n;
+}
+
 export default function ERPDashboard() {
   const { user, hasRole } = useAuth();
   const isErpAdmin = hasRole("admin") || hasRole("super_admin");
@@ -35,7 +42,10 @@ export default function ERPDashboard() {
 
       const myLeads = isErpAdmin ? allLeads : allLeads.filter(l => l.assigned_to === user?.id);
       const statusCounts: Record<string, number> = {};
-      myLeads.forEach(l => { statusCounts[l.status] = (statusCounts[l.status] || 0) + 1; });
+      myLeads.forEach(l => {
+        const key = normalizeStatus(l.status);
+        statusCounts[key] = (statusCounts[key] || 0) + 1;
+      });
 
       const todayStr = new Date().toISOString().split("T")[0];
       const todayLeads = myLeads.filter(l => l.created_at?.startsWith(todayStr)).length || 0;
