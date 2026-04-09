@@ -660,18 +660,17 @@ export default function UserDetailPage() {
                   {filteredBulkLeads.length === 0 ? (
                     <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">No leads found</TableCell></TableRow>
                   ) : (
-                    filteredBulkLeads.map((l) => {
-                      const isAlreadyAssigned = l.assigned_to === userId;
+                    filteredBulkLeads.filter((l) => l.assigned_to !== userId).map((l) => {
                       return (
-                        <TableRow key={l.id} className={isAlreadyAssigned ? "opacity-50" : "cursor-pointer hover:bg-muted/50"} onClick={() => !isAlreadyAssigned && toggleLeadSelect(l.id)}>
+                        <TableRow key={l.id} className="cursor-pointer hover:bg-muted/50" onClick={() => toggleLeadSelect(l.id)}>
                           <TableCell>
-                            <Checkbox checked={selectedLeadIds.includes(l.id)} disabled={isAlreadyAssigned} onCheckedChange={() => toggleLeadSelect(l.id)} />
+                            <Checkbox checked={selectedLeadIds.includes(l.id)} onCheckedChange={() => toggleLeadSelect(l.id)} />
                           </TableCell>
                           <TableCell className="font-medium">{l.name}</TableCell>
                           <TableCell className="text-sm">{l.phone || "—"}</TableCell>
                           <TableCell className="text-sm">{l.company || "—"}</TableCell>
-                          <TableCell><Badge variant="secondary" className={`text-[10px] whitespace-nowrap max-w-[120px] truncate ${statusColors[l.status] || ""}`}>{statusLabels[l.status] || l.status}</Badge></TableCell>
-                          <TableCell className="text-xs text-muted-foreground">{isAlreadyAssigned ? "This user" : l.assigned_to ? "Other" : "Unassigned"}</TableCell>
+                          <TableCell><Badge variant="secondary" className={`text-[10px] whitespace-nowrap ${statusColors[l.status] || ""}`}>{statusLabels[l.status] || l.status}</Badge></TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{l.assigned_to ? "Other" : "Unassigned"}</TableCell>
                         </TableRow>
                       );
                     })
