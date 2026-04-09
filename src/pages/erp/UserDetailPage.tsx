@@ -517,7 +517,9 @@ export default function UserDetailPage() {
                           />
                         </TableCell>
                       )}
-                      <TableCell className="font-medium">{l.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <button onClick={() => navigate(`/secure-admin/lead-capture/${l.id}`)} className="text-primary hover:underline text-left font-medium">{l.name}</button>
+                      </TableCell>
                       <TableCell className="text-sm">{l.phone || "—"}</TableCell>
                       <TableCell className="text-sm">{l.email || "—"}</TableCell>
                       <TableCell className="text-sm">{l.source || "—"}</TableCell>

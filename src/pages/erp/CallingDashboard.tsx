@@ -617,7 +617,9 @@ export default function CallingDashboard() {
                 .map((lead, idx) => (
                   <TableRow key={lead.id} className="bg-primary/5 hover:bg-primary/10">
                     <TableCell className="text-xs font-mono font-semibold text-primary">AV{String(idx + 1).padStart(4, "0")}</TableCell>
-                    <TableCell className="font-medium text-foreground text-sm">{lead.name}</TableCell>
+                    <TableCell className="font-medium text-sm">
+                      <button onClick={() => navigate(`/erp/lead-capture/${lead.id}`)} className="text-primary hover:underline text-left font-medium">{lead.name}</button>
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1">
                         <a href={`tel:${lead.phone}`} className="text-sm text-primary hover:underline">{lead.phone || "—"}</a>
@@ -673,7 +675,9 @@ export default function CallingDashboard() {
                   const fDate = lead.follow_up_date || lead.next_follow_up_at;
                   return (
                     <TableRow key={lead.id} className="bg-destructive/5 hover:bg-destructive/10">
-                      <TableCell className="font-medium text-foreground text-sm">{lead.name}</TableCell>
+                      <TableCell className="font-medium text-sm">
+                        <button onClick={() => navigate(`/erp/lead-capture/${lead.id}`)} className="text-primary hover:underline text-left font-medium">{lead.name}</button>
+                      </TableCell>
                       <TableCell>
                         <a href={`tel:${lead.phone}`} className="text-sm text-primary hover:underline">{lead.phone || "—"}</a>
                       </TableCell>
@@ -784,7 +788,9 @@ export default function CallingDashboard() {
                       )}
                     >
                       <TableCell className="text-xs font-mono font-semibold text-primary">{getLeadCode(idx)}</TableCell>
-                      <TableCell className="font-medium text-foreground">{lead.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <button onClick={() => navigate(`/erp/lead-capture/${lead.id}`)} className="text-primary hover:underline text-left font-medium">{lead.name}</button>
+                      </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1.5">
                           <a href={`tel:${lead.phone}`} className="text-sm text-primary hover:underline font-medium">{lead.phone || "—"}</a>
