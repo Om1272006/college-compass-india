@@ -154,7 +154,7 @@ export default function AdminLeads() {
       await logLeadStatusChange(id, oldStage, newStage);
       await logActivity("status_change", "lead", id, { from: oldStage, to: newStage });
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-leads"] }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-leads"] }); qc.invalidateQueries({ queryKey: ["admin-leads-stage-counts"] }); },
   });
 
   const handleSoftDelete = async (id: string, name: string) => {
