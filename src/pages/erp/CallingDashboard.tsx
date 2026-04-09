@@ -70,6 +70,15 @@ function isFollowUpOverdue(dateStr: string | null): boolean {
   return isBefore(d, startOfDay(new Date()));
 }
 
+function normalizeLeadStatus(status: string | null | undefined): string {
+  if (!status) return "new";
+
+  const normalized = status.toString().trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+
+  if (normalized === "new_lead") return "new";
+  return normalized;
+}
+
 export default function CallingDashboard() {
   const { user, hasRole } = useAuth();
   const isErpAdmin = hasRole("admin") || hasRole("super_admin");
@@ -100,6 +109,7 @@ export default function CallingDashboard() {
   // Follow-up date picker for inline update
   const [followUpLeadId, setFollowUpLeadId] = useState<string | null>(null);
   const [followUpDate, setFollowUpDate] = useState<Date | undefined>(undefined);
+  const statusCountsQueryKey = ["all-leads-status-counts", user?.id];
 
   // Fetch team members for assignment
   const { data: teamMembers } = useQuery({
@@ -134,7 +144,7 @@ export default function CallingDashboard() {
 
   // Fetch ALL leads for accurate status counts (not limited by pagination)
   const { data: allLeadsForCounts } = useQuery({
-    queryKey: ["all-leads-status-counts", user?.id],
+    queryKey: statusCountsQueryKey,
     queryFn: async () => {
       let all: { status: string; assigned_to: string | null; follow_up_date: string | null; next_follow_up_at: string | null }[] = [];
       let from = 0;
@@ -300,6 +310,7 @@ export default function CallingDashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["counselor-leads"] });
+      queryClient.invalidateQueries({ queryKey: statusCountsQueryKey });
       queryClient.invalidateQueries({ queryKey: ["lead-call-history"] });
       queryClient.invalidateQueries({ queryKey: ["lead-timeline"] });
       setCallDialogOpen(false);
@@ -349,6 +360,7 @@ export default function CallingDashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["counselor-leads"] });
+      queryClient.invalidateQueries({ queryKey: statusCountsQueryKey });
       toast({ title: "Status updated" });
     },
   });
@@ -371,6 +383,7 @@ export default function CallingDashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["counselor-leads"] });
+      queryClient.invalidateQueries({ queryKey: statusCountsQueryKey });
       setFollowUpLeadId(null);
       toast({ title: "Follow-up date updated" });
     },
@@ -410,6 +423,7 @@ export default function CallingDashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["counselor-leads"] });
+      queryClient.invalidateQueries({ queryKey: statusCountsQueryKey });
       queryClient.invalidateQueries({ queryKey: ["lead-counts-by-user"] });
       setAddLeadOpen(false);
       setLeadForm({ name: "", phone: "", email: "", company: "", source: "", notes: "", status: "new", follow_up_date: "", assigned_to: "" });
@@ -445,6 +459,14 @@ export default function CallingDashboard() {
   const selectClassName = "flex h-7 w-full items-center rounded-md border border-input bg-background px-2 py-1 text-xs ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
   // Counts for status cards (from ALL leads, not just current page)
+  const statusCounts = useMemo(() => {
+    return (allLeadsForCounts || []).reduce<Record<string, number>>((acc, lead) => {
+      const key = normalizeLeadStatus(lead.status);
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {});
+  }, [allLeadsForCounts]);
+
   const todayFollowUps = allLeadsForCounts?.filter(l => isFollowUpToday(l.follow_up_date || l.next_follow_up_at)).length || 0;
   const overdueFollowUps = allLeadsForCounts?.filter(l => isFollowUpOverdue(l.follow_up_date || l.next_follow_up_at)).length || 0;
 
@@ -465,7 +487,10 @@ export default function CallingDashboard() {
             tableType="erp_leads"
             userId={user?.id}
             existingData={data?.leads}
-            onImportComplete={() => queryClient.invalidateQueries({ queryKey: ["counselor-leads"] })}
+            onImportComplete={() => {
+              queryClient.invalidateQueries({ queryKey: ["counselor-leads"] });
+              queryClient.invalidateQueries({ queryKey: statusCountsQueryKey });
+            }}
             label="Leads"
           />
           <Dialog open={addLeadOpen} onOpenChange={(o) => { setAddLeadOpen(o); if (!o) setDuplicateWarning(null); }}>
@@ -672,7 +697,7 @@ export default function CallingDashboard() {
       {/* Status Filter Cards */}
       <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
         {Object.entries(statusLabels).map(([key, label]) => {
-          const count = allLeadsForCounts?.filter(l => l.status === key).length || 0;
+          const count = statusCounts[key] || 0;
           return (
             <Card
               key={key}
