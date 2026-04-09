@@ -17,6 +17,7 @@ import { ArrowLeft, Phone, Mail, Calendar, Clock, TrendingUp, User, Activity, Pl
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import * as XLSX from "xlsx";
+import { erpStatusLabels as statusLabels, erpStatusColors as statusColors } from "@/utils/leadStatusConstants";
 
 export default function UserDetailPage() {
   const { userId } = useParams<{ userId: string }>();
@@ -669,7 +670,7 @@ export default function UserDetailPage() {
                           <TableCell className="font-medium">{l.name}</TableCell>
                           <TableCell className="text-sm">{l.phone || "—"}</TableCell>
                           <TableCell className="text-sm">{l.company || "—"}</TableCell>
-                          <TableCell><Badge variant="outline" className="text-xs capitalize">{l.status}</Badge></TableCell>
+                          <TableCell><Badge variant="secondary" className={`text-xs ${statusColors[l.status] || ""}`}>{statusLabels[l.status] || l.status}</Badge></TableCell>
                           <TableCell className="text-xs text-muted-foreground">{isAlreadyAssigned ? "This user" : l.assigned_to ? "Other" : "Unassigned"}</TableCell>
                         </TableRow>
                       );
