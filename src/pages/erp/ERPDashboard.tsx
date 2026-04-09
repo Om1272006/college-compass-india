@@ -81,7 +81,7 @@ export default function ERPDashboard() {
     name: statusLabels[stage],
     value: stats?.statusCounts[stage] || 0,
     fill: funnelBarColors[idx],
-  }));
+  })).filter(d => d.value > 0);
 
   // Calculate conversion % between stages
   const getConversionRate = (fromStage: string, toStage: string) => {
