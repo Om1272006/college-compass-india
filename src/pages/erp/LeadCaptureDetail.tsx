@@ -1,4 +1,4 @@
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -11,9 +11,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 import {
-  ArrowLeft, Phone, Mail, MapPin, BookOpen, Globe, Calendar,
-  MessageSquare, Clock, User, Edit, Save, PhoneCall
+  ArrowLeft, Phone, Mail, BookOpen, Globe, Calendar,
+  MessageSquare, Clock, User, Edit, Save, PhoneCall, Hash,
+  Activity, UserCheck, FileText, AlertCircle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -38,13 +41,13 @@ export default function LeadCaptureDetail() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const [editing, setEditing] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [callDialogOpen, setCallDialogOpen] = useState(false);
   const [callForm, setCallForm] = useState({
     duration_min: "0", duration_sec: "0", outcome: "answered" as string, notes: "",
   });
 
+  // Fetch lead
   const { data: lead, isLoading } = useQuery({
     queryKey: ["lead-detail", id],
     queryFn: async () => {
@@ -55,6 +58,7 @@ export default function LeadCaptureDetail() {
     enabled: !!id,
   });
 
+  // Fetch all call history with caller profiles
   const { data: callHistory } = useQuery({
     queryKey: ["lead-calls", id],
     queryFn: async () => {
@@ -63,11 +67,27 @@ export default function LeadCaptureDetail() {
         .select("*")
         .eq("lead_id", id!)
         .order("created_at", { ascending: false });
-      return data || [];
+      if (!data || data.length === 0) return [];
+      
+      // Get unique user_ids and fetch their profiles
+      const userIds = [...new Set(data.map(c => c.user_id))];
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, email, display_name")
+        .in("user_id", userIds);
+      
+      const profileMap: Record<string, any> = {};
+      profiles?.forEach(p => { profileMap[p.user_id] = p; });
+      
+      return data.map(call => ({
+        ...call,
+        caller_name: profileMap[call.user_id]?.full_name || profileMap[call.user_id]?.display_name || profileMap[call.user_id]?.email || "Unknown",
+      }));
     },
     enabled: !!id,
   });
 
+  // Fetch timeline with user profiles
   const { data: timeline } = useQuery({
     queryKey: ["lead-timeline-detail", id],
     queryFn: async () => {
@@ -76,11 +96,25 @@ export default function LeadCaptureDetail() {
         .select("*")
         .eq("lead_id", id!)
         .order("created_at", { ascending: false });
-      return data || [];
+      if (!data || data.length === 0) return [];
+      
+      const userIds = [...new Set(data.filter(t => t.user_id).map(t => t.user_id!))];
+      const { data: profiles } = userIds.length > 0
+        ? await supabase.from("profiles").select("user_id, full_name, email, display_name").in("user_id", userIds)
+        : { data: [] };
+      
+      const profileMap: Record<string, any> = {};
+      profiles?.forEach(p => { profileMap[p.user_id] = p; });
+      
+      return data.map(entry => ({
+        ...entry,
+        user_name: entry.user_id ? (profileMap[entry.user_id]?.full_name || profileMap[entry.user_id]?.display_name || profileMap[entry.user_id]?.email || "Unknown") : "System",
+      }));
     },
     enabled: !!id,
   });
 
+  // Fetch assigned counselor
   const { data: counselor } = useQuery({
     queryKey: ["lead-counselor", lead?.assigned_to],
     queryFn: async () => {
@@ -89,6 +123,17 @@ export default function LeadCaptureDetail() {
       return data;
     },
     enabled: !!lead?.assigned_to,
+  });
+
+  // Fetch created by user
+  const { data: createdByUser } = useQuery({
+    queryKey: ["lead-created-by", lead?.created_by],
+    queryFn: async () => {
+      if (!lead?.created_by) return null;
+      const { data } = await supabase.from("profiles").select("*").eq("user_id", lead.created_by).single();
+      return data;
+    },
+    enabled: !!lead?.created_by,
   });
 
   const updateStatus = useMutation({
@@ -166,27 +211,36 @@ export default function LeadCaptureDetail() {
     },
   });
 
+  // Extract college info from notes
+  const extractCollegeFromNotes = (notes: string | null) => {
+    if (!notes) return null;
+    const match = notes.match(/College:\s*(.+?)(?:\n|$)/i);
+    return match ? match[1].trim() : null;
+  };
+
   if (isLoading) return <div className="flex items-center justify-center py-20 text-muted-foreground">Loading...</div>;
   if (!lead) return <div className="text-center py-20 text-muted-foreground">Lead not found</div>;
+
+  const collegeName = extractCollegeFromNotes(lead.notes);
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-2xl font-bold text-foreground">{lead.name}</h1>
               <Badge className={`${statusColors[lead.status]} border-0`}>
                 {statusLabels[lead.status] || lead.status}
               </Badge>
             </div>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Lead ID: <span className="font-mono font-medium text-primary">AV{String(1001).padStart(4, "0")}</span>
-              {" "} • Created {format(new Date(lead.created_at), "dd MMM yyyy, h:mm a")}
+              Created {format(new Date(lead.created_at), "dd MMM yyyy, h:mm a")}
+              {createdByUser && <> by <span className="font-medium text-foreground">{createdByUser.full_name || createdByUser.email}</span></>}
             </p>
           </div>
         </div>
@@ -201,40 +255,32 @@ export default function LeadCaptureDetail() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        {/* Lead Info */}
+        {/* LEFT: Lead Info Cards */}
         <div className="lg:col-span-1 space-y-4">
+          {/* Student Details */}
           <Card className="p-5 border-0 shadow-sm">
-            <h3 className="font-semibold text-foreground mb-4">Student Details</h3>
+            <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+              <User className="h-4 w-4 text-primary" /> Student Details
+            </h3>
             <div className="space-y-3">
-              <div className="flex items-center gap-3 text-sm">
-                <User className="h-4 w-4 text-muted-foreground" />
-                <span className="text-foreground">{lead.name}</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <Phone className="h-4 w-4 text-muted-foreground" />
-                <a href={`tel:${lead.phone}`} className="text-primary hover:underline">{lead.phone || "—"}</a>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <Mail className="h-4 w-4 text-muted-foreground" />
-                <span className="text-foreground">{lead.email || "—"}</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <BookOpen className="h-4 w-4 text-muted-foreground" />
-                <span className="text-foreground">{lead.company || "—"}</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <Globe className="h-4 w-4 text-muted-foreground" />
-                <span className="text-foreground capitalize">{sourceLabels[lead.source || ""] || lead.source || "—"}</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <Calendar className="h-4 w-4 text-muted-foreground" />
-                <span className="text-foreground">{format(new Date(lead.created_at), "dd MMM yyyy")}</span>
-              </div>
+              <InfoRow icon={<User className="h-4 w-4" />} label="Name" value={lead.name} />
+              <InfoRow icon={<Phone className="h-4 w-4" />} label="Phone" value={lead.phone || "—"} isLink={!!lead.phone} href={`tel:${lead.phone}`} />
+              <InfoRow icon={<Mail className="h-4 w-4" />} label="Email" value={lead.email || "—"} />
+              <InfoRow icon={<BookOpen className="h-4 w-4" />} label="Course" value={lead.company || "—"} />
+              {collegeName && <InfoRow icon={<FileText className="h-4 w-4" />} label="College" value={collegeName} />}
+              <InfoRow icon={<Globe className="h-4 w-4" />} label="Source" value={sourceLabels[lead.source || ""] || lead.source || "—"} />
+              <InfoRow icon={<Calendar className="h-4 w-4" />} label="Created" value={format(new Date(lead.created_at), "dd MMM yyyy, h:mm a")} />
+              {lead.follow_up_date && (
+                <InfoRow icon={<Clock className="h-4 w-4" />} label="Follow-up" value={format(new Date(lead.follow_up_date), "dd MMM yyyy, h:mm a")} />
+              )}
             </div>
           </Card>
 
+          {/* Status */}
           <Card className="p-5 border-0 shadow-sm">
-            <h3 className="font-semibold text-foreground mb-4">Lead Status</h3>
+            <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+              <Activity className="h-4 w-4 text-primary" /> Lead Status
+            </h3>
             <Select value={lead.status} onValueChange={(v) => updateStatus.mutate(v)}>
               <SelectTrigger>
                 <Badge className={`${statusColors[lead.status]} border-0`}>
@@ -249,53 +295,57 @@ export default function LeadCaptureDetail() {
             </Select>
           </Card>
 
+          {/* Quick Stats */}
           <Card className="p-5 border-0 shadow-sm">
-            <h3 className="font-semibold text-foreground mb-3">Quick Stats</h3>
+            <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+              <Hash className="h-4 w-4 text-primary" /> Quick Stats
+            </h3>
             <div className="grid grid-cols-2 gap-3">
-              <div className="text-center p-3 rounded-lg bg-muted/50">
-                <p className="text-xl font-bold text-foreground">{lead.call_count || 0}</p>
-                <p className="text-xs text-muted-foreground">Calls Made</p>
-              </div>
-              <div className="text-center p-3 rounded-lg bg-muted/50">
-                <p className="text-xl font-bold text-foreground">
-                  {lead.last_call_at ? format(new Date(lead.last_call_at), "dd MMM") : "—"}
-                </p>
-                <p className="text-xs text-muted-foreground">Last Call</p>
-              </div>
+              <StatBox label="Total Calls" value={String(lead.call_count || 0)} />
+              <StatBox label="Last Call" value={lead.last_call_at ? format(new Date(lead.last_call_at), "dd MMM") : "—"} />
+              <StatBox label="Last Activity" value={lead.last_activity_at ? format(new Date(lead.last_activity_at), "dd MMM") : "—"} />
+              <StatBox label="Last Note" value={lead.last_note_at ? format(new Date(lead.last_note_at), "dd MMM") : "—"} />
             </div>
-            {counselor && (
+          </Card>
+
+          {/* Assignment */}
+          <Card className="p-5 border-0 shadow-sm">
+            <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+              <UserCheck className="h-4 w-4 text-primary" /> Assignment
+            </h3>
+            {counselor ? (
+              <div className="space-y-2">
+                <div className="p-3 rounded-lg bg-muted/50">
+                  <p className="text-xs text-muted-foreground">Assigned Counselor</p>
+                  <p className="text-sm font-medium text-foreground">{counselor.full_name || counselor.display_name || counselor.email}</p>
+                  {counselor.phone && <p className="text-xs text-muted-foreground">{counselor.phone}</p>}
+                </div>
+              </div>
+            ) : (
+              <div className="p-3 rounded-lg bg-destructive/10 text-center">
+                <AlertCircle className="h-5 w-5 mx-auto mb-1 text-destructive" />
+                <p className="text-sm text-destructive font-medium">Not Assigned</p>
+              </div>
+            )}
+            {createdByUser && (
               <div className="mt-3 p-3 rounded-lg bg-muted/50">
-                <p className="text-xs text-muted-foreground">Assigned Counselor</p>
-                <p className="text-sm font-medium text-foreground">{counselor.full_name || counselor.email}</p>
+                <p className="text-xs text-muted-foreground">Created By</p>
+                <p className="text-sm font-medium text-foreground">{createdByUser.full_name || createdByUser.display_name || createdByUser.email}</p>
               </div>
             )}
           </Card>
         </div>
 
-        {/* Activity */}
+        {/* RIGHT: Tabs */}
         <div className="lg:col-span-2">
-          <Tabs defaultValue="notes">
+          <Tabs defaultValue="calls">
             <TabsList className="w-full">
-              <TabsTrigger value="notes" className="flex-1">Notes</TabsTrigger>
               <TabsTrigger value="calls" className="flex-1">Call History ({callHistory?.length || 0})</TabsTrigger>
-              <TabsTrigger value="timeline" className="flex-1">Timeline</TabsTrigger>
+              <TabsTrigger value="notes" className="flex-1">Notes & Remarks</TabsTrigger>
+              <TabsTrigger value="timeline" className="flex-1">Full Timeline</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="notes" className="mt-4">
-              <Card className="p-5 border-0 shadow-sm">
-                <Textarea
-                  value={noteText || lead.notes || ""}
-                  onChange={(e) => setNoteText(e.target.value)}
-                  rows={6}
-                  placeholder="Add notes about this lead..."
-                  className="mb-3"
-                />
-                <Button size="sm" onClick={() => saveNotes.mutate()} disabled={saveNotes.isPending}>
-                  <Save className="h-4 w-4 mr-1" /> Save Notes
-                </Button>
-              </Card>
-            </TabsContent>
-
+            {/* Call History Tab */}
             <TabsContent value="calls" className="mt-4">
               <Card className="p-5 border-0 shadow-sm">
                 {callHistory?.length === 0 ? (
@@ -307,66 +357,117 @@ export default function LeadCaptureDetail() {
                     </Button>
                   </div>
                 ) : (
-                  <div className="space-y-3">
-                    {callHistory?.map((call) => (
-                      <div key={call.id} className="p-4 rounded-lg bg-muted/50">
-                        <div className="flex items-center justify-between mb-2">
-                          <Badge variant="outline" className="text-xs capitalize">{call.outcome.replace(/_/g, " ")}</Badge>
-                          <span className="text-xs text-muted-foreground">
-                            {format(new Date(call.created_at), "dd MMM yyyy, h:mm a")}
-                          </span>
+                  <ScrollArea className="max-h-[600px]">
+                    <div className="space-y-3">
+                      {callHistory?.map((call: any) => (
+                        <div key={call.id} className="p-4 rounded-lg bg-muted/50 border border-border/50">
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
+                              <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center">
+                                <Phone className="h-3.5 w-3.5 text-primary" />
+                              </div>
+                              <div>
+                                <p className="text-sm font-medium text-foreground">{call.caller_name}</p>
+                                <p className="text-[10px] text-muted-foreground">Counselor</p>
+                              </div>
+                            </div>
+                            <span className="text-xs text-muted-foreground">
+                              {format(new Date(call.created_at), "dd MMM yyyy, h:mm a")}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3 mt-2">
+                            <Badge variant="outline" className="text-xs capitalize">{call.outcome.replace(/_/g, " ")}</Badge>
+                            <span className="text-xs text-muted-foreground">
+                              Duration: {call.duration_minutes || 0}m {call.duration_seconds || 0}s
+                            </span>
+                          </div>
+                          {call.notes && (
+                            <div className="mt-2 p-2 rounded bg-background text-sm text-foreground border border-border/30">
+                              <p className="text-xs text-muted-foreground mb-0.5 font-medium">Remark:</p>
+                              {call.notes}
+                            </div>
+                          )}
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          Duration: {call.duration_minutes}m {call.duration_seconds}s
-                        </p>
-                        {call.notes && <p className="text-sm text-foreground mt-2">{call.notes}</p>}
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
                 )}
               </Card>
             </TabsContent>
 
+            {/* Notes Tab */}
+            <TabsContent value="notes" className="mt-4">
+              <Card className="p-5 border-0 shadow-sm">
+                <h4 className="text-sm font-medium text-foreground mb-3">Current Notes / Remarks</h4>
+                {lead.notes ? (
+                  <div className="p-3 rounded-lg bg-muted/50 mb-4 text-sm text-foreground whitespace-pre-wrap">
+                    {lead.notes}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground mb-4">No notes added yet.</p>
+                )}
+                <Separator className="my-4" />
+                <h4 className="text-sm font-medium text-foreground mb-2">Update Notes</h4>
+                <Textarea
+                  value={noteText || lead.notes || ""}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  rows={5}
+                  placeholder="Add notes about this lead..."
+                  className="mb-3"
+                />
+                <Button size="sm" onClick={() => saveNotes.mutate()} disabled={saveNotes.isPending}>
+                  <Save className="h-4 w-4 mr-1" /> Save Notes
+                </Button>
+              </Card>
+            </TabsContent>
+
+            {/* Timeline Tab */}
             <TabsContent value="timeline" className="mt-4">
               <Card className="p-5 border-0 shadow-sm">
                 {timeline?.length === 0 ? (
                   <p className="text-center py-8 text-sm text-muted-foreground">No activity yet</p>
                 ) : (
-                  <div className="relative">
-                    <div className="absolute left-4 top-0 bottom-0 w-px bg-border" />
-                    <div className="space-y-4">
-                      {timeline?.map((entry) => (
-                        <div key={entry.id} className="flex gap-4 relative">
-                          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center z-10 shrink-0">
-                            {entry.action_type === "call_logged" ? (
-                              <Phone className="h-3.5 w-3.5 text-primary" />
-                            ) : entry.action_type === "status_changed" ? (
-                              <Edit className="h-3.5 w-3.5 text-primary" />
-                            ) : entry.action_type === "note_added" ? (
-                              <MessageSquare className="h-3.5 w-3.5 text-primary" />
-                            ) : (
-                              <Clock className="h-3.5 w-3.5 text-primary" />
-                            )}
-                          </div>
-                          <div className="flex-1 pb-4">
-                            <p className="text-sm font-medium text-foreground capitalize">
-                              {entry.action_type.replace(/_/g, " ")}
-                            </p>
-                            {entry.new_value && (
-                              <p className="text-xs text-muted-foreground">
-                                {entry.old_value && <><span>{entry.old_value}</span> → </>}
-                                <span className="font-medium">{entry.new_value}</span>
+                  <ScrollArea className="max-h-[600px]">
+                    <div className="relative">
+                      <div className="absolute left-4 top-0 bottom-0 w-px bg-border" />
+                      <div className="space-y-4">
+                        {timeline?.map((entry: any) => (
+                          <div key={entry.id} className="flex gap-4 relative">
+                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center z-10 shrink-0">
+                              {entry.action_type === "call_logged" ? (
+                                <Phone className="h-3.5 w-3.5 text-primary" />
+                              ) : entry.action_type === "status_changed" ? (
+                                <Edit className="h-3.5 w-3.5 text-primary" />
+                              ) : entry.action_type === "note_added" ? (
+                                <MessageSquare className="h-3.5 w-3.5 text-primary" />
+                              ) : (
+                                <Clock className="h-3.5 w-3.5 text-primary" />
+                              )}
+                            </div>
+                            <div className="flex-1 pb-4">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className="text-sm font-medium text-foreground capitalize">
+                                  {entry.action_type.replace(/_/g, " ")}
+                                </p>
+                                <span className="text-xs text-muted-foreground">by</span>
+                                <span className="text-xs font-medium text-primary">{entry.user_name}</span>
+                              </div>
+                              {entry.new_value && (
+                                <p className="text-xs text-muted-foreground mt-0.5">
+                                  {entry.old_value && <><span>{statusLabels[entry.old_value] || entry.old_value}</span> → </>}
+                                  <span className="font-medium">{statusLabels[entry.new_value] || entry.new_value}</span>
+                                </p>
+                              )}
+                              {entry.notes && <p className="text-xs text-muted-foreground mt-1 bg-muted/50 p-2 rounded">{entry.notes}</p>}
+                              <p className="text-[10px] text-muted-foreground/60 mt-1">
+                                {format(new Date(entry.created_at), "dd MMM yyyy, h:mm a")}
                               </p>
-                            )}
-                            {entry.notes && <p className="text-xs text-muted-foreground mt-1">{entry.notes}</p>}
-                            <p className="text-[10px] text-muted-foreground/60 mt-1">
-                              {format(new Date(entry.created_at), "dd MMM yyyy, h:mm a")}
-                            </p>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  </ScrollArea>
                 )}
               </Card>
             </TabsContent>
@@ -376,7 +477,7 @@ export default function LeadCaptureDetail() {
 
       {/* Log Call Dialog */}
       <Dialog open={callDialogOpen} onOpenChange={setCallDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>Log Call — {lead.name}</DialogTitle></DialogHeader>
           <div className="mb-3 p-3 rounded-lg bg-muted text-sm space-y-1">
             <p><span className="text-muted-foreground">Phone:</span> <a href={`tel:${lead.phone}`} className="text-primary">{lead.phone || "N/A"}</a></p>
@@ -409,8 +510,8 @@ export default function LeadCaptureDetail() {
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Call Notes</Label>
-              <Textarea value={callForm.notes} onChange={(e) => setCallForm(f => ({ ...f, notes: e.target.value }))} rows={3} placeholder="What was discussed?" />
+              <Label className="text-xs">Call Notes / Remarks</Label>
+              <Textarea value={callForm.notes} onChange={(e) => setCallForm(f => ({ ...f, notes: e.target.value }))} rows={3} placeholder="What was discussed? Any remark?" />
             </div>
             <Button type="submit" className="w-full" disabled={logCall.isPending}>
               {logCall.isPending ? "Logging..." : "Log Call"}
@@ -418,6 +519,32 @@ export default function LeadCaptureDetail() {
           </form>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+// Helper components
+function InfoRow({ icon, label, value, isLink, href }: { icon: React.ReactNode; label: string; value: string; isLink?: boolean; href?: string }) {
+  return (
+    <div className="flex items-start gap-3 text-sm">
+      <span className="text-muted-foreground mt-0.5">{icon}</span>
+      <div className="min-w-0">
+        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
+        {isLink ? (
+          <a href={href} className="text-primary hover:underline font-medium">{value}</a>
+        ) : (
+          <p className="text-foreground font-medium truncate">{value}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function StatBox({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="text-center p-3 rounded-lg bg-muted/50">
+      <p className="text-lg font-bold text-foreground">{value}</p>
+      <p className="text-[10px] text-muted-foreground">{label}</p>
     </div>
   );
 }
