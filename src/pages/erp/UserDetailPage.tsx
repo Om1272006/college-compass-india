@@ -662,7 +662,7 @@ export default function UserDetailPage() {
                   {filteredBulkLeads.length === 0 ? (
                     <TableRow><TableCell colSpan={6} className="text-center py-6 text-muted-foreground">No leads found</TableCell></TableRow>
                   ) : (
-                    filteredBulkLeads.filter((l) => l.assigned_to !== userId).map((l) => {
+                    filteredBulkLeads.map((l) => {
                       return (
                         <TableRow key={l.id} className="cursor-pointer hover:bg-muted/50" onClick={() => toggleLeadSelect(l.id)}>
                           <TableCell>
