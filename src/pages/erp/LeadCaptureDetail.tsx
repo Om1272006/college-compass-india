@@ -16,11 +16,12 @@ import { Separator } from "@/components/ui/separator";
 import {
   ArrowLeft, Phone, Mail, BookOpen, Globe, Calendar,
   MessageSquare, Clock, User, Edit, Save, PhoneCall, Hash,
-  Activity, UserCheck, FileText, AlertCircle
+  Activity, UserCheck, FileText, AlertCircle, Upload, Trash2,
+  GraduationCap, Eye, Download, File
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 import { erpStatusLabels as statusLabels, erpStatusColors as statusColors } from "@/utils/leadStatusConstants";
 
@@ -43,6 +44,10 @@ export default function LeadCaptureDetail() {
   const { toast } = useToast();
   const [noteText, setNoteText] = useState("");
   const [callDialogOpen, setCallDialogOpen] = useState(false);
+  const [collegeEdit, setCollegeEdit] = useState("");
+  const [editingCollege, setEditingCollege] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [callForm, setCallForm] = useState({
     duration_min: "0", duration_sec: "0", outcome: "answered" as string, notes: "",
   });
@@ -68,17 +73,13 @@ export default function LeadCaptureDetail() {
         .eq("lead_id", id!)
         .order("created_at", { ascending: false });
       if (!data || data.length === 0) return [];
-      
-      // Get unique user_ids and fetch their profiles
       const userIds = [...new Set(data.map(c => c.user_id))];
       const { data: profiles } = await supabase
         .from("profiles")
         .select("user_id, full_name, email, display_name")
         .in("user_id", userIds);
-      
       const profileMap: Record<string, any> = {};
       profiles?.forEach(p => { profileMap[p.user_id] = p; });
-      
       return data.map(call => ({
         ...call,
         caller_name: profileMap[call.user_id]?.full_name || profileMap[call.user_id]?.display_name || profileMap[call.user_id]?.email || "Unknown",
@@ -97,15 +98,12 @@ export default function LeadCaptureDetail() {
         .eq("lead_id", id!)
         .order("created_at", { ascending: false });
       if (!data || data.length === 0) return [];
-      
       const userIds = [...new Set(data.filter(t => t.user_id).map(t => t.user_id!))];
       const { data: profiles } = userIds.length > 0
         ? await supabase.from("profiles").select("user_id, full_name, email, display_name").in("user_id", userIds)
         : { data: [] };
-      
       const profileMap: Record<string, any> = {};
       profiles?.forEach(p => { profileMap[p.user_id] = p; });
-      
       return data.map(entry => ({
         ...entry,
         user_name: entry.user_id ? (profileMap[entry.user_id]?.full_name || profileMap[entry.user_id]?.display_name || profileMap[entry.user_id]?.email || "Unknown") : "System",
@@ -134,6 +132,20 @@ export default function LeadCaptureDetail() {
       return data;
     },
     enabled: !!lead?.created_by,
+  });
+
+  // Fetch lead documents
+  const { data: documents } = useQuery({
+    queryKey: ["lead-documents", id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("lead_documents" as any)
+        .select("*")
+        .eq("lead_id", id!)
+        .order("created_at", { ascending: false });
+      return (data as any[]) || [];
+    },
+    enabled: !!id,
   });
 
   const updateStatus = useMutation({
@@ -178,6 +190,28 @@ export default function LeadCaptureDetail() {
     },
   });
 
+  const updateCollege = useMutation({
+    mutationFn: async (college: string) => {
+      await supabase.from("erp_leads").update({
+        college: college as any,
+        last_activity_at: new Date().toISOString(),
+      } as any).eq("id", id!);
+      await supabase.from("lead_timeline").insert({
+        lead_id: id!,
+        user_id: user?.id!,
+        action_type: "college_updated",
+        new_value: college,
+        old_value: (lead as any)?.college || "",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["lead-detail", id] });
+      queryClient.invalidateQueries({ queryKey: ["lead-timeline-detail", id] });
+      setEditingCollege(false);
+      toast({ title: "College updated" });
+    },
+  });
+
   const logCall = useMutation({
     mutationFn: async () => {
       await supabase.from("erp_call_logs").insert({
@@ -211,17 +245,86 @@ export default function LeadCaptureDetail() {
     },
   });
 
-  // Extract college info from notes
+  // Upload document
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setUploading(true);
+
+    try {
+      for (const file of Array.from(files)) {
+        const fileExt = file.name.split(".").pop();
+        const filePath = `${id}/${Date.now()}_${file.name}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("lead-documents")
+          .upload(filePath, file);
+
+        if (uploadError) {
+          toast({ title: "Upload failed", description: uploadError.message, variant: "destructive" });
+          continue;
+        }
+
+        const { data: urlData } = supabase.storage
+          .from("lead-documents")
+          .getPublicUrl(filePath);
+
+        await supabase.from("lead_documents" as any).insert({
+          lead_id: id!,
+          file_name: file.name,
+          file_url: urlData.publicUrl,
+          file_type: file.type || fileExt,
+          file_size: file.size,
+          uploaded_by: user?.id!,
+        } as any);
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["lead-documents", id] });
+      toast({ title: "Documents uploaded successfully" });
+    } catch (err) {
+      toast({ title: "Upload error", variant: "destructive" });
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const deleteDocument = async (doc: any) => {
+    // Extract path from URL
+    const pathMatch = doc.file_url?.split("/lead-documents/");
+    if (pathMatch?.[1]) {
+      await supabase.storage.from("lead-documents").remove([decodeURIComponent(pathMatch[1])]);
+    }
+    await supabase.from("lead_documents" as any).delete().eq("id", doc.id);
+    queryClient.invalidateQueries({ queryKey: ["lead-documents", id] });
+    toast({ title: "Document deleted" });
+  };
+
   const extractCollegeFromNotes = (notes: string | null) => {
     if (!notes) return null;
     const match = notes.match(/College:\s*(.+?)(?:\n|$)/i);
     return match ? match[1].trim() : null;
   };
 
+  const getFileIcon = (fileType: string) => {
+    if (fileType?.includes("image")) return "🖼️";
+    if (fileType?.includes("pdf")) return "📄";
+    if (fileType?.includes("word") || fileType?.includes("doc")) return "📝";
+    if (fileType?.includes("sheet") || fileType?.includes("excel") || fileType?.includes("csv")) return "📊";
+    return "📎";
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (!bytes) return "—";
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
   if (isLoading) return <div className="flex items-center justify-center py-20 text-muted-foreground">Loading...</div>;
   if (!lead) return <div className="text-center py-20 text-muted-foreground">Lead not found</div>;
 
-  const collegeName = extractCollegeFromNotes(lead.notes);
+  const collegeName = (lead as any)?.college || extractCollegeFromNotes(lead.notes);
 
   return (
     <div className="space-y-6">
@@ -267,13 +370,50 @@ export default function LeadCaptureDetail() {
               <InfoRow icon={<Phone className="h-4 w-4" />} label="Phone" value={lead.phone || "—"} isLink={!!lead.phone} href={`tel:${lead.phone}`} />
               <InfoRow icon={<Mail className="h-4 w-4" />} label="Email" value={lead.email || "—"} />
               <InfoRow icon={<BookOpen className="h-4 w-4" />} label="Course" value={lead.company || "—"} />
-              {collegeName && <InfoRow icon={<FileText className="h-4 w-4" />} label="College" value={collegeName} />}
               <InfoRow icon={<Globe className="h-4 w-4" />} label="Source" value={sourceLabels[lead.source || ""] || lead.source || "—"} />
               <InfoRow icon={<Calendar className="h-4 w-4" />} label="Created" value={format(new Date(lead.created_at), "dd MMM yyyy, h:mm a")} />
               {lead.follow_up_date && (
                 <InfoRow icon={<Clock className="h-4 w-4" />} label="Follow-up" value={format(new Date(lead.follow_up_date), "dd MMM yyyy, h:mm a")} />
               )}
             </div>
+          </Card>
+
+          {/* College / Admission */}
+          <Card className="p-5 border-0 shadow-sm">
+            <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-primary" /> College / Admission
+            </h3>
+            {editingCollege ? (
+              <div className="space-y-2">
+                <Input
+                  value={collegeEdit}
+                  onChange={(e) => setCollegeEdit(e.target.value)}
+                  placeholder="Enter college name..."
+                />
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={() => updateCollege.mutate(collegeEdit)} disabled={updateCollege.isPending}>
+                    <Save className="h-3.5 w-3.5 mr-1" /> Save
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setEditingCollege(false)}>Cancel</Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between">
+                <div>
+                  {collegeName ? (
+                    <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
+                      <p className="text-xs text-muted-foreground">Admission In</p>
+                      <p className="text-sm font-semibold text-foreground">{collegeName}</p>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">No college assigned yet</p>
+                  )}
+                </div>
+                <Button size="sm" variant="ghost" onClick={() => { setCollegeEdit(collegeName || ""); setEditingCollege(true); }}>
+                  <Edit className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            )}
           </Card>
 
           {/* Status */}
@@ -304,7 +444,7 @@ export default function LeadCaptureDetail() {
               <StatBox label="Total Calls" value={String(lead.call_count || 0)} />
               <StatBox label="Last Call" value={lead.last_call_at ? format(new Date(lead.last_call_at), "dd MMM") : "—"} />
               <StatBox label="Last Activity" value={lead.last_activity_at ? format(new Date(lead.last_activity_at), "dd MMM") : "—"} />
-              <StatBox label="Last Note" value={lead.last_note_at ? format(new Date(lead.last_note_at), "dd MMM") : "—"} />
+              <StatBox label="Documents" value={String(documents?.length || 0)} />
             </div>
           </Card>
 
@@ -314,12 +454,10 @@ export default function LeadCaptureDetail() {
               <UserCheck className="h-4 w-4 text-primary" /> Assignment
             </h3>
             {counselor ? (
-              <div className="space-y-2">
-                <div className="p-3 rounded-lg bg-muted/50">
-                  <p className="text-xs text-muted-foreground">Assigned Counselor</p>
-                  <p className="text-sm font-medium text-foreground">{counselor.full_name || counselor.display_name || counselor.email}</p>
-                  {counselor.phone && <p className="text-xs text-muted-foreground">{counselor.phone}</p>}
-                </div>
+              <div className="p-3 rounded-lg bg-muted/50">
+                <p className="text-xs text-muted-foreground">Assigned Counselor</p>
+                <p className="text-sm font-medium text-foreground">{counselor.full_name || counselor.display_name || counselor.email}</p>
+                {counselor.phone && <p className="text-xs text-muted-foreground">{counselor.phone}</p>}
               </div>
             ) : (
               <div className="p-3 rounded-lg bg-destructive/10 text-center">
@@ -340,9 +478,10 @@ export default function LeadCaptureDetail() {
         <div className="lg:col-span-2">
           <Tabs defaultValue="calls">
             <TabsList className="w-full">
-              <TabsTrigger value="calls" className="flex-1">Call History ({callHistory?.length || 0})</TabsTrigger>
-              <TabsTrigger value="notes" className="flex-1">Notes & Remarks</TabsTrigger>
-              <TabsTrigger value="timeline" className="flex-1">Full Timeline</TabsTrigger>
+              <TabsTrigger value="calls" className="flex-1">Calls ({callHistory?.length || 0})</TabsTrigger>
+              <TabsTrigger value="documents" className="flex-1">Documents ({documents?.length || 0})</TabsTrigger>
+              <TabsTrigger value="notes" className="flex-1">Notes</TabsTrigger>
+              <TabsTrigger value="timeline" className="flex-1">Timeline</TabsTrigger>
             </TabsList>
 
             {/* Call History Tab */}
@@ -387,6 +526,75 @@ export default function LeadCaptureDetail() {
                               {call.notes}
                             </div>
                           )}
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                )}
+              </Card>
+            </TabsContent>
+
+            {/* Documents Tab */}
+            <TabsContent value="documents" className="mt-4">
+              <Card className="p-5 border-0 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="text-sm font-medium text-foreground">Uploaded Documents</h4>
+                  <div>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      multiple
+                      className="hidden"
+                      onChange={handleFileUpload}
+                      accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx,.csv"
+                    />
+                    <Button size="sm" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+                      <Upload className="h-4 w-4 mr-1" />
+                      {uploading ? "Uploading..." : "Upload Document"}
+                    </Button>
+                  </div>
+                </div>
+
+                {!documents || documents.length === 0 ? (
+                  <div className="text-center py-10 text-muted-foreground">
+                    <FileText className="h-10 w-10 mx-auto mb-3 opacity-30" />
+                    <p className="text-sm font-medium">No documents uploaded yet</p>
+                    <p className="text-xs mt-1">Upload Aadhar, Marksheet, Photo, or any relevant documents</p>
+                    <Button size="sm" variant="outline" className="mt-4" onClick={() => fileInputRef.current?.click()}>
+                      <Upload className="h-4 w-4 mr-1" /> Upload First Document
+                    </Button>
+                  </div>
+                ) : (
+                  <ScrollArea className="max-h-[500px]">
+                    <div className="space-y-2">
+                      {documents.map((doc: any) => (
+                        <div key={doc.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border border-border/50 hover:bg-muted/80 transition-colors">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="text-2xl shrink-0">{getFileIcon(doc.file_type)}</span>
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-foreground truncate">{doc.file_name}</p>
+                              <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                                <span>{formatFileSize(doc.file_size)}</span>
+                                <span>•</span>
+                                <span>{format(new Date(doc.created_at), "dd MMM yyyy, h:mm a")}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <Button size="icon" variant="ghost" className="h-8 w-8" asChild>
+                              <a href={doc.file_url} target="_blank" rel="noopener noreferrer">
+                                <Eye className="h-4 w-4" />
+                              </a>
+                            </Button>
+                            <Button size="icon" variant="ghost" className="h-8 w-8" asChild>
+                              <a href={doc.file_url} download={doc.file_name}>
+                                <Download className="h-4 w-4" />
+                              </a>
+                            </Button>
+                            <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => deleteDocument(doc)}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -440,6 +648,8 @@ export default function LeadCaptureDetail() {
                                 <Edit className="h-3.5 w-3.5 text-primary" />
                               ) : entry.action_type === "note_added" ? (
                                 <MessageSquare className="h-3.5 w-3.5 text-primary" />
+                              ) : entry.action_type === "college_updated" ? (
+                                <GraduationCap className="h-3.5 w-3.5 text-primary" />
                               ) : (
                                 <Clock className="h-3.5 w-3.5 text-primary" />
                               )}
@@ -482,6 +692,7 @@ export default function LeadCaptureDetail() {
           <div className="mb-3 p-3 rounded-lg bg-muted text-sm space-y-1">
             <p><span className="text-muted-foreground">Phone:</span> <a href={`tel:${lead.phone}`} className="text-primary">{lead.phone || "N/A"}</a></p>
             <p><span className="text-muted-foreground">Course:</span> {lead.company || "N/A"}</p>
+            <p><span className="text-muted-foreground">College:</span> {collegeName || "N/A"}</p>
             <p><span className="text-muted-foreground">Calls Made:</span> {lead.call_count || 0}</p>
           </div>
           <form onSubmit={(e) => { e.preventDefault(); logCall.mutate(); }} className="space-y-3">
