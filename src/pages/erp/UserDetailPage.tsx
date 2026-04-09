@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -95,8 +95,10 @@ export default function UserDetailPage() {
   });
 
   // All leads for bulk assign (only for admin) - fetch all leads
+  const bulkAssignQueryKey = ["bulk-assign-leads", userId, bulkOpen];
+
   const { data: allLeads = [], refetch: refetchAllLeads } = useQuery({
-    queryKey: ["bulk-assign-leads", bulkOpen],
+    queryKey: bulkAssignQueryKey,
     queryFn: async () => {
       let all: any[] = [];
       let from = 0;
@@ -105,6 +107,7 @@ export default function UserDetailPage() {
         const { data } = await supabase
           .from("erp_leads")
           .select("id, name, phone, email, company, source, status, assigned_to")
+          .is("assigned_to", null)
           .order("created_at", { ascending: false })
           .range(from, from + batchSize - 1);
         if (!data || data.length === 0) break;
@@ -117,16 +120,28 @@ export default function UserDetailPage() {
     enabled: bulkOpen && isAdmin,
   });
 
+  useEffect(() => {
+    setSelectedLeadIds((prev) => prev.filter((id) => allLeads.some((lead) => lead.id === id)));
+  }, [allLeads]);
+
   const bulkAssignMutation = useMutation({
     mutationFn: async (leadIds: string[]) => {
-      const { error } = await supabase
+      const { data: assignedRows, error } = await supabase
         .from("erp_leads")
         .update({ assigned_to: userId!, updated_at: new Date().toISOString() })
-        .in("id", leadIds);
+        .in("id", leadIds)
+        .is("assigned_to", null)
+        .select("id");
       if (error) throw error;
 
+      const assignedIds = (assignedRows || []).map((row) => row.id);
+
+      if (assignedIds.length === 0) {
+        return { assignedIds, requestedCount: leadIds.length };
+      }
+
       // Log timeline for each
-      const timelineEntries = leadIds.map((lid) => ({
+      const timelineEntries = assignedIds.map((lid) => ({
         lead_id: lid,
         user_id: user?.id!,
         action_type: "bulk_assigned",
@@ -137,18 +152,32 @@ export default function UserDetailPage() {
 
       // Notify the counselor
       await supabase.from("admin_notifications").insert({
-        title: `${leadIds.length} Leads Assigned`,
-        message: `${leadIds.length} leads have been bulk assigned to you by admin.`,
+        title: `${assignedIds.length} Leads Assigned`,
+        message: `${assignedIds.length} leads have been bulk assigned to you by admin.`,
         type: "assignment",
         module: "lead_assignment",
         user_id: userId!,
       });
+
+      return { assignedIds, requestedCount: leadIds.length };
     },
-    onSuccess: (_, leadIds) => {
-      queryClient.invalidateQueries({ queryKey: ["user-detail-leads"] });
-      queryClient.invalidateQueries({ queryKey: ["bulk-assign-leads"] });
-      toast({ title: `${leadIds.length} leads assigned successfully ✅` });
-      setSelectedLeadIds([]);
+    onSuccess: async ({ assignedIds, requestedCount }) => {
+      queryClient.setQueryData(bulkAssignQueryKey, (prev: any[] = []) =>
+        prev.filter((lead) => !assignedIds.includes(lead.id))
+      );
+      queryClient.invalidateQueries({ queryKey: ["user-detail-leads", userId] });
+      queryClient.invalidateQueries({ queryKey: bulkAssignQueryKey });
+      setSelectedLeadIds((prev) => prev.filter((id) => !assignedIds.includes(id)));
+
+      if (assignedIds.length > 0) {
+        toast({ title: "Leads assigned successfully", description: `${assignedIds.length} unassigned leads moved out of this list.` });
+      } else {
+        toast({ title: "No leads assigned", description: "These leads were already assigned and were skipped." });
+      }
+
+      if (assignedIds.length !== requestedCount) {
+        void refetchAllLeads();
+      }
     },
     onError: (err: any) => {
       toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -156,8 +185,7 @@ export default function UserDetailPage() {
   });
 
   const filteredBulkLeads = allLeads.filter((l) => {
-    // Hide leads already assigned to this user
-    if (l.assigned_to === userId) return false;
+    if (l.assigned_to) return false;
     if (!bulkSearch) return true;
     const s = bulkSearch.toLowerCase();
     return l.name?.toLowerCase().includes(s) || l.phone?.includes(s) || l.email?.toLowerCase().includes(s);
@@ -239,7 +267,7 @@ export default function UserDetailPage() {
         });
 
         if (match) {
-          if (match.assigned_to !== userId) {
+          if (!match.assigned_to) {
             matchedIds.push(match.id);
           }
           matchedCount++;
@@ -271,7 +299,6 @@ export default function UserDetailPage() {
           const { data: inserted, error } = await supabase.from("erp_leads").insert(batch).select("id");
           if (!error && inserted) {
             createdCount += inserted.length;
-            inserted.forEach((l) => matchedIds.push(l.id));
           }
         }
       }
@@ -280,16 +307,16 @@ export default function UserDetailPage() {
       setSelectedLeadIds((prev) => [...new Set([...prev, ...uniqueIds])]);
 
       const msgParts: string[] = [];
-      if (matchedCount > 0) msgParts.push(`${matchedCount} existing leads matched`);
-      if (createdCount > 0) msgParts.push(`${createdCount} new leads created`);
-      msgParts.push(`${uniqueIds.length} total selected for assignment`);
+      if (matchedCount > 0) msgParts.push(`${matchedCount} existing unassigned leads matched`);
+      if (createdCount > 0) msgParts.push(`${createdCount} new leads created and assigned`);
+      if (uniqueIds.length > 0) msgParts.push(`${uniqueIds.length} leads ready for assignment`);
 
       toast({ title: "Excel Processed ✅", description: msgParts.join(" • ") });
 
       // Refresh leads list after creating new ones
       if (createdCount > 0) {
-        queryClient.invalidateQueries({ queryKey: ["bulk-assign-leads"] });
-        queryClient.invalidateQueries({ queryKey: ["user-detail-leads"] });
+        queryClient.invalidateQueries({ queryKey: bulkAssignQueryKey });
+        queryClient.invalidateQueries({ queryKey: ["user-detail-leads", userId] });
       }
     } catch (err: any) {
       toast({ title: "Excel Error", description: err.message || "Failed to parse file", variant: "destructive" });
