@@ -646,7 +646,7 @@ export default function UserDetailPage() {
                 {filteredBulkLeads.every((l) => selectedLeadIds.includes(l.id)) ? "Deselect All" : "Select All"}
               </Button>
             </div>
-            <ScrollArea className="flex-1 min-h-0 border rounded-md">
+            <ScrollArea className="h-[350px] border rounded-md">
               <Table className="table-fixed w-full">
                 <TableHeader>
                   <TableRow>
