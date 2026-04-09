@@ -171,8 +171,14 @@ export default function LeadCaptureDetail() {
 
   const saveNotes = useMutation({
     mutationFn: async () => {
+      if (!noteText.trim()) throw new Error("Please enter a remark");
+      const timestamp = format(new Date(), "dd MMM yyyy, h:mm a");
+      const newEntry = `[${timestamp}] ${noteText.trim()}`;
+      const updatedNotes = lead?.notes
+        ? `${newEntry}\n---\n${lead.notes}`
+        : newEntry;
       await supabase.from("erp_leads").update({
-        notes: noteText,
+        notes: updatedNotes,
         last_note_at: new Date().toISOString(),
         last_activity_at: new Date().toISOString(),
       }).eq("id", id!);
@@ -180,13 +186,17 @@ export default function LeadCaptureDetail() {
         lead_id: id!,
         user_id: user?.id!,
         action_type: "note_added",
-        notes: noteText,
+        notes: noteText.trim(),
       });
     },
     onSuccess: () => {
+      setNoteText("");
       queryClient.invalidateQueries({ queryKey: ["lead-detail", id] });
       queryClient.invalidateQueries({ queryKey: ["lead-timeline-detail", id] });
-      toast({ title: "Notes saved" });
+      toast({ title: "Remark added successfully" });
+    },
+    onError: (err: any) => {
+      toast({ title: err.message || "Error saving remark", variant: "destructive" });
     },
   });
 
