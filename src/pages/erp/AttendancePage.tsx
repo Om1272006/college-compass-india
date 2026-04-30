@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo } from "react";
+import { useEffect, useRef, useMemo, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Clock, LogIn, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { format } from "date-fns";
+import { format, startOfMonth, endOfMonth, subMonths } from "date-fns";
 
 export default function AttendancePage() {
   const { user, hasRole } = useAuth();
@@ -16,6 +16,11 @@ export default function AttendancePage() {
   const { toast } = useToast();
   const markedAbsentRef = useRef(false);
   const isAdmin = hasRole("admin") || hasRole("super_admin");
+
+  const defaultFrom = format(startOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd");
+  const defaultTo = format(endOfMonth(new Date()), "yyyy-MM-dd");
+  const [fromDate, setFromDate] = useState(defaultFrom);
+  const [toDate, setToDate] = useState(defaultTo);
 
   // Auto-mark previous day absences on page load
   useEffect(() => {
@@ -42,14 +47,29 @@ export default function AttendancePage() {
   }, [queryClient]);
 
   const { data: attendance } = useQuery({
-    queryKey: ["erp-attendance", user?.id],
+    queryKey: ["erp-attendance", user?.id, fromDate, toDate, isAdmin],
     queryFn: async () => {
-      const { data } = await supabase
-        .from("erp_attendance")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(100);
-      return data || [];
+      const fromIso = new Date(`${fromDate}T00:00:00`).toISOString();
+      const toIso = new Date(`${toDate}T23:59:59`).toISOString();
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        let query = supabase
+          .from("erp_attendance")
+          .select("*")
+          .gte("check_in", fromIso)
+          .lte("check_in", toIso)
+          .order("check_in", { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (!isAdmin && user?.id) query = query.eq("user_id", user.id);
+        const { data, error } = await query;
+        if (error || !data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
     },
   });
 
@@ -149,6 +169,59 @@ export default function AttendancePage() {
       </Card>
 
       <Card className="border-0 shadow-sm overflow-hidden">
+        <div className="flex flex-wrap items-end gap-3 p-4 border-b bg-muted/30">
+          <div className="flex flex-col">
+            <label className="text-xs text-muted-foreground mb-1">From</label>
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            />
+          </div>
+          <div className="flex flex-col">
+            <label className="text-xs text-muted-foreground mb-1">To</label>
+            <input
+              type="date"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            />
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setFromDate(format(startOfMonth(new Date()), "yyyy-MM-dd"));
+              setToDate(format(endOfMonth(new Date()), "yyyy-MM-dd"));
+            }}
+          >
+            This Month
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setFromDate(format(startOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd"));
+              setToDate(format(endOfMonth(new Date()), "yyyy-MM-dd"));
+            }}
+          >
+            Last 2 Months
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setFromDate(format(startOfMonth(subMonths(new Date(), 5)), "yyyy-MM-dd"));
+              setToDate(format(endOfMonth(new Date()), "yyyy-MM-dd"));
+            }}
+          >
+            Last 6 Months
+          </Button>
+          <div className="ml-auto text-sm text-muted-foreground">
+            {attendance?.length ?? 0} records
+          </div>
+        </div>
         <Table>
           <TableHeader>
             <TableRow>
