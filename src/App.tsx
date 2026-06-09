@@ -86,6 +86,7 @@ const App = () => (
             {/* Public Routes */}
             <Route path="/" element={<Index />} />
             <Route path="/colleges" element={<Colleges />} />
+            <Route path="/colleges/:category" element={<Colleges />} />
             <Route path="/college/:id" element={<CollegeDetail />} />
             <Route path="/top-colleges" element={<TopColleges />} />
             <Route path="/compare" element={<Compare />} />
