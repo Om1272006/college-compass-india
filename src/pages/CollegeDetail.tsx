@@ -14,10 +14,13 @@ import {
   CheckCircle, Phone, ArrowLeft, Download, Share2, Heart, TrendingUp,
 } from "lucide-react";
 import { LeadCaptureForm } from "@/components/lead/LeadCaptureForm";
+import { useWishlist } from "@/hooks/useWishlist";
+import { toast } from "@/hooks/use-toast";
 
 export default function CollegeDetail() {
   const { id } = useParams();
   const { data: college, isLoading } = useCollege(Number(id));
+  const { isSaved, toggle } = useWishlist();
 
   if (isLoading) {
     return (
@@ -112,8 +115,29 @@ export default function CollegeDetail() {
                 <Button variant="outline" size="lg" className="gap-2">
                   <Download className="w-4 h-4" /> Download Brochure
                 </Button>
-                <Button variant="outline" size="lg" className="gap-2">
-                  <Heart className="w-4 h-4" /> Save
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="gap-2"
+                  onClick={() => {
+                    const added = toggle({
+                      id: college.id,
+                      name: college.name,
+                      city: college.city,
+                      state: college.state,
+                      image_url: college.image_url,
+                      rating: college.rating,
+                    });
+                    toast({
+                      title: added ? "Added to Wishlist" : "Removed from Wishlist",
+                      description: college.name,
+                    });
+                  }}
+                >
+                  <Heart
+                    className={`w-4 h-4 ${isSaved(college.id) ? "fill-primary text-primary" : ""}`}
+                  />
+                  {isSaved(college.id) ? "Saved" : "Save"}
                 </Button>
                 <Button variant="ghost" size="lg">
                   <Share2 className="w-4 h-4" />
