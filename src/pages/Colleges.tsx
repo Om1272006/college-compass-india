@@ -15,11 +15,29 @@ import { formatCurrency } from "@/utils/formatCurrency";
 import { states } from "@/data/colleges";
 import { Skeleton } from "@/components/ui/skeleton";
 
+const CATEGORY_SLUG_MAP: Record<string, string[]> = {
+  engineering: ["Engineering", "Technical"],
+  management: ["Management"],
+  medical: ["Medical", "Nursing"],
+  law: ["Law"],
+  design: ["Design"],
+  arts: ["Arts & Humanities"],
+  commerce: ["Commerce"],
+  science: ["Science"],
+  pharmacy: ["Pharmacy"],
+  architecture: ["Architecture"],
+};
+
 export default function Colleges() {
   const { category: urlCategory } = useParams<{ category?: string }>();
   const [searchParams] = useSearchParams();
   const initialSearch = searchParams.get("search") || "";
   const initialCategory = urlCategory || searchParams.get("category") || "";
+  const categoryFilter = initialCategory
+    ? CATEGORY_SLUG_MAP[initialCategory.toLowerCase()] || [
+        initialCategory.charAt(0).toUpperCase() + initialCategory.slice(1),
+      ]
+    : undefined;
 
   const [search, setSearch] = useState(initialSearch);
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
@@ -45,6 +63,8 @@ export default function Colleges() {
   const { data, isLoading } = useColleges({
     search: debouncedSearch || undefined,
     state: selectedStates.length === 1 ? selectedStates[0] : undefined,
+    categories: categoryFilter,
+    type: selectedTypes.length === 1 ? selectedTypes[0] : undefined,
     sortBy,
     limit: pageSize,
     offset: page * pageSize,
