@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useParams } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { getBreadcrumbSchema } from "@/components/seo/schemas";
@@ -16,9 +16,10 @@ import { states } from "@/data/colleges";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Colleges() {
+  const { category: urlCategory } = useParams<{ category?: string }>();
   const [searchParams] = useSearchParams();
   const initialSearch = searchParams.get("search") || "";
-  const initialCategory = searchParams.get("category") || "";
+  const initialCategory = urlCategory || searchParams.get("category") || "";
 
   const [search, setSearch] = useState(initialSearch);
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);

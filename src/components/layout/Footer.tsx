@@ -70,12 +70,12 @@ export function Footer() {
           <div>
             <h4 className="font-semibold text-lg mb-4">Top Categories</h4>
             <ul className="space-y-2 text-sm opacity-80">
-              <li><Link to="/colleges?category=engineering" className="hover:text-primary transition-colors">Engineering Colleges</Link></li>
-              <li><Link to="/colleges?category=management" className="hover:text-primary transition-colors">MBA Colleges</Link></li>
-              <li><Link to="/colleges?category=medical" className="hover:text-primary transition-colors">Medical Colleges</Link></li>
-              <li><Link to="/colleges?category=law" className="hover:text-primary transition-colors">Law Colleges</Link></li>
-              <li><Link to="/colleges?category=design" className="hover:text-primary transition-colors">Design Colleges</Link></li>
-              <li><Link to="/colleges?category=commerce" className="hover:text-primary transition-colors">Commerce Colleges</Link></li>
+              <li><Link to="/colleges/engineering" className="hover:text-primary transition-colors">Engineering Colleges</Link></li>
+              <li><Link to="/colleges/management" className="hover:text-primary transition-colors">MBA Colleges</Link></li>
+              <li><Link to="/colleges/medical" className="hover:text-primary transition-colors">Medical Colleges</Link></li>
+              <li><Link to="/colleges/law" className="hover:text-primary transition-colors">Law Colleges</Link></li>
+              <li><Link to="/colleges/design" className="hover:text-primary transition-colors">Design Colleges</Link></li>
+              <li><Link to="/colleges/commerce" className="hover:text-primary transition-colors">Commerce Colleges</Link></li>
             </ul>
           </div>
 

@@ -9,22 +9,22 @@ import logo from "@/assets/logo.png";
 
 const courseCategories = [{
   name: "Engineering",
-  path: "/colleges?category=engineering"
+  path: "/colleges/engineering"
 }, {
   name: "Management",
-  path: "/colleges?category=management"
+  path: "/colleges/management"
 }, {
   name: "Medical",
-  path: "/colleges?category=medical"
+  path: "/colleges/medical"
 }, {
   name: "Law",
-  path: "/colleges?category=law"
+  path: "/colleges/law"
 }, {
   name: "Design",
-  path: "/colleges?category=design"
+  path: "/colleges/design"
 }, {
   name: "Arts & Humanities",
-  path: "/colleges?category=arts"
+  path: "/colleges/arts"
 }];
 
 const examLinks = [{
