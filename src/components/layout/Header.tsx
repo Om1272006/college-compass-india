@@ -6,6 +6,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
 import logo from "@/assets/logo.png";
+import { WishlistSheet } from "@/components/wishlist/WishlistSheet";
 
 const courseCategories = [{
   name: "Engineering",
@@ -148,6 +149,7 @@ export function Header() {
                 <Search className="w-5 h-5" />
               </Button>
             </Link>
+            <WishlistSheet />
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
