@@ -34,7 +34,7 @@ export function CategorySection() {
           {categories.map((category) => (
             <Link
               key={category.name}
-              to={`/colleges?category=${category.slug}`}
+              to={`/colleges/${category.slug}`}
               className="group bg-card rounded-xl p-5 border border-border card-hover text-center"
             >
               <div className={`w-14 h-14 ${category.color} rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform`}>
