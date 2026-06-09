@@ -16,9 +16,10 @@ import { states } from "@/data/colleges";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Colleges() {
+  const { category: urlCategory } = useParams<{ category?: string }>();
   const [searchParams] = useSearchParams();
   const initialSearch = searchParams.get("search") || "";
-  const initialCategory = searchParams.get("category") || "";
+  const initialCategory = urlCategory || searchParams.get("category") || "";
 
   const [search, setSearch] = useState(initialSearch);
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
