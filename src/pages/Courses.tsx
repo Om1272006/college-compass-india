@@ -229,7 +229,7 @@ export default function Courses() {
                 </div>
                 <div className="mt-4 text-right">
                   <Link
-                    to={`/colleges?category=${category.slug}`}
+                    to={`/colleges/${category.slug}`}
                     className="text-primary font-medium text-sm hover:underline inline-flex items-center gap-1"
                   >
                     View all {category.category} colleges
