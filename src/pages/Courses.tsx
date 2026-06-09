@@ -206,7 +206,7 @@ export default function Courses() {
                   {category.programs.map((program) => (
                     <Link
                       key={program.name}
-                      to={`/colleges?category=${category.slug}&course=${program.name}`}
+                      to={`/colleges/${category.slug}?course=${program.name}`}
                       className="group bg-secondary/50 rounded-xl p-5 hover:bg-secondary transition-colors"
                     >
                       <h3 className="font-semibold text-lg mb-2 group-hover:text-primary transition-colors">
