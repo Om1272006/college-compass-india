@@ -31,6 +31,7 @@ export function useColleges(options?: {
   state?: string;
   city?: string;
   category?: string;
+  categories?: string[];
   type?: string;
   sortBy?: string;
   limit?: number;
@@ -61,6 +62,10 @@ export function useColleges(options?: {
 
       if (options?.category) {
         query = query.eq("category", options.category);
+      }
+
+      if (options?.categories && options.categories.length > 0) {
+        query = query.in("category", options.categories);
       }
 
       if (options?.type) {
