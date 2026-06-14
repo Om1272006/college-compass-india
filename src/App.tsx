@@ -51,13 +51,6 @@ import LeadCaptureDashboard from "./pages/erp/LeadCaptureDashboard";
 import LeadCaptureList from "./pages/erp/LeadCaptureList";
 import LeadCaptureDetail from "./pages/erp/LeadCaptureDetail";
 import AddLeadPage from "./pages/erp/AddLeadPage";
-// Website content management (shared with admin dashboard pages)
-import BlogsPage from "./pages/dashboard/BlogsPage";
-import TestimonialsPage from "./pages/dashboard/TestimonialsPage";
-import BannersPage from "./pages/dashboard/BannersPage";
-import CoursesPage from "./pages/dashboard/CoursesPage";
-import ExamsPage from "./pages/dashboard/ExamsPage";
-import SEOPage from "./pages/dashboard/SEOPage";
 import { ProtectedAdminRoute } from "@/components/admin/ProtectedAdminRoute";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminColleges from "./pages/admin/AdminColleges";
