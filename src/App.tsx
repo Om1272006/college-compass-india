@@ -132,6 +132,17 @@ const App = () => (
             <Route path="/erp/lead-capture/add" element={<ProtectedERPRoute><AddLeadPage /></ProtectedERPRoute>} />
             <Route path="/erp/lead-capture/:id" element={<ProtectedERPRoute><LeadCaptureDetail /></ProtectedERPRoute>} />
 
+            {/* Website Content Management - accessible from ERP */}
+            <Route path="/erp/blogs" element={<ProtectedERPRoute><BlogsPage /></ProtectedERPRoute>} />
+            <Route path="/erp/testimonials" element={<ProtectedERPRoute><TestimonialsPage /></ProtectedERPRoute>} />
+            <Route path="/erp/banners" element={<ProtectedERPRoute><BannersPage /></ProtectedERPRoute>} />
+            <Route path="/erp/colleges" element={<ProtectedERPRoute><AdminColleges /></ProtectedERPRoute>} />
+            <Route path="/erp/colleges/:id" element={<ProtectedERPRoute><AdminCollegeForm /></ProtectedERPRoute>} />
+            <Route path="/erp/courses" element={<ProtectedERPRoute><CoursesPage /></ProtectedERPRoute>} />
+            <Route path="/erp/exams" element={<ProtectedERPRoute><ExamsPage /></ProtectedERPRoute>} />
+            <Route path="/erp/media" element={<ProtectedERPRoute><AdminMediaLibrary /></ProtectedERPRoute>} />
+            <Route path="/erp/seo" element={<ProtectedERPRoute><SEOPage /></ProtectedERPRoute>} />
+
             {/* Secure Admin Panel */}
             <Route path="/secure-admin" element={<AdminLogin />} />
             
