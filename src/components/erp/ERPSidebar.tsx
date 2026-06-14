@@ -1,7 +1,8 @@
 import {
   LayoutDashboard, Phone, Calendar, ClipboardList, User, X,
   Bell, GraduationCap, BarChart3, PhoneCall, Settings, UserPlus,
-  Target, List, PieChart, Users, GitBranch, TrendingUp, Gauge
+  Target, List, PieChart, Users, GitBranch, TrendingUp, Gauge,
+  FileText, MessageSquare, Image as ImageIcon, BookOpen, Building2, Megaphone, Search
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,17 @@ const personalMenu = [
   { title: "Profile", url: "/erp/profile", icon: User },
 ];
 
+const websiteContentMenu = [
+  { title: "Blogs", url: "/erp/blogs", icon: FileText },
+  { title: "Testimonials", url: "/erp/testimonials", icon: MessageSquare },
+  { title: "Banners", url: "/erp/banners", icon: Megaphone },
+  { title: "Colleges", url: "/erp/colleges", icon: Building2 },
+  { title: "Courses", url: "/erp/courses", icon: BookOpen },
+  { title: "Exams", url: "/erp/exams", icon: GraduationCap },
+  { title: "Media Library", url: "/erp/media", icon: ImageIcon },
+  { title: "SEO Settings", url: "/erp/seo", icon: Search },
+];
+
 interface ERPSidebarProps {
   open: boolean;
   onClose: () => void;
@@ -50,6 +62,12 @@ interface ERPSidebarProps {
 export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
   const { hasRole } = useAuth();
   const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const canManageContent =
+    hasRole("admin") ||
+    hasRole("super_admin") ||
+    hasRole("content_manager") ||
+    hasRole("editor") ||
+    hasRole("seo_manager");
 
   const renderLink = (item: typeof counselorMenu[0]) => (
     <NavLink
@@ -130,6 +148,17 @@ export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
               </div>
             </div>
           </>
+        )}
+
+        {canManageContent && (
+          <div>
+            <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/30">
+              Website Content
+            </p>
+            <div className="space-y-1">
+              {websiteContentMenu.map((item) => renderLink(item))}
+            </div>
+          </div>
         )}
 
         <div>
