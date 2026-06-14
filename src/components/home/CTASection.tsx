@@ -18,7 +18,7 @@ export function CTASection() {
             </p>
 
             <a href="tel:+919643689903">
-              <Button size="lg" variant="outline" className="gap-2 border-white text-white hover:bg-white/10">
+              <Button size="lg" className="gap-2 bg-white text-primary hover:bg-white/90 shadow-lg">
                 <Phone className="w-5 h-5" />
                 Call: +91&nbsp; 9643689903
               </Button>
