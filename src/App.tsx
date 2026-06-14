@@ -23,6 +23,8 @@ import Profile from "./pages/Profile";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Contact from "./pages/Contact";
+import Blogs from "./pages/Blogs";
+import BlogDetail from "./pages/BlogDetail";
 import EditorialPolicy from "./pages/EditorialPolicy";
 import FactCheckingPolicy from "./pages/FactCheckingPolicy";
 import ContentUpdatePolicy from "./pages/ContentUpdatePolicy";
@@ -97,6 +99,8 @@ const App = () => (
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/blog" element={<Blogs />} />
+            <Route path="/blog/:slug" element={<BlogDetail />} />
             <Route path="/editorial-policy" element={<EditorialPolicy />} />
             <Route path="/fact-checking-policy" element={<FactCheckingPolicy />} />
             <Route path="/content-update-policy" element={<ContentUpdatePolicy />} />
