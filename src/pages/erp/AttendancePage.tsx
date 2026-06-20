@@ -91,16 +91,38 @@ export default function AttendancePage() {
     return map;
   }, [profiles]);
 
-  const todayRecord = attendance?.find(
-    (a) => new Date(a.check_in).toDateString() === new Date().toDateString() && a.status !== "absent"
+  // Use IST date for "today" comparison so it works regardless of the user's browser timezone.
+  const istTodayStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const istDateStr = (iso: string) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date(iso));
+
+  // Find today's present record (prefer one that is still open for checkout).
+  const todaysPresentRecords = (attendance ?? []).filter(
+    (a) => istDateStr(a.check_in) === istTodayStr && a.status !== "absent"
   );
+  const openTodayRecord = todaysPresentRecords.find((a) => !a.check_out);
+  const todayRecord = openTodayRecord ?? todaysPresentRecords[0];
 
   const todayAbsent = attendance?.find(
-    (a) => new Date(a.check_in).toDateString() === new Date().toDateString() && a.status === "absent"
+    (a) => istDateStr(a.check_in) === istTodayStr && a.status === "absent"
   );
 
   const checkIn = useMutation({
     mutationFn: async () => {
+      // Guard: never double-insert if a record already exists for today.
+      if (todayRecord) {
+        throw new Error("You have already checked in today.");
+      }
       const { error } = await supabase.from("erp_attendance").insert({
         user_id: user?.id!,
         check_in: new Date().toISOString(),
@@ -117,7 +139,8 @@ export default function AttendancePage() {
 
   const checkOut = useMutation({
     mutationFn: async () => {
-      if (!todayRecord) return;
+      if (!todayRecord) throw new Error("No check-in found for today.");
+      if (todayRecord.check_out) throw new Error("You have already checked out today.");
       const { error } = await supabase.from("erp_attendance").update({
         check_out: new Date().toISOString(),
       }).eq("id", todayRecord.id);
