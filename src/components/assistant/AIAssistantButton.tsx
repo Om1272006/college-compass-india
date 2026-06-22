@@ -16,7 +16,7 @@ export function AIAssistantButton() {
     <>
       {/* Floating Button - in ERP: higher z-index + gentle float animation, no overlap */}
       <Button
-        onClick={() => setIsOpen(true)}
+        onClick={openAssistant}
         className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 bg-green-600 hover:bg-green-700 group"
         style={{ zIndex: isErpPage ? 9999 : 50, animation: isErpPage ? "float 3s ease-in-out infinite" : undefined }}
         size="icon"
@@ -25,7 +25,7 @@ export function AIAssistantButton() {
       </Button>
 
       {/* Voice Call Portal */}
-      <VoiceCallAgent isOpen={isOpen} onClose={() => setIsOpen(false)} />
+      <VoiceCallAgent isOpen={isOpen} onClose={closeAssistant} />
 
       {/* Float animation keyframes for ERP */}
       {isErpPage && (
