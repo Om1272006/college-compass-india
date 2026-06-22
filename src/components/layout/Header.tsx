@@ -92,7 +92,11 @@ export function Header() {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
-            <img src={logo} alt="Aarambh Veda" className="h-24 w-auto" />
+            <img
+              src={logo}
+              alt="Aarambh Veda"
+              className={location.pathname === "/" ? "h-32 w-auto" : "h-24 w-auto"}
+            />
           </Link>
 
           {/* Desktop Navigation */}
