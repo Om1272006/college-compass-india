@@ -111,7 +111,7 @@ export default function CollegeDetail() {
               )}
 
               <div className="flex flex-wrap gap-3">
-                <Button size="lg" className="shadow-orange gap-2">
+                <Button size="lg" className="shadow-orange gap-2" onClick={openAssistant}>
                   <Phone className="w-4 h-4" /> Get Free Counselling
                 </Button>
                 <Button variant="outline" size="lg" className="gap-2">
