@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 import { Loader2, CheckCircle, Send } from "lucide-react";
 import { z } from "zod";
+import { useAIAssistant } from "@/contexts/AIAssistantContext";
 
 const leadSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
@@ -50,6 +51,7 @@ export function LeadCaptureForm({
   subheading = "Fill the form & our counsellor will reach out to you shortly",
   className = "",
 }: LeadCaptureFormProps) {
+  const { openAssistant } = useAIAssistant();
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
@@ -91,6 +93,7 @@ export function LeadCaptureForm({
 
       setSubmitted(true);
       toast.success("Thank you! Our counsellor will contact you shortly.");
+      openAssistant();
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {

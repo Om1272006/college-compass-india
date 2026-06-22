@@ -16,11 +16,13 @@ import {
 import { LeadCaptureForm } from "@/components/lead/LeadCaptureForm";
 import { useWishlist } from "@/hooks/useWishlist";
 import { toast } from "@/hooks/use-toast";
+import { useAIAssistant } from "@/contexts/AIAssistantContext";
 
 export default function CollegeDetail() {
   const { id } = useParams();
   const { data: college, isLoading } = useCollege(Number(id));
   const { isSaved, toggle } = useWishlist();
+  const { openAssistant } = useAIAssistant();
 
   if (isLoading) {
     return (
@@ -109,7 +111,7 @@ export default function CollegeDetail() {
               )}
 
               <div className="flex flex-wrap gap-3">
-                <Button size="lg" className="shadow-orange gap-2">
+                <Button size="lg" className="shadow-orange gap-2" onClick={openAssistant}>
                   <Phone className="w-4 h-4" /> Get Free Counselling
                 </Button>
                 <Button variant="outline" size="lg" className="gap-2">
