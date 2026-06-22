@@ -197,6 +197,7 @@ const App = () => (
           <AIAssistantButton />
         </BrowserRouter>
       </TooltipProvider>
+      </AIAssistantProvider>
     </AuthProvider>
   </QueryClientProvider>
 );
