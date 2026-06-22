@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 import { Loader2, CheckCircle, Send } from "lucide-react";
 import { z } from "zod";
+import { useAIAssistant } from "@/contexts/AIAssistantContext";
 
 const leadSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
