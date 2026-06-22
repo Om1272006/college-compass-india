@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
+import { AIAssistantProvider } from "@/contexts/AIAssistantContext";
 import { AIAssistantButton } from "@/components/assistant/AIAssistantButton";
 import { ProtectedERPRoute } from "@/components/erp/ProtectedERPRoute";
 import { AdminLayout } from "@/components/admin/AdminLayout";
