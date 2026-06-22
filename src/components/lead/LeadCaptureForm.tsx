@@ -93,6 +93,7 @@ export function LeadCaptureForm({
 
       setSubmitted(true);
       toast.success("Thank you! Our counsellor will contact you shortly.");
+      openAssistant();
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
