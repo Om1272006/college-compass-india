@@ -51,6 +51,7 @@ export function LeadCaptureForm({
   subheading = "Fill the form & our counsellor will reach out to you shortly",
   className = "",
 }: LeadCaptureFormProps) {
+  const { openAssistant } = useAIAssistant();
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
