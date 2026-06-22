@@ -16,6 +16,7 @@ import {
 import { LeadCaptureForm } from "@/components/lead/LeadCaptureForm";
 import { useWishlist } from "@/hooks/useWishlist";
 import { toast } from "@/hooks/use-toast";
+import { useAIAssistant } from "@/contexts/AIAssistantContext";
 
 export default function CollegeDetail() {
   const { id } = useParams();
