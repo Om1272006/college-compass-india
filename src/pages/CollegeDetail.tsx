@@ -22,6 +22,7 @@ export default function CollegeDetail() {
   const { id } = useParams();
   const { data: college, isLoading } = useCollege(Number(id));
   const { isSaved, toggle } = useWishlist();
+  const { openAssistant } = useAIAssistant();
 
   if (isLoading) {
     return (
