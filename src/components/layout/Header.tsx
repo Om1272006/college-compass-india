@@ -95,7 +95,7 @@ export function Header() {
             <img
               src={logo}
               alt="Aarambh Veda"
-              className="h-12 w-auto"
+              className="h-20 w-auto"
             />
           </Link>
 
