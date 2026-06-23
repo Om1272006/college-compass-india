@@ -9,6 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Clock, LogIn, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format, startOfMonth, endOfMonth, subMonths } from "date-fns";
+import { Download } from "lucide-react";
+import * as XLSX from "xlsx";
 
 export default function AttendancePage() {
   const { user, hasRole } = useAuth();
@@ -21,6 +23,8 @@ export default function AttendancePage() {
   const defaultTo = format(endOfMonth(new Date()), "yyyy-MM-dd");
   const [fromDate, setFromDate] = useState(defaultFrom);
   const [toDate, setToDate] = useState(defaultTo);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [userFilter, setUserFilter] = useState<string>("all");
 
   // Auto-mark previous day absences on page load
   useEffect(() => {
@@ -90,6 +94,43 @@ export default function AttendancePage() {
     });
     return map;
   }, [profiles]);
+
+  const filteredAttendance = useMemo(() => {
+    return (attendance ?? []).filter((a) => {
+      if (statusFilter !== "all" && a.status !== statusFilter) return false;
+      if (isAdmin && userFilter !== "all" && a.user_id !== userFilter) return false;
+      return true;
+    });
+  }, [attendance, statusFilter, userFilter, isAdmin]);
+
+  const exportToExcel = () => {
+    const rows = filteredAttendance.map((a) => {
+      const dur = a.check_out
+        ? Math.round((new Date(a.check_out).getTime() - new Date(a.check_in).getTime()) / 60000)
+        : null;
+      const profile = profileMap[a.user_id];
+      const row: Record<string, any> = {};
+      if (isAdmin) {
+        row["User"] = profile?.name || "Unknown";
+        row["Email"] = profile?.email || "";
+      }
+      row["Date"] = format(new Date(a.check_in), "yyyy-MM-dd");
+      row["Check In"] = a.status === "absent" ? "" : format(new Date(a.check_in), "h:mm a");
+      row["Check Out"] = a.check_out ? format(new Date(a.check_out), "h:mm a") : "";
+      row["Status"] = a.status;
+      row["Duration"] = dur ? `${Math.floor(dur / 60)}h ${dur % 60}m` : "";
+      return row;
+    });
+    if (rows.length === 0) {
+      toast({ title: "No data", description: "Nothing to export for current filters.", variant: "destructive" });
+      return;
+    }
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Attendance");
+    XLSX.writeFile(wb, `attendance_${fromDate}_to_${toDate}.xlsx`);
+    toast({ title: "Exported", description: `${rows.length} records downloaded.` });
+  };
 
   // Use IST date for "today" comparison so it works regardless of the user's browser timezone.
   const istTodayStr = new Intl.DateTimeFormat("en-CA", {
@@ -241,8 +282,47 @@ export default function AttendancePage() {
           >
             Last 6 Months
           </Button>
-          <div className="ml-auto text-sm text-muted-foreground">
-            {attendance?.length ?? 0} records
+          <div className="flex flex-col">
+            <label className="text-xs text-muted-foreground mb-1">Status</label>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="all">All</option>
+              <option value="present">Present</option>
+              <option value="absent">Absent</option>
+            </select>
+          </div>
+          {isAdmin && (
+            <div className="flex flex-col">
+              <label className="text-xs text-muted-foreground mb-1">User</label>
+              <select
+                value={userFilter}
+                onChange={(e) => setUserFilter(e.target.value)}
+                className="h-9 rounded-md border border-input bg-background px-3 text-sm min-w-[160px]"
+              >
+                <option value="all">All Users</option>
+                {profiles?.map((p) => (
+                  <option key={p.user_id} value={p.user_id}>
+                    {p.full_name || p.email}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <div className="ml-auto flex items-center gap-3">
+            <span className="text-sm text-muted-foreground">
+              {filteredAttendance.length} records
+            </span>
+            <Button
+              size="sm"
+              onClick={exportToExcel}
+              className="bg-accent hover:bg-accent/90 text-accent-foreground"
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Export Excel
+            </Button>
           </div>
         </div>
         <Table>
@@ -257,7 +337,7 @@ export default function AttendancePage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {attendance?.map((a) => {
+            {filteredAttendance.map((a) => {
               const dur = a.check_out
                 ? Math.round((new Date(a.check_out).getTime() - new Date(a.check_in).getTime()) / 60000)
                 : null;
