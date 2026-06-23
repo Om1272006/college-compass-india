@@ -141,7 +141,34 @@ export default function CollegeDetail() {
                   />
                   {isSaved(college.id) ? "Saved" : "Save"}
                 </Button>
-                <Button variant="ghost" size="lg">
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  onClick={async () => {
+                    const shareUrl = window.location.href;
+                    const shareData = {
+                      title: college.name,
+                      text: `Check out ${college.name} on Aarambh Veda!`,
+                      url: shareUrl,
+                    };
+                    if (navigator.share) {
+                      try {
+                        await navigator.share(shareData);
+                      } catch (err) {
+                        if ((err as Error).name !== "AbortError") {
+                          toast({ title: "Share failed", description: "Please try again." });
+                        }
+                      }
+                    } else {
+                      try {
+                        await navigator.clipboard.writeText(shareUrl);
+                        toast({ title: "Link Copied!", description: "College link copied to clipboard." });
+                      } catch {
+                        toast({ title: "Copy failed", description: "Could not copy the link." });
+                      }
+                    }
+                  }}
+                >
                   <Share2 className="w-4 h-4" />
                 </Button>
               </div>
