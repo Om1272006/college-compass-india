@@ -95,7 +95,7 @@ export function Header() {
             <img
               src={logo}
               alt="Aarambh Veda"
-              className={location.pathname === "/" ? "h-28 w-auto" : "h-22 w-auto"}
+              className={location.pathname === "/" ? "h-20 w-auto" : "h-22 w-auto"}
             />
           </Link>
 
