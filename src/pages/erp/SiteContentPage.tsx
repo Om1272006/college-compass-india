@@ -1,0 +1,200 @@
+import { useEffect, useMemo, useState } from "react";
+import { ERPLayout } from "@/components/erp/ERPLayout";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  SITE_CONTENT_FIELDS,
+  SITE_CONTENT_DEFAULTS,
+  type SiteContentKey,
+} from "@/lib/siteContent";
+import { useSiteContent, useUpdateSiteContent } from "@/hooks/useSiteContent";
+import { RichText } from "@/components/common/RichText";
+import { Loader2, RotateCcw, Save, Eye } from "lucide-react";
+
+export default function SiteContentPage() {
+  const { hasRole } = useAuth();
+  const { toast } = useToast();
+  const { data, isLoading, get } = useSiteContent();
+  const update = useUpdateSiteContent();
+
+  const canEdit =
+    hasRole("admin") ||
+    hasRole("super_admin") ||
+    hasRole("content_manager") ||
+    hasRole("editor");
+
+  const [form, setForm] = useState<Record<string, string>>({});
+
+  // Initialise form once data loads, but keep user-typed edits afterwards.
+  useEffect(() => {
+    if (!isLoading) {
+      const initial: Record<string, string> = {};
+      SITE_CONTENT_FIELDS.forEach((f) => {
+        initial[f.key] = get(f.key);
+      });
+      setForm(initial);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoading, data]);
+
+  const sections = useMemo(() => {
+    const map = new Map<string, typeof SITE_CONTENT_FIELDS>();
+    SITE_CONTENT_FIELDS.forEach((f) => {
+      if (!map.has(f.section)) map.set(f.section, []);
+      map.get(f.section)!.push(f);
+    });
+    return Array.from(map.entries());
+  }, []);
+
+  const handleSave = async () => {
+    // Strip empty strings -> use default by omitting them.
+    const next: Record<string, string> = {};
+    Object.entries(form).forEach(([k, v]) => {
+      const trimmed = (v ?? "").trim();
+      if (trimmed.length > 0) next[k] = trimmed;
+    });
+    try {
+      await update.mutateAsync(next);
+      toast({ title: "Saved", description: "Website content updated successfully." });
+    } catch (e: any) {
+      toast({
+        title: "Save failed",
+        description: e?.message ?? "Unable to update content.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleResetField = (key: SiteContentKey) => {
+    setForm((prev) => ({ ...prev, [key]: SITE_CONTENT_DEFAULTS[key] }));
+  };
+
+  return (
+    <ERPLayout>
+      <div className="space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold">Website Content</h1>
+            <p className="text-sm text-muted-foreground">
+              Edit the titles &amp; descriptions shown on the public homepage. Wrap a word
+              with <code className="px-1 bg-muted rounded">**word**</code> to highlight it in the
+              brand colour. Font sizes are fixed — only the words are editable.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" asChild>
+              <a href="/" target="_blank" rel="noreferrer">
+                <Eye className="w-4 h-4 mr-2" /> Preview Site
+              </a>
+            </Button>
+            <Button
+              onClick={handleSave}
+              disabled={!canEdit || update.isPending || isLoading}
+            >
+              {update.isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4 mr-2" />
+              )}
+              Save Changes
+            </Button>
+          </div>
+        </div>
+
+        {!canEdit && (
+          <Card className="p-4 border-destructive/40 bg-destructive/5 text-sm text-destructive">
+            You don't have permission to edit website content. Contact a super admin to grant
+            you the <strong>content_manager</strong> or <strong>editor</strong> role.
+          </Card>
+        )}
+
+        {isLoading ? (
+          <Card className="p-10 flex items-center justify-center text-muted-foreground">
+            <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading content…
+          </Card>
+        ) : (
+          sections.map(([sectionName, fields]) => (
+            <Card key={sectionName} className="p-5">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="font-semibold text-lg">{sectionName}</h2>
+                <Badge variant="secondary">{fields.length} field{fields.length > 1 ? "s" : ""}</Badge>
+              </div>
+
+              <div className="space-y-5">
+                {fields.map((f) => {
+                  const value = form[f.key] ?? "";
+                  const isDefault = value.trim() === SITE_CONTENT_DEFAULTS[f.key].trim();
+                  return (
+                    <div key={f.key} className="space-y-2">
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <Label htmlFor={f.key} className="font-medium">
+                          {f.label}
+                          {f.supportsHighlight && (
+                            <span className="ml-2 text-xs text-muted-foreground font-normal">
+                              (supports <code>**highlight**</code>)
+                            </span>
+                          )}
+                        </Label>
+                        {!isDefault && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-xs"
+                            onClick={() => handleResetField(f.key)}
+                            disabled={!canEdit}
+                          >
+                            <RotateCcw className="w-3 h-3 mr-1" /> Reset
+                          </Button>
+                        )}
+                      </div>
+
+                      {f.multiline ? (
+                        <Textarea
+                          id={f.key}
+                          value={value}
+                          onChange={(e) =>
+                            setForm((p) => ({ ...p, [f.key]: e.target.value }))
+                          }
+                          rows={3}
+                          maxLength={500}
+                          disabled={!canEdit}
+                        />
+                      ) : (
+                        <Input
+                          id={f.key}
+                          value={value}
+                          onChange={(e) =>
+                            setForm((p) => ({ ...p, [f.key]: e.target.value }))
+                          }
+                          maxLength={200}
+                          disabled={!canEdit}
+                        />
+                      )}
+
+                      <div className="text-xs text-muted-foreground border-l-2 border-primary/40 pl-3 py-1">
+                        <span className="font-semibold mr-1">Preview:</span>
+                        <RichText
+                          text={value}
+                          highlightClassName={
+                            f.key === "hero.title" ? "text-primary" : "text-gradient"
+                          }
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          ))
+        )}
+      </div>
+    </ERPLayout>
+  );
+}
