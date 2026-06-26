@@ -74,23 +74,3 @@ export const SITE_CONTENT_DEFAULTS: Record<SiteContentKey, string> = SITE_CONTEN
 
 // The single row in `seo_settings` we use as a JSON store for editable content.
 export const SITE_CONTENT_PAGE_PATH = "__site_content__";
-
-// Render a string that may contain **highlighted** spans.
-import { Fragment, type ReactNode } from "react";
-
-export function renderRichText(
-  text: string | undefined | null,
-  highlightClassName = "text-gradient"
-): ReactNode {
-  if (!text) return null;
-  const parts = text.split(/\*\*(.+?)\*\*/g);
-  return parts.map((part, i) =>
-    i % 2 === 1 ? (
-      <span key={i} className={highlightClassName}>
-        {part}
-      </span>
-    ) : (
-      <Fragment key={i}>{part}</Fragment>
-    )
-  );
-}
