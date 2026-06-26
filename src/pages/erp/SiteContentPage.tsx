@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { ERPLayout } from "@/components/erp/ERPLayout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,8 +75,7 @@ export default function SiteContentPage() {
   };
 
   return (
-    <ERPLayout>
-      <div className="space-y-6">
+    <div className="space-y-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">Website Content</h1>
@@ -194,7 +192,6 @@ export default function SiteContentPage() {
             </Card>
           ))
         )}
-      </div>
-    </ERPLayout>
+    </div>
   );
 }
