@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Search, GraduationCap, Building, BookOpen, Users, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSiteContent } from "@/hooks/useSiteContent";
+import { RichText } from "@/components/common/RichText";
 
 import college1 from "@/assets/college-1.jpg";
 import college2 from "@/assets/college-2.jpg";
@@ -31,6 +33,7 @@ export function HeroSection() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentSlide, setCurrentSlide] = useState(0);
   const navigate = useNavigate();
+  const { get } = useSiteContent();
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -74,11 +77,10 @@ export function HeroSection() {
       <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-4">
         {/* Heading */}
         <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-3 text-center drop-shadow-lg">
-          India's <span className="text-primary">College Discovery</span> & Admission Platform
+          <RichText text={get("hero.title")} highlightClassName="text-primary" />
         </h1>
         <p className="text-base md:text-lg text-white/90 mb-8 max-w-2xl text-center drop-shadow">
-          Discover 15,000+ colleges across India. Compare courses, fees, placements,
-          and make informed decisions for your future.
+          {get("hero.description")}
         </p>
 
         {/* Search Bar */}
