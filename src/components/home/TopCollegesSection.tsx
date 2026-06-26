@@ -7,10 +7,13 @@ import { useTopColleges } from "@/hooks/useColleges";
 import { useCollegeCount } from "@/hooks/useColleges";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSiteContent } from "@/hooks/useSiteContent";
+import { RichText } from "@/components/common/RichText";
 
 export function TopCollegesSection() {
   const { data: topColleges, isLoading } = useTopColleges(6);
   const { data: totalCount } = useCollegeCount();
+  const { get } = useSiteContent();
 
   return (
     <section className="py-16 bg-secondary/30">
@@ -18,10 +21,11 @@ export function TopCollegesSection() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
           <div>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
-              Top Colleges in <span className="text-gradient">India</span>
+              <RichText text={get("top_colleges.title")} />
             </h2>
             <p className="text-muted-foreground">
-              {totalCount ? `${totalCount.toLocaleString()}+ colleges` : "Handpicked institutions"} ranked by academics, placements, and infrastructure
+              {totalCount ? `${totalCount.toLocaleString()}+ colleges — ` : ""}
+              {get("top_colleges.description")}
             </p>
           </div>
           <Link to="/top-colleges">

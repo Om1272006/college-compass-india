@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Phone, Calendar, ClipboardList, User, X,
   Bell, GraduationCap, BarChart3, PhoneCall, Settings, UserPlus,
   Target, List, PieChart, Users, GitBranch, TrendingUp, Gauge,
-  FileText, MessageSquare, Image as ImageIcon, BookOpen, Building2, Megaphone, Search
+  FileText, MessageSquare, Image as ImageIcon, BookOpen, Building2, Megaphone, Search, Type
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -44,6 +44,7 @@ const personalMenu = [
 ];
 
 const websiteContentMenu = [
+  { title: "Homepage Content", url: "/erp/site-content", icon: Type },
   { title: "Blogs", url: "/erp/blogs", icon: FileText },
   { title: "Testimonials", url: "/erp/testimonials", icon: MessageSquare },
   { title: "Banners", url: "/erp/banners", icon: Megaphone },

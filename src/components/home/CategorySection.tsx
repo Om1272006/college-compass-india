@@ -3,6 +3,8 @@ import {
   Cpu, Briefcase, Stethoscope, Scale, Palette, BookOpen, 
   TrendingUp, Atom, Pill, Building 
 } from "lucide-react";
+import { useSiteContent } from "@/hooks/useSiteContent";
+import { RichText } from "@/components/common/RichText";
 
 const categories = [
   { name: "Engineering", icon: Cpu, count: "2,500+ Colleges", color: "bg-blue-500", slug: "engineering" },
@@ -18,15 +20,16 @@ const categories = [
 ];
 
 export function CategorySection() {
+  const { get } = useSiteContent();
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Explore Colleges by <span className="text-gradient">Category</span>
+            <RichText text={get("category.title")} />
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Browse through various streams and find the best colleges that match your interests and career goals
+            {get("category.description")}
           </p>
         </div>
 

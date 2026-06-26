@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { Calendar, ArrowRight, FileText, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useSiteContent } from "@/hooks/useSiteContent";
+import { RichText } from "@/components/common/RichText";
 
 const exams = [
   {
@@ -60,16 +62,17 @@ const exams = [
 ];
 
 export function ExamsSection() {
+  const { get } = useSiteContent();
   return (
     <section className="py-16 bg-secondary/30">
       <div className="container mx-auto px-4">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
           <div>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
-              Upcoming <span className="text-gradient">Entrance Exams</span>
+              <RichText text={get("exams.title")} />
             </h2>
             <p className="text-muted-foreground">
-              Stay updated with important exam dates and registration deadlines
+              {get("exams.description")}
             </p>
           </div>
           <Link to="/exams" className="text-primary font-medium flex items-center gap-2 hover:underline">

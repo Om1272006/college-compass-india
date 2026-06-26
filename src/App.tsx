@@ -71,6 +71,7 @@ import BannersPage from "./pages/dashboard/BannersPage";
 import CoursesPage from "./pages/dashboard/CoursesPage";
 import ExamsPage from "./pages/dashboard/ExamsPage";
 import SEOPage from "./pages/dashboard/SEOPage";
+import SiteContentPage from "./pages/erp/SiteContentPage";
 import AnalyticsPage from "./pages/dashboard/AnalyticsPage";
 import AuditLogsPage from "./pages/dashboard/AuditLogsPage";
 import SecurityPage from "./pages/dashboard/SecurityPage";
@@ -144,6 +145,7 @@ const App = () => (
             <Route path="/erp/exams" element={<ProtectedERPRoute><ExamsPage /></ProtectedERPRoute>} />
             <Route path="/erp/media" element={<ProtectedERPRoute><AdminMediaLibrary /></ProtectedERPRoute>} />
             <Route path="/erp/seo" element={<ProtectedERPRoute><SEOPage /></ProtectedERPRoute>} />
+            <Route path="/erp/site-content" element={<ProtectedERPRoute><SiteContentPage /></ProtectedERPRoute>} />
 
             {/* Secure Admin Panel */}
             <Route path="/secure-admin" element={<AdminLogin />} />
