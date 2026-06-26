@@ -1,8 +1,10 @@
 import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LeadCaptureForm } from "@/components/lead/LeadCaptureForm";
+import { useSiteContent } from "@/hooks/useSiteContent";
 
 export function CTASection() {
+  const { get } = useSiteContent();
   return (
     <section className="py-16 bg-gradient-primary">
       <div className="container mx-auto px-4">
@@ -10,11 +12,10 @@ export function CTASection() {
           {/* Left - Text */}
           <div className="text-center md:text-left">
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Need Help Choosing the Right College?
+              {get("cta.title")}
             </h2>
             <p className="text-white/90 text-lg mb-8 max-w-lg">
-              Get free counselling from our expert advisors. We'll help you find
-              the perfect college based on your preferences, budget, and career goals.
+              {get("cta.description")}
             </p>
 
             <a href="tel:+919643689903">
