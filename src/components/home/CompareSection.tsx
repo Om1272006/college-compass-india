@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, GitCompare, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSiteContent } from "@/hooks/useSiteContent";
+import { RichText } from "@/components/common/RichText";
 
 const features = [
   "Compare up to 4 colleges side by side",
@@ -12,6 +14,7 @@ const features = [
 ];
 
 export function CompareSection() {
+  const { get } = useSiteContent();
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4">
@@ -23,12 +26,10 @@ export function CompareSection() {
               College Comparison Tool
             </div>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-              Compare Colleges <span className="text-gradient">Side by Side</span>
+              <RichText text={get("compare.title")} />
             </h2>
             <p className="text-muted-foreground mb-6">
-              Make informed decisions by comparing multiple colleges across various parameters. 
-              Our comprehensive comparison tool helps you evaluate fees, placements, infrastructure, 
-              and more - all in one place.
+              {get("compare.description")}
             </p>
 
             <ul className="space-y-3 mb-8">
