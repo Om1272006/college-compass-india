@@ -10,16 +10,18 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   SITE_CONTENT_FIELDS,
   SITE_CONTENT_DEFAULTS,
+  SITE_CONTENT_STYLES_KEY,
+  type FieldStyle,
   type SiteContentKey,
 } from "@/lib/siteContent";
 import { useSiteContent, useUpdateSiteContent } from "@/hooks/useSiteContent";
 import { RichText } from "@/components/common/RichText";
-import { Loader2, RotateCcw, Save, Eye } from "lucide-react";
+import { Loader2, RotateCcw, Save, Eye, Palette } from "lucide-react";
 
 export default function SiteContentPage() {
   const { hasRole } = useAuth();
   const { toast } = useToast();
-  const { data, isLoading, get } = useSiteContent();
+  const { data, isLoading, get, getStyle } = useSiteContent();
   const update = useUpdateSiteContent();
 
   const canEdit =
@@ -29,15 +31,19 @@ export default function SiteContentPage() {
     hasRole("editor");
 
   const [form, setForm] = useState<Record<string, string>>({});
+  const [formStyles, setFormStyles] = useState<Record<string, FieldStyle>>({});
 
   // Initialise form once data loads, but keep user-typed edits afterwards.
   useEffect(() => {
     if (!isLoading) {
       const initial: Record<string, string> = {};
+      const initialStyles: Record<string, FieldStyle> = {};
       SITE_CONTENT_FIELDS.forEach((f) => {
         initial[f.key] = get(f.key);
+        initialStyles[f.key] = { ...getStyle(f.key) };
       });
       setForm(initial);
+      setFormStyles(initialStyles);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, data]);
@@ -53,11 +59,23 @@ export default function SiteContentPage() {
 
   const handleSave = async () => {
     // Strip empty strings -> use default by omitting them.
-    const next: Record<string, string> = {};
+    const next: Record<string, any> = {};
     Object.entries(form).forEach(([k, v]) => {
       const trimmed = (v ?? "").trim();
       if (trimmed.length > 0) next[k] = trimmed;
     });
+    // Clean styles — drop empty entries so we don't bloat the row.
+    const cleanStyles: Record<string, FieldStyle> = {};
+    Object.entries(formStyles).forEach(([k, s]) => {
+      const entry: FieldStyle = {};
+      if (s?.color) entry.color = s.color;
+      if (s?.highlightColor) entry.highlightColor = s.highlightColor;
+      if (s?.size && Number(s.size) > 0) entry.size = Number(s.size);
+      if (Object.keys(entry).length > 0) cleanStyles[k] = entry;
+    });
+    if (Object.keys(cleanStyles).length > 0) {
+      next[SITE_CONTENT_STYLES_KEY] = cleanStyles;
+    }
     try {
       await update.mutateAsync(next);
       toast({ title: "Saved", description: "Website content updated successfully." });
@@ -72,6 +90,11 @@ export default function SiteContentPage() {
 
   const handleResetField = (key: SiteContentKey) => {
     setForm((prev) => ({ ...prev, [key]: SITE_CONTENT_DEFAULTS[key] }));
+    setFormStyles((prev) => ({ ...prev, [key]: {} }));
+  };
+
+  const updateStyle = (key: SiteContentKey, patch: Partial<FieldStyle>) => {
+    setFormStyles((prev) => ({ ...prev, [key]: { ...(prev[key] ?? {}), ...patch } }));
   };
 
   return (
