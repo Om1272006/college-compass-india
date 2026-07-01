@@ -8,7 +8,7 @@ import { useCollegeCount } from "@/hooks/useColleges";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSiteContent } from "@/hooks/useSiteContent";
-import { RichText } from "@/components/common/RichText";
+import { SiteText } from "@/components/common/SiteText";
 
 export function TopCollegesSection() {
   const { data: topColleges, isLoading } = useTopColleges(6);
@@ -21,11 +21,11 @@ export function TopCollegesSection() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
           <div>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
-              <RichText text={get("top_colleges.title")} />
+              <SiteText contentKey="top_colleges.title" highlight />
             </h2>
             <p className="text-muted-foreground">
               {totalCount ? `${totalCount.toLocaleString()}+ colleges — ` : ""}
-              {get("top_colleges.description")}
+              <SiteText contentKey="top_colleges.description" />
             </p>
           </div>
           <Link to="/top-colleges">

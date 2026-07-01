@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, GitCompare, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSiteContent } from "@/hooks/useSiteContent";
-import { RichText } from "@/components/common/RichText";
+import { SiteText } from "@/components/common/SiteText";
 
 const features = [
   "Compare up to 4 colleges side by side",
@@ -26,11 +26,13 @@ export function CompareSection() {
               College Comparison Tool
             </div>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-              <RichText text={get("compare.title")} />
+              <SiteText contentKey="compare.title" highlight />
             </h2>
-            <p className="text-muted-foreground mb-6">
-              {get("compare.description")}
-            </p>
+            <SiteText
+              contentKey="compare.description"
+              as="p"
+              className="text-muted-foreground mb-6"
+            />
 
             <ul className="space-y-3 mb-8">
               {features.map((feature) => (

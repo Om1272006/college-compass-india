@@ -3,10 +3,16 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   SITE_CONTENT_DEFAULTS,
   SITE_CONTENT_PAGE_PATH,
+  SITE_CONTENT_STYLES_KEY,
+  type FieldStyle,
   type SiteContentKey,
 } from "@/lib/siteContent";
 
-type ContentMap = Record<string, string>;
+// Text values live at top-level keys. Style overrides live under
+// `__styles: { [key]: FieldStyle }`.
+export type ContentMap = Record<string, any> & {
+  __styles?: Record<string, FieldStyle>;
+};
 
 const QUERY_KEY = ["site-content"];
 
@@ -40,7 +46,10 @@ export function useSiteContent() {
   const get = (key: SiteContentKey): string =>
     (query.data?.[key] ?? SITE_CONTENT_DEFAULTS[key] ?? "") as string;
 
-  return { ...query, get };
+  const getStyle = (key: SiteContentKey): FieldStyle =>
+    (query.data?.[SITE_CONTENT_STYLES_KEY]?.[key] as FieldStyle | undefined) ?? {};
+
+  return { ...query, get, getStyle };
 }
 
 export function useSiteContentValue(key: SiteContentKey): string {

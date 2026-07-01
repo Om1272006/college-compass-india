@@ -4,7 +4,7 @@ import {
   TrendingUp, Atom, Pill, Building 
 } from "lucide-react";
 import { useSiteContent } from "@/hooks/useSiteContent";
-import { RichText } from "@/components/common/RichText";
+import { SiteText } from "@/components/common/SiteText";
 
 const categories = [
   { name: "Engineering", icon: Cpu, count: "2,500+ Colleges", color: "bg-blue-500", slug: "engineering" },
@@ -26,11 +26,13 @@ export function CategorySection() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            <RichText text={get("category.title")} />
+            <SiteText contentKey="category.title" highlight />
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            {get("category.description")}
-          </p>
+          <SiteText
+            contentKey="category.description"
+            as="p"
+            className="text-muted-foreground max-w-2xl mx-auto"
+          />
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">

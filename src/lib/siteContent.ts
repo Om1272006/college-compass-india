@@ -74,3 +74,14 @@ export const SITE_CONTENT_DEFAULTS: Record<SiteContentKey, string> = SITE_CONTEN
 
 // The single row in `seo_settings` we use as a JSON store for editable content.
 export const SITE_CONTENT_PAGE_PATH = "__site_content__";
+
+// Per-field style overrides. Font sizes are stored as px numbers so admins
+// can pick a size independent of the responsive tailwind classes on the
+// consumer. Colors are stored as CSS color strings (hex or hsl).
+export interface FieldStyle {
+  color?: string;          // overrides body text colour
+  size?: number;           // overrides font-size (in px)
+  highlightColor?: string; // overrides colour of **highlighted** span
+}
+
+export const SITE_CONTENT_STYLES_KEY = "__styles";
