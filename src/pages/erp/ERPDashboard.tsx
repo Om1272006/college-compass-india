@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Users, Phone, TrendingUp, Target, ArrowRight, GraduationCap } from "lucide-react";
+import { Users, Phone, TrendingUp, Target, ArrowRight, GraduationCap, Type, FileText, MessageSquare, Megaphone, Building2, BookOpen, Image as ImageIcon, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 
@@ -19,6 +19,11 @@ function normalizeStatus(status: string | null | undefined): string {
 export default function ERPDashboard() {
   const { user, hasRole } = useAuth();
   const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const canManageContent =
+    isErpAdmin ||
+    hasRole("content_manager") ||
+    hasRole("editor") ||
+    hasRole("seo_manager");
 
   const { data: stats } = useQuery({
     queryKey: ["erp-dashboard-stats", user?.id],
@@ -219,6 +224,37 @@ export default function ERPDashboard() {
           ))}
         </div>
       </Card>
+
+      {canManageContent && (
+        <Card className="p-6 border-0 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold text-foreground">Website Content</h3>
+            <span className="text-xs text-muted-foreground">Manage what appears on the public site</span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { to: "/erp/site-content", label: "Homepage Content", icon: Type },
+              { to: "/erp/blogs", label: "Blogs", icon: FileText },
+              { to: "/erp/testimonials", label: "Testimonials", icon: MessageSquare },
+              { to: "/erp/banners", label: "Banners", icon: Megaphone },
+              { to: "/erp/colleges", label: "Colleges", icon: Building2 },
+              { to: "/erp/courses", label: "Courses", icon: BookOpen },
+              { to: "/erp/exams", label: "Exams", icon: GraduationCap },
+              { to: "/erp/media", label: "Media Library", icon: ImageIcon },
+              { to: "/erp/seo", label: "SEO Settings", icon: Search },
+            ].map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="flex items-center gap-2 p-3 rounded-lg bg-muted hover:bg-primary/10 text-sm font-medium text-foreground transition-colors"
+              >
+                <item.icon className="h-4 w-4 text-primary shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            ))}
+          </div>
+        </Card>
+      )}
     </div>
   );
 }
