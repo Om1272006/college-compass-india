@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 /**
  * Render plain text that may contain **highlighted** spans using `**word**`
@@ -9,9 +9,11 @@ import { Fragment, type ReactNode } from "react";
 export function RichText({
   text,
   highlightClassName = "text-gradient",
+  highlightStyle,
 }: {
   text: string | undefined | null;
   highlightClassName?: string;
+  highlightStyle?: CSSProperties;
 }): ReactNode {
   if (!text) return null;
   const parts = text.split(/\*\*(.+?)\*\*/g);
@@ -19,7 +21,7 @@ export function RichText({
     <>
       {parts.map((part, i) =>
         i % 2 === 1 ? (
-          <span key={i} className={highlightClassName}>
+          <span key={i} className={highlightClassName} style={highlightStyle}>
             {part}
           </span>
         ) : (
