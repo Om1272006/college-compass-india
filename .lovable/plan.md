@@ -1,62 +1,17 @@
-## Database Changes Required
+## Problem
 
-### 1. Add `college` column to `erp_leads`
-```sql
-ALTER TABLE public.erp_leads ADD COLUMN IF NOT EXISTS college text;
-```
+Aap ERP me `Website Content → Homepage Content` link nahi dekh pa rahe. Code me link register hai (`/erp/site-content`, sidebar me "Homepage Content" entry, role check `super_admin` include) — lekin aapke current viewport (920px width) par sidebar `lg:flex` (≥1024px) hone ki wajah se **desktop sidebar hidden** hai. Aap sirf hamburger button dabane par hi mobile drawer me pura menu dekh sakte hain, isliye "kuch nahi dikh raha" jaisa lag raha hai.
 
-### 2. Create `lead_documents` table
-```sql
-CREATE TABLE IF NOT EXISTS public.lead_documents (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  lead_id uuid NOT NULL REFERENCES public.erp_leads(id) ON DELETE CASCADE,
-  file_name text NOT NULL,
-  file_url text NOT NULL,
-  file_type text,
-  file_size bigint,
-  uploaded_by uuid,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
+Doosri baat — "Website Content" section sidebar me sabse neeche hai, is wajah se scroll kiye bina bhi easily miss ho jata hai.
 
-ALTER TABLE public.lead_documents ENABLE ROW LEVEL SECURITY;
+## Fix Plan
 
-CREATE POLICY "Users can view lead documents" ON public.lead_documents
-  FOR SELECT TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM erp_leads
-      WHERE erp_leads.id = lead_documents.lead_id
-      AND (erp_leads.assigned_to = auth.uid() OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'super_admin'::app_role))
-    )
-  );
+1. **Sidebar breakpoint lower karo** — `src/components/erp/ERPSidebar.tsx` me `hidden lg:flex` ko `hidden md:flex` kar do (aur mobile drawer ko `lg:hidden` → `md:hidden`). Isse 768px+ par sidebar hamesha visible rahega, aapke 920px viewport par bhi dikhega.
 
-CREATE POLICY "Users can insert lead documents" ON public.lead_documents
-  FOR INSERT TO authenticated
-  WITH CHECK (uploaded_by = auth.uid());
+2. **ERP Dashboard par quick-access card add karo** — `src/pages/erp/ERPDashboard.tsx` me admin ke liye ek "Website Content" section (cards) add karenge jo direct `/erp/site-content`, `/erp/blogs`, `/erp/testimonials`, `/erp/banners` par le jaye. Isse sidebar dhoondhne ki zaroorat nahi.
 
-CREATE POLICY "Admins can delete lead documents" ON public.lead_documents
-  FOR DELETE TO authenticated
-  USING (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'super_admin'::app_role));
-```
+3. **Verify** — Playwright se super_admin session inject karke `/erp` open karenge, screenshot lenge, confirm karenge ki:
+   - Sidebar me "Website Content → Homepage Content" dikh raha hai.
+   - `/erp/site-content` khulta hai aur save/preview kaam karta hai.
 
-### 3. Create storage bucket
-```sql
-INSERT INTO storage.buckets (id, name, public) VALUES ('lead-documents', 'lead-documents', true)
-ON CONFLICT (id) DO NOTHING;
-
-CREATE POLICY "Authenticated users can upload lead docs" ON storage.objects
-  FOR INSERT TO authenticated
-  WITH CHECK (bucket_id = 'lead-documents');
-
-CREATE POLICY "Anyone can view lead docs" ON storage.objects
-  FOR SELECT TO public
-  USING (bucket_id = 'lead-documents');
-
-CREATE POLICY "Admins can delete lead docs" ON storage.objects
-  FOR DELETE TO authenticated
-  USING (bucket_id = 'lead-documents' AND (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'super_admin'::app_role)));
-```
-
-### 4. UI Changes
-- Update LeadCaptureDetail.tsx to show/edit college field
-- Add Documents tab with upload and view functionality
+Koi backend/DB change nahi chahiye — sirf frontend visibility fix.
