@@ -180,12 +180,12 @@ export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
 
   return (
     <>
-      <aside className="hidden lg:flex w-64 shrink-0 h-screen sticky top-0">
+      <aside className="hidden md:flex w-64 shrink-0 h-screen sticky top-0">
         {sidebarContent}
       </aside>
 
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/60" onClick={onClose} />
           <aside className="relative w-64 h-full">
             <button
