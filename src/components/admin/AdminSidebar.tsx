@@ -2,7 +2,7 @@ import {
   LayoutDashboard, GraduationCap, BookOpen, FileText, Users, MessageSquare,
   Image, Settings, BarChart3, ClipboardList, Shield, History, ImageIcon,
   Bell, Upload, CalendarCheck, Phone, UserPlus, UsersRound, TrendingUp,
-  Target, List, PieChart, GitBranch, Gauge, ArrowLeftRight
+  Target, List, PieChart, GitBranch, Gauge, ArrowLeftRight, Type
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import {
@@ -35,6 +35,7 @@ const leadAssignmentItems = [
 ];
 
 const contentItems = [
+  { title: "Homepage Content", url: "/secure-admin/site-content", icon: Type },
   { title: "Colleges", url: "/secure-admin/colleges", icon: GraduationCap },
   { title: "Courses", url: "/secure-admin/courses", icon: BookOpen },
   { title: "Exams", url: "/secure-admin/exams", icon: FileText },
