@@ -150,7 +150,10 @@ export default function SiteContentPage() {
               <div className="space-y-5">
                 {fields.map((f) => {
                   const value = form[f.key] ?? "";
-                  const isDefault = value.trim() === SITE_CONTENT_DEFAULTS[f.key].trim();
+                  const style = formStyles[f.key] ?? {};
+                  const hasStyle = !!(style.color || style.highlightColor || style.size);
+                  const isDefault =
+                    value.trim() === SITE_CONTENT_DEFAULTS[f.key].trim() && !hasStyle;
                   return (
                     <div key={f.key} className="space-y-2">
                       <div className="flex items-center justify-between flex-wrap gap-2">
@@ -199,12 +202,95 @@ export default function SiteContentPage() {
                         />
                       )}
 
-                      <div className="text-xs text-muted-foreground border-l-2 border-primary/40 pl-3 py-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-md border border-dashed border-border p-3 bg-muted/30">
+                        <div className="space-y-1">
+                          <Label className="text-xs flex items-center gap-1">
+                            <Palette className="w-3 h-3" /> Text colour
+                          </Label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="color"
+                              value={style.color || "#000000"}
+                              onChange={(e) => updateStyle(f.key, { color: e.target.value })}
+                              disabled={!canEdit}
+                              className="w-9 h-9 rounded border border-border bg-background cursor-pointer disabled:opacity-50"
+                            />
+                            <Input
+                              value={style.color || ""}
+                              placeholder="default"
+                              onChange={(e) => updateStyle(f.key, { color: e.target.value })}
+                              disabled={!canEdit}
+                              className="h-9 text-xs"
+                            />
+                          </div>
+                        </div>
+                        {f.supportsHighlight && (
+                          <div className="space-y-1">
+                            <Label className="text-xs flex items-center gap-1">
+                              <Palette className="w-3 h-3" /> Highlight colour
+                            </Label>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="color"
+                                value={style.highlightColor || "#e8651a"}
+                                onChange={(e) =>
+                                  updateStyle(f.key, { highlightColor: e.target.value })
+                                }
+                                disabled={!canEdit}
+                                className="w-9 h-9 rounded border border-border bg-background cursor-pointer disabled:opacity-50"
+                              />
+                              <Input
+                                value={style.highlightColor || ""}
+                                placeholder="brand orange"
+                                onChange={(e) =>
+                                  updateStyle(f.key, { highlightColor: e.target.value })
+                                }
+                                disabled={!canEdit}
+                                className="h-9 text-xs"
+                              />
+                            </div>
+                          </div>
+                        )}
+                        <div className="space-y-1">
+                          <Label className="text-xs">Font size (px)</Label>
+                          <Input
+                            type="number"
+                            min={10}
+                            max={120}
+                            value={style.size ?? ""}
+                            placeholder="auto"
+                            onChange={(e) =>
+                              updateStyle(f.key, {
+                                size: e.target.value ? Number(e.target.value) : undefined,
+                              })
+                            }
+                            disabled={!canEdit}
+                            className="h-9 text-xs"
+                          />
+                        </div>
+                      </div>
+
+                      <div
+                        className="text-xs text-muted-foreground border-l-2 border-primary/40 pl-3 py-1"
+                        style={{
+                          color: style.color || undefined,
+                          fontSize: style.size ? `${style.size}px` : undefined,
+                        }}
+                      >
                         <span className="font-semibold mr-1">Preview:</span>
                         <RichText
                           text={value}
                           highlightClassName={
-                            f.key === "hero.title" ? "text-primary" : "text-gradient"
+                            style.highlightColor
+                              ? ""
+                              : f.key === "hero.title"
+                              ? "text-primary"
+                              : "text-gradient"
+                          }
+                          highlightStyle={
+                            style.highlightColor
+                              ? { color: style.highlightColor }
+                              : undefined
                           }
                         />
                       </div>
