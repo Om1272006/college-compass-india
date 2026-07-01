@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Calendar, ArrowRight, FileText, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useSiteContent } from "@/hooks/useSiteContent";
-import { RichText } from "@/components/common/RichText";
+import { SiteText } from "@/components/common/SiteText";
 
 const exams = [
   {
@@ -69,11 +69,13 @@ export function ExamsSection() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
           <div>
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
-              <RichText text={get("exams.title")} />
+              <SiteText contentKey="exams.title" highlight />
             </h2>
-            <p className="text-muted-foreground">
-              {get("exams.description")}
-            </p>
+            <SiteText
+              contentKey="exams.description"
+              as="p"
+              className="text-muted-foreground"
+            />
           </div>
           <Link to="/exams" className="text-primary font-medium flex items-center gap-2 hover:underline">
             View All Exams <ArrowRight className="w-4 h-4" />

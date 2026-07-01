@@ -1,6 +1,6 @@
 import { Star, Quote } from "lucide-react";
 import { useSiteContent } from "@/hooks/useSiteContent";
-import { RichText } from "@/components/common/RichText";
+import { SiteText } from "@/components/common/SiteText";
 
 const testimonials = [
   {
@@ -33,11 +33,13 @@ export function TestimonialsSection() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            <RichText text={get("testimonials.title")} />
+            <SiteText contentKey="testimonials.title" highlight />
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            {get("testimonials.description")}
-          </p>
+          <SiteText
+            contentKey="testimonials.description"
+            as="p"
+            className="text-muted-foreground max-w-2xl mx-auto"
+          />
         </div>
 
         <div className="grid md:grid-cols-3 gap-6">

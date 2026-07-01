@@ -4,7 +4,7 @@ import { Search, GraduationCap, Building, BookOpen, Users, ChevronLeft, ChevronR
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSiteContent } from "@/hooks/useSiteContent";
-import { RichText } from "@/components/common/RichText";
+import { SiteText } from "@/components/common/SiteText";
 
 import college1 from "@/assets/college-1.jpg";
 import college2 from "@/assets/college-2.jpg";
@@ -77,11 +77,13 @@ export function HeroSection() {
       <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-4">
         {/* Heading */}
         <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-3 text-center drop-shadow-lg">
-          <RichText text={get("hero.title")} highlightClassName="text-primary" />
+          <SiteText contentKey="hero.title" highlight defaultHighlightClassName="text-primary" />
         </h1>
-        <p className="text-base md:text-lg text-white/90 mb-8 max-w-2xl text-center drop-shadow">
-          {get("hero.description")}
-        </p>
+        <SiteText
+          contentKey="hero.description"
+          as="p"
+          className="text-base md:text-lg text-white/90 mb-8 max-w-2xl text-center drop-shadow"
+        />
 
         {/* Search Bar */}
         <form onSubmit={handleSearch} className="w-full max-w-2xl mb-6">
