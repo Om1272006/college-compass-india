@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar, ArrowRight } from "lucide-react";
 import { format } from "date-fns";
+import { SiteText } from "@/components/common/SiteText";
 
 const Blogs = () => {
   const { data: blogs, isLoading } = useQuery({
@@ -38,10 +39,8 @@ const Blogs = () => {
       />
       <div className="container mx-auto px-4 py-12">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground">Blog</h1>
-          <p className="mt-2 text-muted-foreground">
-            Latest articles on admissions, exams, careers and education.
-          </p>
+          <SiteText as="h1" contentKey="blogs_page.title" className="text-3xl font-bold text-foreground" />
+          <SiteText as="p" contentKey="blogs_page.description" className="mt-2 text-muted-foreground block" />
         </div>
 
         {isLoading ? (
