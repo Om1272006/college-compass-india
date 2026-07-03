@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FileText, Calendar, ExternalLink } from "lucide-react";
+import { SiteText } from "@/components/common/SiteText";
 
 const Exams = () => {
   const { data: exams, isLoading } = useQuery({
