@@ -1,0 +1,71 @@
+import { useEffect, useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { LeadCaptureForm } from "./LeadCaptureForm";
+import { GraduationCap } from "lucide-react";
+
+const STORAGE_KEY = "apply_now_popup_dismissed";
+
+export function ApplyNowPopup() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      if (sessionStorage.getItem(STORAGE_KEY)) return;
+    } catch {
+      // ignore
+    }
+    const t = setTimeout(() => setOpen(true), 1200);
+    return () => clearTimeout(t);
+  }, []);
+
+  const dismiss = () => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, "1");
+    } catch {
+      // ignore
+    }
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : dismiss())}>
+      <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden">
+        <div className="bg-gradient-to-br from-primary to-primary/80 text-white px-6 py-5">
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+              <GraduationCap className="w-5 h-5" />
+            </div>
+            <DialogHeader className="text-left space-y-0">
+              <DialogTitle className="text-white text-xl">Apply Now — Free Counselling</DialogTitle>
+              <DialogDescription className="text-white/85 text-xs">
+                Fill your details & our expert counsellor will call you shortly.
+              </DialogDescription>
+            </DialogHeader>
+          </div>
+        </div>
+
+        <div className="px-6 py-5 max-h-[70vh] overflow-y-auto">
+          <LeadCaptureForm
+            sourcePage="apply_now_popup"
+            heading=""
+            subheading=""
+            compact={false}
+          />
+          <div className="mt-3 text-center">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={dismiss}
+              className="text-muted-foreground hover:text-foreground text-xs"
+            >
+              Skip for now
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
