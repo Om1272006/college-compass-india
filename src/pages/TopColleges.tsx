@@ -7,6 +7,7 @@ import { Star, MapPin, Trophy, ChevronRight, TrendingUp } from "lucide-react";
 import { useColleges } from "@/hooks/useColleges";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { useState } from "react";
+import { SiteText } from "@/components/common/SiteText";
 
 export default function TopColleges() {
   const [page, setPage] = useState(0);
@@ -30,13 +31,8 @@ export default function TopColleges() {
             <Trophy className="w-4 h-4" />
             Top Ranked Institutions
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Top Colleges in <span className="text-gradient">India</span>
-          </h1>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Explore {total.toLocaleString()}+ educational institutions ranked by academic excellence,
-            placements, infrastructure, and student satisfaction.
-          </p>
+          <SiteText as="h1" contentKey="top_colleges_page.title" highlight className="text-4xl md:text-5xl font-bold text-foreground mb-4 block" />
+          <SiteText as="p" contentKey="top_colleges_page.description" className="text-muted-foreground text-lg max-w-2xl mx-auto block" />
         </div>
       </div>
 
