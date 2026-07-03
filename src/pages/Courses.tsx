@@ -18,6 +18,7 @@ import {
   GraduationCap,
   ChevronRight,
 } from "lucide-react";
+import { SiteText } from "@/components/common/SiteText";
 
 const courses = [
   {
@@ -171,13 +172,8 @@ export default function Courses() {
             <GraduationCap className="w-4 h-4" />
             Explore Programs
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Find Your Perfect <span className="text-gradient">Course</span>
-          </h1>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Discover a wide range of undergraduate, postgraduate, and professional 
-            programs across India's top institutions.
-          </p>
+          <SiteText as="h1" contentKey="courses_page.title" highlight className="text-4xl md:text-5xl font-bold text-foreground mb-4 block" />
+          <SiteText as="p" contentKey="courses_page.description" className="text-muted-foreground text-lg max-w-2xl mx-auto block" />
         </div>
       </div>
 
