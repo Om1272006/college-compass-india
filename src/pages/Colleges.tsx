@@ -14,6 +14,7 @@ import { useColleges, DbCollege } from "@/hooks/useColleges";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { states } from "@/data/colleges";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SiteText } from "@/components/common/SiteText";
 
 const CATEGORY_SLUG_MAP: Record<string, string[]> = {
   engineering: ["Engineering", "Technical"],
