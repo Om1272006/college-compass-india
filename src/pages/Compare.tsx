@@ -74,11 +74,9 @@ export default function Compare() {
         <div className="container mx-auto px-4">
           <div className="flex items-center gap-3 mb-2">
             <GitCompare className="w-8 h-8 text-primary" />
-            <h1 className="text-3xl font-bold text-foreground">Compare Colleges</h1>
+            <SiteTextH1 />
           </div>
-          <p className="text-muted-foreground">
-            Compare up to 4 colleges side by side to make an informed decision
-          </p>
+          <SiteTextDesc />
         </div>
       </div>
 
