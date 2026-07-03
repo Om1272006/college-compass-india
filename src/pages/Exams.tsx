@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FileText, Calendar, ExternalLink } from "lucide-react";
+import { SiteText } from "@/components/common/SiteText";
 
 const Exams = () => {
   const { data: exams, isLoading } = useQuery({
@@ -36,10 +37,8 @@ const Exams = () => {
       />
       <div className="container mx-auto px-4 py-12">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground">Entrance Exams</h1>
-          <p className="mt-2 text-muted-foreground">
-            Explore all major entrance exams for college admissions in India.
-          </p>
+          <SiteText as="h1" contentKey="exams_page.title" className="text-3xl font-bold text-foreground" />
+          <SiteText as="p" contentKey="exams_page.description" className="mt-2 text-muted-foreground block" />
         </div>
 
         {isLoading ? (

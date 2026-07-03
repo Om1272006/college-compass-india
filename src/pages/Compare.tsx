@@ -3,6 +3,7 @@ import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { colleges, formatCurrency, College } from "@/data/colleges";
+import { SiteText } from "@/components/common/SiteText";
 import {
   Select,
   SelectContent,
@@ -74,11 +75,9 @@ export default function Compare() {
         <div className="container mx-auto px-4">
           <div className="flex items-center gap-3 mb-2">
             <GitCompare className="w-8 h-8 text-primary" />
-            <h1 className="text-3xl font-bold text-foreground">Compare Colleges</h1>
+            <SiteText as="h1" contentKey="compare_page.title" className="text-3xl font-bold text-foreground" />
           </div>
-          <p className="text-muted-foreground">
-            Compare up to 4 colleges side by side to make an informed decision
-          </p>
+          <SiteText as="p" contentKey="compare_page.description" className="text-muted-foreground block" />
         </div>
       </div>
 

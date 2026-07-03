@@ -18,6 +18,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
+import { SiteText } from "@/components/common/SiteText";
 
 const stats = [
   { value: "15,000+", label: "Colleges Listed", icon: Building },
@@ -76,14 +77,8 @@ export default function About() {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <img src={logo} alt="Aarambh Veda" className="h-24 mx-auto mb-6" />
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              India's College Discovery & <span className="text-gradient">Admission Platform</span>
-            </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Aarambh Veda is India's leading education consultancy platform, founded by{" "}
-              <strong className="text-foreground">Vaibhav Dubey</strong> from Mirzapur, Uttar Pradesh — 
-              dedicated to helping students discover, compare, and choose the perfect college for their future.
-            </p>
+            <SiteText as="h1" contentKey="about.title" highlight className="text-4xl md:text-5xl font-bold text-foreground mb-4 block" />
+            <SiteText as="p" contentKey="about.description" className="text-lg text-muted-foreground max-w-2xl mx-auto block" />
           </div>
         </div>
       </div>
@@ -213,12 +208,8 @@ export default function About() {
       {/* Contact CTA */}
       <div className="py-16 bg-gradient-primary">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">
-            Ready to Start Your Journey?
-          </h2>
-          <p className="text-white/90 mb-8 max-w-2xl mx-auto">
-            Get in touch with our expert counselors for free guidance on your college admission.
-          </p>
+          <SiteText as="h2" contentKey="about.cta_title" className="text-3xl font-bold text-white mb-4 block" />
+          <SiteText as="p" contentKey="about.cta_description" className="text-white/90 mb-8 max-w-2xl mx-auto block" />
           <div className="flex flex-wrap justify-center gap-6 mb-8">
             <div className="flex items-center gap-2 text-white">
               <Phone className="w-5 h-5" />

@@ -14,6 +14,7 @@ import { useColleges, DbCollege } from "@/hooks/useColleges";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { states } from "@/data/colleges";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SiteText } from "@/components/common/SiteText";
 
 const CATEGORY_SLUG_MAP: Record<string, string[]> = {
   engineering: ["Engineering", "Technical"],
@@ -111,14 +112,20 @@ export default function Colleges() {
       {/* Header */}
       <div className="bg-secondary/50 py-8">
         <div className="container mx-auto px-4">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            {initialCategory
-              ? `${initialCategory.charAt(0).toUpperCase() + initialCategory.slice(1)} Colleges in India`
-              : "All Colleges in India"}
-          </h1>
-          <p className="text-muted-foreground">
-            Explore {total.toLocaleString()} colleges {debouncedSearch ? "matching your criteria" : "across India"}
-          </p>
+          {initialCategory ? (
+            <h1 className="text-3xl font-bold text-foreground mb-2">
+              {`${initialCategory.charAt(0).toUpperCase() + initialCategory.slice(1)} Colleges in India`}
+            </h1>
+          ) : (
+            <SiteText as="h1" contentKey="colleges_page.title" className="text-3xl font-bold text-foreground mb-2 block" />
+          )}
+          {debouncedSearch ? (
+            <p className="text-muted-foreground">
+              Explore {total.toLocaleString()} colleges matching your criteria
+            </p>
+          ) : (
+            <SiteText as="p" contentKey="colleges_page.description" className="text-muted-foreground block" />
+          )}
         </div>
       </div>
 
