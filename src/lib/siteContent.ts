@@ -15,7 +15,25 @@ export type SiteContentKey =
   | "testimonials.title"
   | "testimonials.description"
   | "cta.title"
-  | "cta.description";
+  | "cta.description"
+  | "about.title"
+  | "about.description"
+  | "about.cta_title"
+  | "about.cta_description"
+  | "contact.title"
+  | "contact.description"
+  | "colleges_page.title"
+  | "colleges_page.description"
+  | "compare_page.title"
+  | "compare_page.description"
+  | "exams_page.title"
+  | "exams_page.description"
+  | "blogs_page.title"
+  | "blogs_page.description"
+  | "courses_page.title"
+  | "courses_page.description"
+  | "top_colleges_page.title"
+  | "top_colleges_page.description";
 
 export interface SiteContentField {
   key: SiteContentKey;
@@ -62,6 +80,58 @@ export const SITE_CONTENT_FIELDS: SiteContentField[] = [
     defaultValue: "Need Help Choosing the Right College?" },
   { key: "cta.description", section: "Counselling CTA", label: "Subheading", field: "description", multiline: true,
     defaultValue: "Get free counselling from our expert advisors. We'll help you find the perfect college based on your preferences, budget, and career goals." },
+
+  // ===== About Page =====
+  { key: "about.title", section: "About Page", label: "Hero Heading", field: "title", supportsHighlight: true,
+    defaultValue: "India's College Discovery & **Admission Platform**" },
+  { key: "about.description", section: "About Page", label: "Hero Subheading", field: "description", multiline: true,
+    defaultValue: "Aarambh Veda is India's leading education consultancy platform, founded by Vaibhav Dubey from Mirzapur, Uttar Pradesh — dedicated to helping students discover, compare, and choose the perfect college for their future." },
+  { key: "about.cta_title", section: "About Page", label: "Bottom CTA Heading", field: "title",
+    defaultValue: "Ready to Start Your Journey?" },
+  { key: "about.cta_description", section: "About Page", label: "Bottom CTA Subheading", field: "description", multiline: true,
+    defaultValue: "Get in touch with our expert counselors for free guidance on your college admission." },
+
+  // ===== Contact Page =====
+  { key: "contact.title", section: "Contact Page", label: "Heading", field: "title",
+    defaultValue: "Contact Us" },
+  { key: "contact.description", section: "Contact Page", label: "Subheading", field: "description", multiline: true,
+    defaultValue: "Get in touch with our team for any queries or assistance." },
+
+  // ===== Colleges Listing Page =====
+  { key: "colleges_page.title", section: "Colleges Listing Page", label: "Heading", field: "title",
+    defaultValue: "All Colleges in India" },
+  { key: "colleges_page.description", section: "Colleges Listing Page", label: "Subheading", field: "description", multiline: true,
+    defaultValue: "Explore top-ranked colleges across India with verified fees, placements and reviews." },
+
+  // ===== Compare Page =====
+  { key: "compare_page.title", section: "Compare Page", label: "Heading", field: "title",
+    defaultValue: "Compare Colleges" },
+  { key: "compare_page.description", section: "Compare Page", label: "Subheading", field: "description", multiline: true,
+    defaultValue: "Compare up to 4 colleges side by side to make an informed decision" },
+
+  // ===== Exams Page =====
+  { key: "exams_page.title", section: "Exams Page", label: "Heading", field: "title",
+    defaultValue: "Entrance Exams" },
+  { key: "exams_page.description", section: "Exams Page", label: "Subheading", field: "description", multiline: true,
+    defaultValue: "Explore all major entrance exams for college admissions in India." },
+
+  // ===== Blogs Page =====
+  { key: "blogs_page.title", section: "Blogs Page", label: "Heading", field: "title",
+    defaultValue: "Blog" },
+  { key: "blogs_page.description", section: "Blogs Page", label: "Subheading", field: "description", multiline: true,
+    defaultValue: "Latest articles on admissions, exams, careers and education." },
+
+  // ===== Courses Page =====
+  { key: "courses_page.title", section: "Courses Page", label: "Heading", field: "title", supportsHighlight: true,
+    defaultValue: "Find Your Perfect **Course**" },
+  { key: "courses_page.description", section: "Courses Page", label: "Subheading", field: "description", multiline: true,
+    defaultValue: "Discover a wide range of undergraduate, postgraduate, and professional programs across India's top institutions." },
+
+  // ===== Top Colleges Page =====
+  { key: "top_colleges_page.title", section: "Top Colleges Page", label: "Heading", field: "title", supportsHighlight: true,
+    defaultValue: "Top Colleges in **India**" },
+  { key: "top_colleges_page.description", section: "Top Colleges Page", label: "Subheading", field: "description", multiline: true,
+    defaultValue: "Explore top-ranked educational institutions across India, based on academic excellence, placements, infrastructure, and student satisfaction." },
 ];
 
 export const SITE_CONTENT_DEFAULTS: Record<SiteContentKey, string> = SITE_CONTENT_FIELDS.reduce(
