@@ -107,8 +107,8 @@ export default function TopColleges() {
                           <div className="flex flex-wrap lg:flex-nowrap gap-6 items-center">
                             {college.avg_fees != null && (
                               <div className="text-center">
-                                <div className="text-sm text-muted-foreground">Avg. Fees</div>
-                                <div className="font-bold text-lg">{formatCurrency(college.avg_fees)}</div>
+                              <div className="text-sm text-muted-foreground">Fees</div>
+                              <div className="font-bold text-lg">{formatCurrency(college.avg_fees)}</div>
                               </div>
                             )}
                             {college.avg_package != null && (
