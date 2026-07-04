@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { createPortal } from "react-dom";
+import logoImg from "@/assets/logo.png";
 
 interface VoiceCallAgentProps {
   isOpen: boolean;
