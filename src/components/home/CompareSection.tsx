@@ -72,26 +72,17 @@ export function CompareSection() {
               </div>
 
               <div className="mt-6 space-y-3">
-                <div className="flex justify-between items-center p-3 bg-secondary/30 rounded-lg">
-                  <span className="text-sm text-muted-foreground">Avg. Package</span>
-                  <div className="flex gap-8">
-                    <span className="font-semibold text-sm">₹21 LPA</span>
-                    <span className="font-semibold text-sm">₹19 LPA</span>
-                  </div>
+                <div className="grid grid-cols-2 gap-4 p-3 bg-secondary/30 rounded-lg text-center">
+                  <span className="font-semibold text-sm">₹21 LPA</span>
+                  <span className="font-semibold text-sm">₹19 LPA</span>
                 </div>
-                <div className="flex justify-between items-center p-3 bg-secondary/30 rounded-lg">
-                  <span className="text-sm text-muted-foreground">Rating</span>
-                  <div className="flex gap-8">
-                    <span className="font-semibold text-sm">4.9 ⭐</span>
-                    <span className="font-semibold text-sm">4.9 ⭐</span>
-                  </div>
+                <div className="grid grid-cols-2 gap-4 p-3 bg-secondary/30 rounded-lg text-center">
+                  <span className="font-semibold text-sm">4.9 ⭐</span>
+                  <span className="font-semibold text-sm">4.9 ⭐</span>
                 </div>
-                <div className="flex justify-between items-center p-3 bg-secondary/30 rounded-lg">
-                  <span className="text-sm text-muted-foreground">Fees</span>
-                  <div className="flex gap-8">
-                    <span className="font-semibold text-sm">₹2.5L/yr</span>
-                    <span className="font-semibold text-sm">₹2.3L/yr</span>
-                  </div>
+                <div className="grid grid-cols-2 gap-4 p-3 bg-secondary/30 rounded-lg text-center">
+                  <span className="font-semibold text-sm">₹2.5L/yr</span>
+                  <span className="font-semibold text-sm">₹2.3L/yr</span>
                 </div>
               </div>
             </div>
