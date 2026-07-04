@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { createPortal } from "react-dom";
+import logoImg from "@/assets/logo.png";
 
 interface VoiceCallAgentProps {
   isOpen: boolean;
@@ -205,11 +206,11 @@ export function VoiceCallAgent({ isOpen, onClose }: VoiceCallAgentProps) {
           <div className="relative mx-auto w-24 h-24 mb-4">
             <div
               className={cn(
-                "w-24 h-24 rounded-full bg-primary-foreground/20 flex items-center justify-center text-4xl transition-all duration-300",
+                "w-24 h-24 rounded-full bg-white flex items-center justify-center overflow-hidden transition-all duration-300",
                 isSpeaking && "ring-4 ring-green-400 ring-opacity-75 animate-pulse"
               )}
             >
-              🎓
+              <img src={logoImg} alt="Aarambh Veda" className="w-20 h-20 object-contain" />
             </div>
             {isSpeaking && (
               <div className="absolute -bottom-1 -right-1 bg-green-500 rounded-full p-1.5 animate-bounce">
