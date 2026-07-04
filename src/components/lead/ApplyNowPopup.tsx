@@ -4,25 +4,37 @@ import { Button } from "@/components/ui/button";
 import { LeadCaptureForm } from "./LeadCaptureForm";
 import { GraduationCap } from "lucide-react";
 
-const STORAGE_KEY = "apply_now_popup_dismissed";
+const DEFAULT_STORAGE_KEY = "apply_now_popup_dismissed";
 
-export function ApplyNowPopup() {
+interface ApplyNowPopupProps {
+  storageKey?: string;
+  delay?: number;
+  sourcePage?: string;
+  title?: string;
+}
+
+export function ApplyNowPopup({
+  storageKey = DEFAULT_STORAGE_KEY,
+  delay = 1200,
+  sourcePage = "apply_now_popup",
+  title = "Apply Now — Free Counselling",
+}: ApplyNowPopupProps = {}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      if (sessionStorage.getItem(STORAGE_KEY)) return;
+      if (sessionStorage.getItem(storageKey)) return;
     } catch {
       // ignore
     }
-    const t = setTimeout(() => setOpen(true), 1200);
+    const t = setTimeout(() => setOpen(true), delay);
     return () => clearTimeout(t);
-  }, []);
+  }, [storageKey, delay]);
 
   const dismiss = () => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, "1");
+      sessionStorage.setItem(storageKey, "1");
     } catch {
       // ignore
     }
@@ -38,7 +50,7 @@ export function ApplyNowPopup() {
               <GraduationCap className="w-5 h-5" />
             </div>
             <DialogHeader className="text-left space-y-0">
-              <DialogTitle className="text-white text-xl">Apply Now — Free Counselling</DialogTitle>
+              <DialogTitle className="text-white text-xl">{title}</DialogTitle>
               <DialogDescription className="text-white/85 text-xs">
                 Fill your details & our expert counsellor will call you shortly.
               </DialogDescription>
@@ -48,7 +60,7 @@ export function ApplyNowPopup() {
 
         <div className="px-6 py-5 max-h-[70vh] overflow-y-auto">
           <LeadCaptureForm
-            sourcePage="apply_now_popup"
+            sourcePage={sourcePage}
             heading=""
             subheading=""
             compact={false}

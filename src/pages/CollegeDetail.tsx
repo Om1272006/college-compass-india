@@ -14,6 +14,7 @@ import {
   CheckCircle, Phone, ArrowLeft, Download, Share2, Heart, TrendingUp,
 } from "lucide-react";
 import { LeadCaptureForm } from "@/components/lead/LeadCaptureForm";
+import { ApplyNowPopup } from "@/components/lead/ApplyNowPopup";
 import { useWishlist } from "@/hooks/useWishlist";
 import { toast } from "@/hooks/use-toast";
 import { useAIAssistant } from "@/contexts/AIAssistantContext";
@@ -58,6 +59,12 @@ export default function CollegeDetail() {
 
   return (
     <Layout>
+      <ApplyNowPopup
+        storageKey={`apply_now_popup_college_${college.id}_dismissed`}
+        delay={1500}
+        sourcePage={`apply_now_popup_college_${college.id}`}
+        title={`Apply to ${college.name}`}
+      />
       <SEOHead
         title={`${college.name} – Fees, Placements, Admission 2026`}
         description={`${college.name}${college.city ? ` in ${college.city}` : ''} – Check courses, fees, placements, cutoffs & admission process. Get free counselling.`}
