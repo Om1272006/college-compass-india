@@ -11,6 +11,7 @@ interface ApplyNowPopupProps {
   delay?: number;
   sourcePage?: string;
   title?: string;
+  courseInterestOptions?: string[];
 }
 
 export function ApplyNowPopup({
@@ -18,6 +19,7 @@ export function ApplyNowPopup({
   delay = 1200,
   sourcePage = "apply_now_popup",
   title = "Apply Now — Free Counselling",
+  courseInterestOptions,
 }: ApplyNowPopupProps = {}) {
   const [open, setOpen] = useState(false);
 
@@ -64,6 +66,7 @@ export function ApplyNowPopup({
             heading=""
             subheading=""
             compact={false}
+            courseInterestOptions={courseInterestOptions}
           />
           <div className="mt-3 text-center">
             <Button
