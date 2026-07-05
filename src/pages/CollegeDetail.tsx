@@ -1,4 +1,5 @@
-import { useParams, Link } from "react-router-dom";
+import { useEffect } from "react";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/seo/SEOHead";
 import { getCollegeSchema, getBreadcrumbSchema } from "@/components/seo/schemas";
@@ -18,12 +19,22 @@ import { ApplyNowPopup } from "@/components/lead/ApplyNowPopup";
 import { useWishlist } from "@/hooks/useWishlist";
 import { toast } from "@/hooks/use-toast";
 import { useAIAssistant } from "@/contexts/AIAssistantContext";
+import { getCollegePath, getCollegeSlug } from "@/utils/collegeUrls";
 
 export default function CollegeDetail() {
   const { id } = useParams();
-  const { data: college, isLoading } = useCollege(Number(id));
+  const navigate = useNavigate();
+  const { data: college, isLoading } = useCollege(id);
   const { isSaved, toggle } = useWishlist();
   const { openAssistant } = useAIAssistant();
+
+  const collegePath = college ? getCollegePath(college) : "";
+
+  useEffect(() => {
+    if (college && id !== getCollegeSlug(college)) {
+      navigate(collegePath, { replace: true });
+    }
+  }, [college, collegePath, id, navigate]);
 
   if (isLoading) {
     return (
@@ -69,13 +80,13 @@ export default function CollegeDetail() {
       <SEOHead
         title={`${college.name} – Fees, Placements, Admission 2026`}
         description={`${college.name}${college.city ? ` in ${college.city}` : ''} – Check courses, fees, placements, cutoffs & admission process. Get free counselling.`}
-        canonical={`/college/${college.id}`}
+        canonical={collegePath}
         jsonLd={[
           getCollegeSchema(college),
           getBreadcrumbSchema([
             { name: "Home", url: "/" },
             { name: "Colleges", url: "/colleges" },
-            { name: college.name, url: `/college/${college.id}` },
+            { name: college.name, url: collegePath },
           ]),
         ]}
       />
@@ -137,6 +148,7 @@ export default function CollegeDetail() {
                       state: college.state,
                       image_url: college.image_url,
                       rating: college.rating,
+                      slug: college.slug,
                     });
                     toast({
                       title: added ? "Added to Wishlist" : "Removed from Wishlist",

@@ -8,6 +8,7 @@ import { useColleges } from "@/hooks/useColleges";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { useState } from "react";
 import { SiteText } from "@/components/common/SiteText";
+import { getCollegePath } from "@/utils/collegeUrls";
 
 export default function TopColleges() {
   const [page, setPage] = useState(0);
@@ -50,7 +51,7 @@ export default function TopColleges() {
                 return (
                   <Link
                     key={college.id}
-                    to={`/college/${college.id}`}
+                    to={getCollegePath(college)}
                     className="block bg-card rounded-xl border border-border overflow-hidden card-hover group"
                   >
                     <div className="flex flex-col md:flex-row">
