@@ -64,6 +64,7 @@ export default function CollegeDetail() {
         delay={1500}
         sourcePage={`apply_now_popup_college_${college.id}`}
         title={`Apply to ${college.name}`}
+        courseInterestOptions={college.courses && college.courses.length > 0 ? college.courses : undefined}
       />
       <SEOHead
         title={`${college.name} – Fees, Placements, Admission 2026`}
