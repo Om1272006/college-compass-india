@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { colleges, formatCurrency } from "@/data/colleges";
+import { getCollegePath } from "@/utils/collegeUrls";
 import {
   User,
   Heart,
@@ -202,7 +203,7 @@ export default function Dashboard() {
                       {colleges.slice(6, 10).map((college) => (
                         <Link
                           key={college.id}
-                          to={`/college/${college.id}`}
+                          to={getCollegePath(college)}
                           className="flex items-center gap-4 p-4 bg-secondary/50 rounded-lg hover:bg-secondary transition-colors"
                         >
                           <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -232,7 +233,7 @@ export default function Dashboard() {
                     {savedColleges.map((college) => (
                       <Link
                         key={college.id}
-                        to={`/college/${college.id}`}
+                        to={getCollegePath(college)}
                         className="bg-card rounded-xl border border-border p-5 flex items-center gap-4 hover:border-primary transition-colors"
                       >
                         <div className="w-16 h-16 bg-secondary rounded-lg flex items-center justify-center flex-shrink-0">

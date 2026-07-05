@@ -9,6 +9,7 @@ import { formatCurrency } from "@/utils/formatCurrency";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { SiteText } from "@/components/common/SiteText";
+import { getCollegePath } from "@/utils/collegeUrls";
 
 export function TopCollegesSection() {
   const { data: topColleges, isLoading } = useTopColleges(6);
@@ -50,7 +51,7 @@ export function TopCollegesSection() {
             : topColleges?.map((college, index) => (
                 <Link
                   key={college.id}
-                  to={`/college/${college.id}`}
+                  to={getCollegePath(college)}
                   className="group bg-card rounded-xl border border-border overflow-hidden card-hover"
                 >
                   <div className="relative h-40 overflow-hidden">

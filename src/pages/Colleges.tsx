@@ -15,6 +15,7 @@ import { formatCurrency } from "@/utils/formatCurrency";
 import { states } from "@/data/colleges";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteText } from "@/components/common/SiteText";
+import { getCollegePath } from "@/utils/collegeUrls";
 
 const CATEGORY_SLUG_MAP: Record<string, string[]> = {
   engineering: ["Engineering", "Technical"],
@@ -287,7 +288,7 @@ export default function Colleges() {
 function CollegeCard({ college, rank }: { college: DbCollege; rank: number }) {
   return (
     <Link
-      to={`/college/${college.id}`}
+      to={getCollegePath(college)}
       className="block bg-card rounded-xl border border-border p-5 card-hover group"
     >
       <div className="flex flex-col md:flex-row gap-5">

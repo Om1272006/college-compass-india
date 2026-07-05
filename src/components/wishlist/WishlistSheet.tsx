@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useWishlist } from "@/hooks/useWishlist";
 import { getCollegeImage } from "@/utils/collegeImages";
+import { getCollegePath } from "@/utils/collegeUrls";
 
 interface Props {
   trigger?: React.ReactNode;
@@ -48,7 +49,7 @@ export function WishlistSheet({ trigger }: Props) {
             <div className="space-y-3">
               {items.map((item) => (
                 <div key={item.id} className="bg-card border border-border rounded-lg p-3 flex gap-3">
-                  <Link to={`/college/${item.id}`} className="flex-shrink-0">
+                  <Link to={getCollegePath(item)} className="flex-shrink-0">
                     <img
                       src={item.image_url || getCollegeImage(item.id)}
                       alt={item.name}
@@ -56,7 +57,7 @@ export function WishlistSheet({ trigger }: Props) {
                     />
                   </Link>
                   <div className="flex-1 min-w-0">
-                    <Link to={`/college/${item.id}`} className="block">
+                    <Link to={getCollegePath(item)} className="block">
                       <h4 className="font-semibold text-sm truncate hover:text-primary">{item.name}</h4>
                     </Link>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">

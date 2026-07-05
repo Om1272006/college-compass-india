@@ -65,7 +65,9 @@ ${pages.map(p => `  <url>
         .eq("publish_status", "published")
         .order("id");
 
-      const urls = (colleges || []).filter(c => c.slug).map(c => `  <url>
+      const urls = (colleges || [])
+        .filter((c) => c.slug && !/^\d+$/.test(c.slug) && !/-\d+$/.test(c.slug))
+        .map(c => `  <url>
     <loc>${SITE_URL}/college/${c.slug}</loc>
     <lastmod>${new Date(c.updated_at).toISOString().split("T")[0]}</lastmod>
     <changefreq>weekly</changefreq>

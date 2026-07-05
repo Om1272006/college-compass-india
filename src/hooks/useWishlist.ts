@@ -5,6 +5,7 @@ const EVENT = "av-wishlist-changed";
 
 export interface WishlistItem {
   id: number;
+  slug?: string | null;
   name: string;
   city?: string | null;
   state?: string | null;
