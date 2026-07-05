@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export interface DbCollege {
   id: number;
+  slug: string | null;
   code: string | null;
   name: string;
   address: string | null;
@@ -104,20 +105,21 @@ export function useColleges(options?: {
   });
 }
 
-export function useCollege(id: number) {
+export function useCollege(identifier?: string) {
   return useQuery({
-    queryKey: ["college", id],
+    queryKey: ["college", identifier],
     queryFn: async () => {
+      const isNumericId = /^\d+$/.test(identifier || "");
       const { data, error } = await supabase
         .from("colleges")
         .select("*")
-        .eq("id", id)
+        .or(isNumericId ? `id.eq.${identifier},slug.eq.${identifier}` : `slug.eq.${identifier}`)
         .is("deleted_at", null)
         .maybeSingle();
       if (error) throw error;
       return data as DbCollege | null;
     },
-    enabled: !!id,
+    enabled: !!identifier,
   });
 }
 
