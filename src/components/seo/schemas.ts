@@ -1,5 +1,17 @@
 const SITE_URL = "https://aarambhveda.com";
 
+function getCollegeSchemaPath(college: { id: number; slug?: string | null; name: string; city?: string | null; state?: string | null }) {
+  const cleanSlug = college.slug && !/^\d+$/.test(college.slug) && !/-\d+$/.test(college.slug) ? college.slug : "";
+  if (cleanSlug) return `/college/${cleanSlug}`;
+
+  const generated = [college.name, college.city, college.state]
+    .map((part) => (part || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""))
+    .filter(Boolean)
+    .join("-");
+
+  return `/college/${generated || college.id}`;
+}
+
 export function getOrganizationSchema() {
   return {
     "@context": "https://schema.org",
@@ -53,6 +65,7 @@ export function getCollegeSchema(college: {
   rating?: number | null;
   image_url?: string | null;
   id: number;
+  slug?: string | null;
 }) {
   return {
     "@context": "https://schema.org",
@@ -75,7 +88,7 @@ export function getCollegeSchema(college: {
       },
     }),
     ...(college.image_url && { image: college.image_url }),
-    url: `${SITE_URL}/college/${college.id}`,
+    url: `${SITE_URL}${getCollegeSchemaPath(college)}`,
   };
 }
 
