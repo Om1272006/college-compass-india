@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Search, ChevronDown, User, LogOut, BookOpen } from "lucide-react";
+import { Menu, X, Search, ChevronDown, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -153,10 +153,8 @@ export function Header() {
                 <Search className="w-5 h-5" />
               </Button>
             </Link>
-            <Link to="/blog">
-              <Button variant="ghost" size="icon" aria-label="Blog">
-                <BookOpen className="w-5 h-5" />
-              </Button>
+            <Link to="/blog" className={`text-sm font-medium transition-colors hover:text-primary ${isActive("/blog") ? "text-primary" : "text-foreground"}`}>
+              Blog
             </Link>
             <WishlistSheet />
             {user ? (
