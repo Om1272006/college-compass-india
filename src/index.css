@@ -142,14 +142,14 @@
 }
 
 @layer utilities {
-  /* Global motion kill-switch — run animations/transitions instantly so
-     enter/exit states still resolve to their final values (fixes Radix
-     dialogs/popovers that start hidden and fade in). */
+  /* Global motion kill-switch — disable all animations, transitions and hover transforms */
   *, *::before, *::after {
-    animation-duration: 1ms !important;
+    animation: none !important;
+    animation-duration: 0s !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
+    transition: none !important;
+    transition-duration: 0s !important;
     transition-delay: 0s !important;
   }
 
