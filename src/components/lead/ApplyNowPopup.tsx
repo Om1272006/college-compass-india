@@ -16,7 +16,7 @@ interface ApplyNowPopupProps {
 
 export function ApplyNowPopup({
   storageKey = DEFAULT_STORAGE_KEY,
-  delay = 1200,
+  delay = 20000,
   sourcePage = "apply_now_popup",
   title = "Apply Now — Free Counselling",
   courseInterestOptions,
@@ -26,6 +26,7 @@ export function ApplyNowPopup({
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
+      if (localStorage.getItem(storageKey)) return;
       if (sessionStorage.getItem(storageKey)) return;
     } catch {
       // ignore
@@ -36,6 +37,7 @@ export function ApplyNowPopup({
 
   const dismiss = () => {
     try {
+      localStorage.setItem(storageKey, String(Date.now()));
       sessionStorage.setItem(storageKey, "1");
     } catch {
       // ignore
