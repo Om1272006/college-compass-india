@@ -22,12 +22,15 @@ export function ApplyNowPopup({
   courseInterestOptions,
 }: ApplyNowPopupProps = {}) {
   const [open, setOpen] = useState(false);
+  const [autoPopupDismissed, setAutoPopupDismissed] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      if (localStorage.getItem(storageKey)) return;
-      if (sessionStorage.getItem(storageKey)) return;
+      if (localStorage.getItem(storageKey) || sessionStorage.getItem(storageKey)) {
+        setAutoPopupDismissed(true);
+        return;
+      }
     } catch {
       // ignore
     }
@@ -42,47 +45,66 @@ export function ApplyNowPopup({
     } catch {
       // ignore
     }
+    setAutoPopupDismissed(true);
     setOpen(false);
   };
 
-  return (
-    <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : dismiss())}>
-      <DialogContent className="!w-[calc(100vw-1.5rem)] !max-w-[480px] max-h-[calc(100dvh-1.5rem)] gap-0 overflow-hidden rounded-lg p-0">
-        <div className="bg-gradient-to-br from-primary to-accent text-primary-foreground px-6 py-5">
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
-              <GraduationCap className="w-5 h-5" />
-            </div>
-            <DialogHeader className="text-left space-y-0">
-              <DialogTitle className="text-primary-foreground text-xl leading-snug pr-6">{title}</DialogTitle>
-              <DialogDescription className="text-primary-foreground/85 text-xs">
-                Fill your details & our expert counsellor will call you shortly.
-              </DialogDescription>
-            </DialogHeader>
-          </div>
-        </div>
+  const openManually = () => {
+    setOpen(true);
+  };
 
-        <div className="px-5 py-5 sm:px-6 max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain">
-          <LeadCaptureForm
-            sourcePage={sourcePage}
-            heading=""
-            subheading=""
-            compact={false}
-            courseInterestOptions={courseInterestOptions}
-          />
-          <div className="mt-3 text-center">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={dismiss}
-              className="text-muted-foreground hover:text-foreground text-xs"
-            >
-              Skip for now
-            </Button>
+  return (
+    <>
+      {!open && (
+        <Button
+          type="button"
+          onClick={openManually}
+          className="fixed bottom-4 right-4 z-50 h-12 rounded-full px-4 shadow-lg sm:bottom-6 sm:right-6"
+          aria-label="Apply Now"
+        >
+          <GraduationCap className="mr-2 h-5 w-5" />
+          Apply Now
+        </Button>
+      )}
+
+      <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : dismiss())}>
+        <DialogContent className="!w-[calc(100vw-1.5rem)] !max-w-[480px] max-h-[calc(100dvh-1.5rem)] gap-0 overflow-hidden rounded-lg p-0">
+          <div className="bg-gradient-to-br from-primary to-accent text-primary-foreground px-6 py-5">
+            <div className="flex items-center gap-3 mb-1">
+              <div className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
+                <GraduationCap className="w-5 h-5" />
+              </div>
+              <DialogHeader className="text-left space-y-0">
+                <DialogTitle className="text-primary-foreground text-xl leading-snug pr-6">{title}</DialogTitle>
+                <DialogDescription className="text-primary-foreground/85 text-xs">
+                  Fill your details & our expert counsellor will call you shortly.
+                </DialogDescription>
+              </DialogHeader>
+            </div>
           </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+
+          <div className="px-5 py-5 sm:px-6 max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain">
+            <LeadCaptureForm
+              sourcePage={sourcePage}
+              heading=""
+              subheading=""
+              compact={false}
+              courseInterestOptions={courseInterestOptions}
+            />
+            <div className="mt-3 text-center">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={dismiss}
+                className="text-muted-foreground hover:text-foreground text-xs"
+              >
+                Skip for now
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
