@@ -47,22 +47,22 @@ export function ApplyNowPopup({
 
   return (
     <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : dismiss())}>
-      <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden">
-        <div className="bg-gradient-to-br from-primary to-primary/80 text-white px-6 py-5">
+      <DialogContent className="!w-[calc(100vw-1.5rem)] !max-w-[480px] max-h-[calc(100dvh-1.5rem)] gap-0 overflow-hidden rounded-lg p-0">
+        <div className="bg-gradient-to-br from-primary to-accent text-primary-foreground px-6 py-5">
           <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
               <GraduationCap className="w-5 h-5" />
             </div>
             <DialogHeader className="text-left space-y-0">
-              <DialogTitle className="text-white text-xl">{title}</DialogTitle>
-              <DialogDescription className="text-white/85 text-xs">
+              <DialogTitle className="text-primary-foreground text-xl leading-snug pr-6">{title}</DialogTitle>
+              <DialogDescription className="text-primary-foreground/85 text-xs">
                 Fill your details & our expert counsellor will call you shortly.
               </DialogDescription>
             </DialogHeader>
           </div>
         </div>
 
-        <div className="px-6 py-5 max-h-[70vh] overflow-y-auto">
+        <div className="px-5 py-5 sm:px-6 max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain">
           <LeadCaptureForm
             sourcePage={sourcePage}
             heading=""
