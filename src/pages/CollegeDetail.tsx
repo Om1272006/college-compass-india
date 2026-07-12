@@ -71,8 +71,6 @@ export default function CollegeDetail() {
   return (
     <Layout>
       <ApplyNowPopup
-        storageKey={`apply_now_popup_college_${college.id}_dismissed`}
-        delay={1500}
         sourcePage={`apply_now_popup_college_${college.id}`}
         title={`Apply to ${college.name}`}
         courseInterestOptions={college.courses && college.courses.length > 0 ? college.courses : undefined}
