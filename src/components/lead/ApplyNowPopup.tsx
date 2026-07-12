@@ -22,13 +22,11 @@ export function ApplyNowPopup({
   courseInterestOptions,
 }: ApplyNowPopupProps = {}) {
   const [open, setOpen] = useState(false);
-  const [autoPopupDismissed, setAutoPopupDismissed] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
       if (localStorage.getItem(storageKey) || sessionStorage.getItem(storageKey)) {
-        setAutoPopupDismissed(true);
         return;
       }
     } catch {
@@ -45,7 +43,6 @@ export function ApplyNowPopup({
     } catch {
       // ignore
     }
-    setAutoPopupDismissed(true);
     setOpen(false);
   };
 
