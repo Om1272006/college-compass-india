@@ -65,7 +65,7 @@ export function ApplyNowPopup({
       )}
 
       <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : dismiss())}>
-        <DialogContent className="!w-[calc(100vw-1.5rem)] !max-w-[480px] max-h-[calc(100dvh-1.5rem)] gap-0 overflow-hidden rounded-lg p-0">
+        <DialogContent className="!w-[calc(100vw-1.5rem)] !max-w-[480px] !max-h-[calc(100dvh-1.5rem)] !flex !flex-col gap-0 overflow-hidden rounded-lg p-0">
           <div className="bg-gradient-to-br from-primary to-accent text-primary-foreground px-6 py-5">
             <div className="flex items-center gap-3 mb-1">
               <div className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
@@ -80,7 +80,7 @@ export function ApplyNowPopup({
             </div>
           </div>
 
-          <div className="px-5 py-5 sm:px-6 max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
             <LeadCaptureForm
               sourcePage={sourcePage}
               heading=""
