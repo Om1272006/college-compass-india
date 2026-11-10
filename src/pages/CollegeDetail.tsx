@@ -69,12 +69,15 @@ export default function CollegeDetail() {
   ];
 
   return (
-    <Layout>
-      <ApplyNowPopup
-        sourcePage={`apply_now_popup_college_${college.id}`}
-        title={`Apply to ${college.name}`}
-        courseInterestOptions={college.courses && college.courses.length > 0 ? college.courses : undefined}
-      />
+    <Layout
+      applyNowPopup={
+        <ApplyNowPopup
+          sourcePage={`apply_now_popup_college_${college.id}`}
+          title={`Apply to ${college.name}`}
+          courseInterestOptions={college.courses && college.courses.length > 0 ? college.courses : undefined}
+        />
+      }
+    >
       <SEOHead
         title={`${college.name} – Fees, Placements, Admission 2026`}
         description={`${college.name}${college.city ? ` in ${college.city}` : ''} – Check courses, fees, placements, cutoffs & admission process. Get free counselling.`}
