@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { LeadCaptureForm } from "./LeadCaptureForm";
 import { GraduationCap } from "lucide-react";
+import { useLocation } from "react-router-dom";
 
 const DEFAULT_STORAGE_KEY = "apply_now_popup_dismissed";
 
@@ -22,6 +23,12 @@ export function ApplyNowPopup({
   courseInterestOptions,
 }: ApplyNowPopupProps = {}) {
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isLandingPagePopup = pathname === "/" && sourcePage === "apply_now_popup";
+  const popupClassName = [
+    "!w-[calc(100vw-1.5rem)] !max-w-[480px] !max-h-[calc(100dvh-1.5rem)] !flex !flex-col gap-0 overflow-hidden rounded-lg p-0",
+    isLandingPagePopup ? "landing-apply-now-dialog" : "",
+  ].filter(Boolean).join(" ");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -65,7 +72,7 @@ export function ApplyNowPopup({
       )}
 
       <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : dismiss())}>
-        <DialogContent className="!w-[calc(100vw-1.5rem)] !max-w-[480px] !max-h-[calc(100dvh-1.5rem)] !flex !flex-col gap-0 overflow-hidden rounded-lg p-0">
+        <DialogContent className={popupClassName}>
           <div className="bg-gradient-to-br from-primary to-accent text-primary-foreground px-6 py-5">
             <div className="flex items-center gap-3 mb-1">
               <div className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">

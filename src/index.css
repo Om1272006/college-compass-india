@@ -157,6 +157,10 @@
     transform: none !important;
   }
 
+  .landing-apply-now-dialog:hover {
+    transform: translate(-50%, -50%) !important;
+  }
+
   .animate-on-scroll {
     opacity: 1 !important;
     transform: none !important;
