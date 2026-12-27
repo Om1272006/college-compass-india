@@ -25,6 +25,7 @@ export type Database = {
           record_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           created_at?: string
@@ -59,6 +60,7 @@ export type Database = {
           type: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -98,6 +100,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date?: string | null
@@ -146,6 +149,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           category?: string | null
@@ -189,16 +193,17 @@ export type Database = {
           created_at: string
           edited_by: string | null
           id: string
-          previous_content: Json
+          previous_content: NonNullable<Json>
           version_number: number
         }
+        ComputedFields: never
         Insert: {
           change_summary?: string | null
           college_id: number
           created_at?: string
           edited_by?: string | null
           id?: string
-          previous_content: Json
+          previous_content: NonNullable<Json>
           version_number?: number
         }
         Update: {
@@ -207,7 +212,7 @@ export type Database = {
           created_at?: string
           edited_by?: string | null
           id?: string
-          previous_content?: Json
+          previous_content?: NonNullable<Json>
           version_number?: number
         }
         Relationships: [
@@ -277,6 +282,7 @@ export type Database = {
           type: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accreditation?: string | null
           address?: string | null
@@ -411,6 +417,7 @@ export type Database = {
           top_colleges: string[] | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avg_fees?: number | null
           career_options?: string[] | null
@@ -461,6 +468,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           check_in?: string
           check_out?: string | null
@@ -492,6 +500,7 @@ export type Database = {
           outcome: Database["public"]["Enums"]["call_outcome"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_minutes?: number | null
@@ -545,6 +554,7 @@ export type Database = {
           status: Database["public"]["Enums"]["lead_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           call_count?: number | null
@@ -616,6 +626,7 @@ export type Database = {
           syllabus: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           conducting_body?: string | null
           created_at?: string
@@ -678,6 +689,7 @@ export type Database = {
           status: Database["public"]["Enums"]["invitation_status"]
           token: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -712,6 +724,7 @@ export type Database = {
           notes: string | null
           old_status: string | null
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string | null
           created_at?: string
@@ -752,6 +765,7 @@ export type Database = {
           old_value: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           created_at?: string
@@ -805,6 +819,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           city?: string | null
@@ -856,6 +871,7 @@ export type Database = {
           success: boolean
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -887,6 +903,7 @@ export type Database = {
           id: string
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           alt_text?: string | null
           created_at?: string
@@ -926,6 +943,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -965,6 +983,7 @@ export type Database = {
           prospect_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ai_analysis?: string | null
           ai_promote_recommendation?: boolean | null
@@ -1020,6 +1039,7 @@ export type Database = {
           source: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ai_recommendation?: string | null
           ai_score?: number | null
@@ -1086,6 +1106,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           canonical_url?: string | null
           created_at?: string
@@ -1126,6 +1147,7 @@ export type Database = {
           new_slug: string
           old_slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entity_type?: string
@@ -1156,6 +1178,7 @@ export type Database = {
           role: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           company?: string | null
@@ -1191,6 +1214,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
