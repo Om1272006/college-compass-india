@@ -47,6 +47,7 @@ import AssignmentSettingsPage from "./pages/erp/AssignmentSettingsPage";
 import LeadAssignmentDashboard from "./pages/erp/LeadAssignmentDashboard";
 import LeadTransferPage from "./pages/erp/LeadTransferPage";
 import InviteUserPage from "./pages/erp/InviteUserPage";
+import AcceptInvitePage from "./pages/erp/AcceptInvitePage";
 import UserDetailPage from "./pages/erp/UserDetailPage";
 import LeadCaptureDashboard from "./pages/erp/LeadCaptureDashboard";
 import LeadCaptureList from "./pages/erp/LeadCaptureList";
@@ -113,6 +114,7 @@ const App = () => (
 
             {/* ERP dedicated login */}
             <Route path="/erp/login" element={<ERPLogin />} />
+            <Route path="/erp/accept-invite" element={<AcceptInvitePage />} />
             <Route path="/admin/login" element={<Navigate to="/secure-admin" replace />} />
             <Route path="/admin/*" element={<Navigate to="/secure-admin" replace />} />
 

@@ -25,6 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [roles, setRoles] = useState<AppRole[]>([]);
   const rolesLoaded = useRef(false);
+  const currentUserId = useRef<string | null>(null);
 
   const fetchRoles = async (userId: string): Promise<AppRole[]> => {
     try {
@@ -60,6 +61,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(session?.user ?? null);
         
         if (session?.user) {
+          if (currentUserId.current !== session.user.id) {
+            currentUserId.current = session.user.id;
+            setRoles([]);
+            rolesLoaded.current = false;
+            setLoading(true);
+          }
           // Use setTimeout to avoid potential Supabase client deadlock
           // where onAuthStateChange callback blocks the client
           setTimeout(() => {
@@ -68,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             });
           }, 0);
         } else {
+          currentUserId.current = null;
           setRoles([]);
           rolesLoaded.current = false;
           setLoading(false);

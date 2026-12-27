@@ -26,7 +26,7 @@ export default function InviteUserPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("user");
+  const [role, setRole] = useState("lead_manager");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const { data: invitations } = useQuery({
@@ -40,7 +40,7 @@ export default function InviteUserPage() {
   const createInvite = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from("invitations").insert({
-        email,
+        email: email.trim().toLowerCase(),
         role: role as any,
         invited_by: user?.id,
       });
@@ -49,7 +49,7 @@ export default function InviteUserPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["invitations"] });
       setEmail("");
-      toast({ title: "Invitation created" });
+      toast({ title: "Invite link created", description: "Copy the link from the list below and share it with your teammate." });
     },
     onError: (err: any) => toast({ title: "Error", description: err.message, variant: "destructive" }),
   });
@@ -66,17 +66,24 @@ export default function InviteUserPage() {
     onError: (err: any) => toast({ title: "Error", description: err.message, variant: "destructive" }),
   });
 
-  const copyToken = (token: string, id: string) => {
-    navigator.clipboard.writeText(token);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+  const copyInviteLink = async (token: string, id: string) => {
+    const inviteUrl = new URL("/erp/accept-invite", window.location.origin);
+    inviteUrl.searchParams.set("token", token);
+    try {
+      await navigator.clipboard.writeText(inviteUrl.toString());
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId(null), 2000);
+      toast({ title: "Invite link copied", description: "Share this link with the invited teammate." });
+    } catch {
+      toast({ title: "Could not copy the invite link", description: "Please allow clipboard access and try again.", variant: "destructive" });
+    }
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Invite User</h1>
-        <p className="text-sm text-muted-foreground">Invite team members to the platform</p>
+        <h1 className="text-2xl font-bold">Invite CRM Team Member</h1>
+        <p className="text-sm text-muted-foreground">Create a secure link your teammate can use to set a password and join the CRM.</p>
       </div>
 
       <Card className="p-6 border-0 shadow-sm">
@@ -90,13 +97,13 @@ export default function InviteUserPage() {
             <Select value={role} onValueChange={setRole}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="user">User</SelectItem>
+                <SelectItem value="lead_manager">CRM Team Member</SelectItem>
                 <SelectItem value="admin">Admin</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <Button type="submit" className="bg-accent hover:bg-accent/90 text-accent-foreground" disabled={createInvite.isPending}>
-            <UserPlus className="h-4 w-4 mr-1" />{createInvite.isPending ? "..." : "Send Invite"}
+            <UserPlus className="h-4 w-4 mr-1" />{createInvite.isPending ? "Creating..." : "Create Invite Link"}
           </Button>
         </form>
       </Card>
@@ -108,7 +115,7 @@ export default function InviteUserPage() {
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Token</TableHead>
+              <TableHead>Invite Link</TableHead>
               <TableHead>Expires</TableHead>
               <TableHead>Created</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -129,10 +136,11 @@ export default function InviteUserPage() {
                     variant="ghost"
                     size="sm"
                     className="text-xs h-7"
-                    onClick={() => copyToken(inv.token, inv.id)}
+                    onClick={() => copyInviteLink(inv.token, inv.id)}
+                    disabled={inv.status !== "pending" || new Date(inv.expires_at).getTime() <= Date.now()}
                   >
                     {copiedId === inv.id ? <Check className="h-3 w-3 mr-1" /> : <Copy className="h-3 w-3 mr-1" />}
-                    {copiedId === inv.id ? "Copied" : "Copy"}
+                    {copiedId === inv.id ? "Copied" : "Copy Link"}
                   </Button>
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">{format(new Date(inv.expires_at), "MMM d")}</TableCell>
