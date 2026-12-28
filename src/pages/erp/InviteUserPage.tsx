@@ -14,6 +14,12 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
+type CreatedInvitation = {
+  token: string;
+  email: string;
+  expires_at: string;
+};
+
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
   accepted: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
@@ -28,6 +34,7 @@ export default function InviteUserPage() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("lead_manager");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [createdInvitation, setCreatedInvitation] = useState<CreatedInvitation | null>(null);
 
   const { data: invitations } = useQuery({
     queryKey: ["invitations"],
@@ -39,17 +46,19 @@ export default function InviteUserPage() {
 
   const createInvite = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("invitations").insert({
+      const { data, error } = await supabase.from("invitations").insert({
         email: email.trim().toLowerCase(),
         role: role as any,
         invited_by: user?.id,
-      });
+      }).select("token, email, expires_at").single();
       if (error) throw error;
+      return data;
     },
-    onSuccess: () => {
+    onSuccess: (invitation) => {
       queryClient.invalidateQueries({ queryKey: ["invitations"] });
+      setCreatedInvitation(invitation);
       setEmail("");
-      toast({ title: "Invite link created", description: "Copy the link from the list below and share it with your teammate." });
+      toast({ title: "Invite link ready", description: "Copy the link below and share it with your teammate." });
     },
     onError: (err: any) => toast({ title: "Error", description: err.message, variant: "destructive" }),
   });
@@ -70,12 +79,16 @@ export default function InviteUserPage() {
     const inviteUrl = new URL("/erp/accept-invite", window.location.origin);
     inviteUrl.searchParams.set("token", token);
     try {
-      await navigator.clipboard.writeText(inviteUrl.toString());
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(inviteUrl.toString());
+      } else {
+        throw new Error("Clipboard API unavailable");
+      }
       setCopiedId(id);
       window.setTimeout(() => setCopiedId(null), 2000);
       toast({ title: "Invite link copied", description: "Share this link with the invited teammate." });
     } catch {
-      toast({ title: "Could not copy the invite link", description: "Please allow clipboard access and try again.", variant: "destructive" });
+      toast({ title: "Could not copy the invite link", description: "The full link is shown below; select and copy it manually.", variant: "destructive" });
     }
   };
 
@@ -107,6 +120,30 @@ export default function InviteUserPage() {
           </Button>
         </form>
       </Card>
+
+      {createdInvitation && (
+        <Card className="space-y-4 border-primary/30 bg-primary/5 p-6">
+          <div>
+            <h2 className="font-semibold">Share this CRM invite</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              This link is for {createdInvitation.email} and expires {format(new Date(createdInvitation.expires_at), "MMM d, yyyy")}.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Input
+              aria-label="CRM invitation link"
+              readOnly
+              value={new URL(`/erp/accept-invite?token=${encodeURIComponent(createdInvitation.token)}`, window.location.origin).toString()}
+              onFocus={(event) => event.currentTarget.select()}
+              className="min-w-0 flex-1"
+            />
+            <Button type="button" onClick={() => copyInviteLink(createdInvitation.token, "latest-invite")}>
+              {copiedId === "latest-invite" ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+              {copiedId === "latest-invite" ? "Copied" : "Copy invite link"}
+            </Button>
+          </div>
+        </Card>
+      )}
 
       <Card className="border-0 shadow-sm overflow-hidden">
         <Table>
