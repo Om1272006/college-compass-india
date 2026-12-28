@@ -37,6 +37,40 @@ async function getFunctionError(error: unknown): Promise<string> {
 }
 
 const sendInvitationEmail = async (invitationId: string): Promise<{ sent: boolean; error: string | null }> => {
+  // Prefer the Vercel serverless endpoint so invite emails work without Lovable credits.
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.access_token) {
+    try {
+      const response = await fetch("/api/send-crm-invitation", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          invitationId,
+          appOrigin: window.location.origin,
+        }),
+      });
+
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        const payload = await response.json().catch(() => null);
+        if (response.ok) return { sent: true, error: null };
+        // Fall through to Edge Function only if the API route isn't deployed (404).
+        if (response.status !== 404) {
+          return {
+            sent: false,
+            error: payload?.error || payload?.message || "Could not send invitation email.",
+          };
+        }
+      }
+      // If response wasn't JSON (e.g. SPA fallback HTML on Lovable preview), fall through.
+    } catch {
+      // Network error reaching /api route — fall back to Supabase Edge Function.
+    }
+  }
+
   const { error } = await supabase.functions.invoke("send-crm-invitation", {
     body: {
       invitationId,
