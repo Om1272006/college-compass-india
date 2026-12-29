@@ -16,14 +16,19 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const { user, isAdmin, signIn } = useAuth();
+  const { user, loading, isAdmin, isStaff, signIn } = useAuth();
 
-  // Redirect already logged-in users
+  // Redirect already logged-in users based on trusted database roles
   useEffect(() => {
-    if (user) {
-      navigate(isAdmin ? "/secure-admin/dashboard" : "/erp", { replace: true });
+    if (loading || !user) return;
+    if (isAdmin) {
+      navigate("/secure-admin/dashboard", { replace: true });
+    } else if (isStaff) {
+      navigate("/erp", { replace: true });
+    } else {
+      navigate("/", { replace: true });
     }
-  }, [user, isAdmin, navigate]);
+  }, [user, loading, isAdmin, isStaff, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

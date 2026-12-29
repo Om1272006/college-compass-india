@@ -39,16 +39,17 @@ describe("CRM invitation email helpers", () => {
     expect(isAdminRole([])).toBe(false);
   });
 
-  test("prefers configured APP_URL and validates URL protocols", () => {
-    expect(normalizeBaseUrl("https://preview.example.com/some/path", "https://crm.example.com/")).toBe("https://crm.example.com");
-    expect(normalizeBaseUrl("https://preview.example.com/some/path", null)).toBe("https://preview.example.com");
-    expect(normalizeBaseUrl("javascript:alert(1)", undefined)).toBeNull();
-    expect(normalizeBaseUrl("not-a-url", null)).toBeNull();
+  test("strictly uses configured APP_URL and ignores untrusted request origin", () => {
+    expect(normalizeBaseUrl("https://evil.example.com/some/path", "https://www.aarambhveda.com/")).toBe("https://www.aarambhveda.com");
+    expect(normalizeBaseUrl("https://preview.example.com/some/path", null)).toBeNull();
+    expect(normalizeBaseUrl("https://preview.example.com", "javascript:alert(1)")).toBeNull();
+    expect(normalizeBaseUrl("https://preview.example.com", "http://evil.example.com")).toBeNull();
+    expect(normalizeBaseUrl(null, "http://localhost:8080")).toBe("http://localhost:8080");
   });
 
   test("builds invite acceptance URL and escapes HTML email content", () => {
-    const inviteUrl = buildInviteUrl("https://crm.example.com", "abc123");
-    expect(inviteUrl).toBe("https://crm.example.com/erp/accept-invite?token=abc123");
+    const inviteUrl = buildInviteUrl("https://www.aarambhveda.com", "abc123");
+    expect(inviteUrl).toBe("https://www.aarambhveda.com/erp/accept-invite?token=abc123");
     expect(formatInviteRoleLabel("lead_manager")).toBe("CRM Team Member");
     expect(escapeHtml(`<script>"x"&'y'</script>`)).toBe("&lt;script&gt;&quot;x&quot;&amp;&#39;y&#39;&lt;/script&gt;");
 
