@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
-import { isInvitationUsable, normalizeInvitationEmail } from "../accept-crm-invitation/validation.ts";
+import { isInvitationUsable, normalizeInvitationEmail } from "./validation.ts";
 import { buildInviteEmailContent, buildInviteUrl, isAdminRole, normalizeBaseUrl } from "./helpers.ts";
 
 const requestSchema = z.object({
@@ -36,13 +36,12 @@ Deno.serve(async (req) => {
   }
 
   const url = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   const resendFromEmail = Deno.env.get("RESEND_FROM_EMAIL");
   const configuredAppUrl = Deno.env.get("APP_URL");
 
-  if (!url || !serviceRoleKey || !anonKey) {
+  if (!url || !anonKey) {
     console.error("Invitation email service Supabase configuration is incomplete.");
     return json({ error: "Invitation service is temporarily unavailable." }, 500);
   }
@@ -65,9 +64,7 @@ Deno.serve(async (req) => {
     return json({ error: "Your session has expired. Please sign in again." }, 401);
   }
 
-  const admin = createClient(url, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
-
-  const { data: callerRoles, error: rolesError } = await admin
+  const { data: callerRoles, error: rolesError } = await userClient
     .from("user_roles")
     .select("role")
     .eq("user_id", user.id);
@@ -102,7 +99,7 @@ Deno.serve(async (req) => {
     return json({ error: "APP_URL is not configured." }, 500);
   }
 
-  const { data: inviterProfile } = await admin
+  const { data: inviterProfile } = await userClient
     .from("profiles")
     .select("full_name, display_name")
     .eq("user_id", user.id)
