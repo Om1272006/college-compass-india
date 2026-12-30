@@ -63,7 +63,7 @@ export function ApplyNowPopup({
         <Button
           type="button"
           onClick={openManually}
-          className="fixed bottom-4 right-4 z-50 h-12 rounded-full px-4 shadow-lg sm:bottom-6 sm:right-6"
+          className="fixed bottom-4 right-4 z-40 h-12 rounded-full px-4 shadow-lg sm:bottom-6 sm:right-6"
           aria-label="Apply Now"
         >
           <GraduationCap className="mr-2 h-5 w-5" />

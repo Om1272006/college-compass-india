@@ -1,4 +1,5 @@
 // Shared lead status constants used across admin and ERP modules
+// NOTE: "no_service" status has been REMOVED. Existing leads with this status were migrated to "not_interested".
 
 // ===== ADMIN LEADS (leads table - uses TEXT columns, no enum constraint) =====
 export const adminStageLabels: Record<string, string> = {
@@ -12,7 +13,6 @@ export const adminStageLabels: Record<string, string> = {
   connected_other_counselor: "Connected with Other Counselor",
   future_prospects: "Future Prospects",
   switch_off: "Switch Off",
-  no_service: "No Service",
   admission_another_university: "Admission Taken Another University",
   not_interested: "Not Interested",
   lost: "Lost",
@@ -29,7 +29,6 @@ export const adminStageColors: Record<string, string> = {
   connected_other_counselor: "bg-cyan-100 text-cyan-800",
   future_prospects: "bg-indigo-100 text-indigo-800",
   switch_off: "bg-gray-200 text-gray-800",
-  no_service: "bg-slate-200 text-slate-800",
   admission_another_university: "bg-rose-100 text-rose-800",
   not_interested: "bg-red-200 text-red-900",
   lost: "bg-muted text-muted-foreground",
@@ -38,6 +37,7 @@ export const adminStageColors: Record<string, string> = {
 // ===== ERP LEADS (erp_leads table - uses lead_status enum) =====
 // DB enum: new, contacted, interested, follow_up, converted, not_interested
 // We map extra UI statuses to the closest enum values
+// "no_service" REMOVED - migrated to "not_interested"
 export const erpStatusLabels: Record<string, string> = {
   new: "New Lead",
   interested: "Interested",
@@ -48,7 +48,6 @@ export const erpStatusLabels: Record<string, string> = {
   connected_other_counselor: "Connected with Other Counselor",
   future_prospects: "Future Prospects",
   switch_off: "Switch Off",
-  no_service: "No Service",
   admission_another_university: "Admission Taken Another University",
   follow_up: "Follow Up",
   converted: "Admission Done",
@@ -65,7 +64,6 @@ export const erpStatusColors: Record<string, string> = {
   connected_other_counselor: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-400",
   future_prospects: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400",
   switch_off: "bg-gray-200 text-gray-800 dark:bg-gray-800/30 dark:text-gray-400",
-  no_service: "bg-slate-200 text-slate-800 dark:bg-slate-800/30 dark:text-slate-400",
   admission_another_university: "bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-400",
   follow_up: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
   converted: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
@@ -76,10 +74,10 @@ export const erpStatusColors: Record<string, string> = {
 export const erpFunnelStages = [
   "new", "interested", "connected", "contacted", "call_back", "wrong_number",
   "no_answer", "connected_other_counselor", "future_prospects", "switch_off",
-  "no_service", "admission_another_university", "follow_up", "converted", "not_interested",
+  "admission_another_university", "follow_up", "converted", "not_interested",
 ];
 export const erpFunnelColors = [
   "#3b82f6", "#a855f7", "#10b981", "#14b8a6", "#f97316", "#ef4444",
-  "#ec4899", "#06b6d4", "#6366f1", "#6b7280", "#64748b",
+  "#ec4899", "#06b6d4", "#6366f1", "#6b7280",
   "#f43f5e", "#f59e0b", "#22c55e", "#dc2626",
 ];

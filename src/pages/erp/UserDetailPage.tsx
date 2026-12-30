@@ -283,7 +283,7 @@ export default function UserDetailPage() {
             company: course || null,
             source: source || "excel_import",
             notes: noteParts.length > 0 ? noteParts.join(" | ") : null,
-            status: "new" as any,
+            status: "new" as const,
             assigned_to: userId!,
             created_by: user?.id!,
           });

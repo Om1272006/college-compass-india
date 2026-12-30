@@ -69,7 +69,8 @@ export default function LeadCaptureDashboard() {
         .from("erp_leads")
         .select("*")
         .gte("created_at", fromDate)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(500); // Limit to prevent page unresponsiveness
       if (!isErpAdmin) query = query.eq("assigned_to", user?.id || "");
       const { data } = await query;
       return data || [];

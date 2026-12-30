@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   GraduationCap, ClipboardList, TrendingUp, Users, Eye, Phone, BarChart3, Activity
 } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 interface DashboardStats {
   totalColleges: number;
@@ -14,73 +15,122 @@ interface DashboardStats {
   monthLeads: number;
   newLeads: number;
   contactedLeads: number;
+  interestedLeads: number;
+  connectedLeads: number;
+  followUpLeads: number;
   convertedLeads: number;
+  notInterestedLeads: number;
   conversionRate: number;
   pendingCallbacks: number;
   featuredColleges: number;
 }
 
+// Map CRM (erp_leads) statuses to dashboard categories
+function categorizeLeadStatus(status: string): keyof Omit<DashboardStats, 'totalColleges' | 'totalLeads' | 'todayLeads' | 'weekLeads' | 'monthLeads' | 'conversionRate' | 'pendingCallbacks' | 'featuredColleges'> {
+  switch (status) {
+    case 'new': return 'newLeads';
+    case 'contacted': return 'contactedLeads';
+    case 'interested': return 'interestedLeads';
+    case 'connected': return 'connectedLeads';
+    case 'follow_up': return 'followUpLeads';
+    case 'converted': return 'convertedLeads';
+    case 'not_interested':
+    case 'wrong_number':
+    case 'switch_off':
+    case 'no_answer':
+    case 'admission_another_university':
+    case 'future_prospects':
+    case 'connected_other_counselor':
+    case 'call_back': return 'notInterestedLeads';
+    default: return 'newLeads';
+  }
+}
+
 export default function AdminDashboard() {
+  const qc = useQueryClient();
   const [stats, setStats] = useState<DashboardStats>({
     totalColleges: 0, totalLeads: 0, todayLeads: 0, weekLeads: 0, monthLeads: 0,
-    newLeads: 0, contactedLeads: 0, convertedLeads: 0, conversionRate: 0,
+    newLeads: 0, contactedLeads: 0, interestedLeads: 0, connectedLeads: 0, followUpLeads: 0,
+    convertedLeads: 0, notInterestedLeads: 0, conversionRate: 0,
     pendingCallbacks: 0, featuredColleges: 0,
   });
   const [loading, setLoading] = useState(true);
 
+  // Use react-query for proper caching and invalidation
+  const { data: allLeads } = useQuery({
+    queryKey: ["admin-dashboard-leads"],
+    queryFn: async () => {
+      let allLeads: { id: string; status: string; created_at: string }[] = [];
+      const batchSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data } = await supabase.from("leads").select("id, status, created_at").is("deleted_at", null).range(from, from + batchSize - 1);
+        if (!data || data.length === 0) break;
+        allLeads = [...allLeads, ...data];
+        if (data.length < batchSize) break;
+        from += batchSize;
+      }
+      return allLeads;
+    },
+  });
+
+  const { data: colleges } = useQuery({
+    queryKey: ["admin-dashboard-colleges"],
+    queryFn: async () => {
+      const { count } = await supabase.from("colleges").select("id", { count: "exact", head: true });
+      return count || 0;
+    },
+  });
+
+  const { data: featuredColleges } = useQuery({
+    queryKey: ["admin-dashboard-featured"],
+    queryFn: async () => {
+      const { count } = await supabase.from("colleges").select("id", { count: "exact", head: true }).eq("is_featured", true);
+      return count || 0;
+    },
+  });
+
   useEffect(() => {
-    async function fetchStats() {
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-      const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString();
-      const monthAgo = new Date(now.getTime() - 30 * 86400000).toISOString();
+    if (!allLeads) return;
 
-      // Fetch all leads in batches to avoid 1000-row limit
-      const fetchAllLeads = async () => {
-        let allLeads: { id: string; status: string }[] = [];
-        const batchSize = 1000;
-        let from = 0;
-        while (true) {
-          const { data } = await supabase.from("leads").select("id, status").is("deleted_at", null).range(from, from + batchSize - 1);
-          if (!data || data.length === 0) break;
-          allLeads = [...allLeads, ...data];
-          if (data.length < batchSize) break;
-          from += batchSize;
-        }
-        return allLeads;
-      };
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+    const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString();
+    const monthAgo = new Date(now.getTime() - 30 * 86400000).toISOString();
 
-      const [colleges, leadsData, todayL, weekL, monthL, featured] = await Promise.all([
-        supabase.from("colleges").select("id", { count: "exact", head: true }),
-        fetchAllLeads(),
-        supabase.from("leads").select("id", { count: "exact", head: true }).is("deleted_at", null).gte("created_at", today),
-        supabase.from("leads").select("id", { count: "exact", head: true }).is("deleted_at", null).gte("created_at", weekAgo),
-        supabase.from("leads").select("id", { count: "exact", head: true }).is("deleted_at", null).gte("created_at", monthAgo),
-        supabase.from("colleges").select("id", { count: "exact", head: true }).eq("is_featured", true),
-      ]);
+    const newLeads = allLeads.filter(l => l.status === "new").length;
+    const contactedLeads = allLeads.filter(l => l.status === "contacted").length;
+    const interestedLeads = allLeads.filter(l => l.status === "interested").length;
+    const connectedLeads = allLeads.filter(l => l.status === "connected").length;
+    const followUpLeads = allLeads.filter(l => l.status === "follow_up").length;
+    const convertedLeads = allLeads.filter(l => l.status === "converted").length;
+    const notInterestedLeads = allLeads.filter(l =>
+      ["not_interested", "wrong_number", "switch_off", "no_answer", "admission_another_university", "future_prospects", "connected_other_counselor", "call_back"].includes(l.status)
+    ).length;
+    const total = allLeads.length;
+    const todayLeads = allLeads.filter(l => l.created_at >= today).length;
+    const weekLeads = allLeads.filter(l => l.created_at >= weekAgo).length;
+    const monthLeads = allLeads.filter(l => l.created_at >= monthAgo).length;
 
-      const newL = leadsData.filter(l => l.status === "new").length;
-      const contacted = leadsData.filter(l => l.status === "contacted").length;
-      const converted = leadsData.filter(l => l.status === "converted").length;
-      const total = leadsData.length;
-
-      setStats({
-        totalColleges: colleges.count || 0,
-        totalLeads: total,
-        todayLeads: todayL.count || 0,
-        weekLeads: weekL.count || 0,
-        monthLeads: monthL.count || 0,
-        newLeads: newL,
-        contactedLeads: contacted,
-        convertedLeads: converted,
-        conversionRate: total > 0 ? Math.round((converted / total) * 100) : 0,
-        pendingCallbacks: contacted,
-        featuredColleges: featured.count || 0,
-      });
-      setLoading(false);
-    }
-    fetchStats();
-  }, []);
+    setStats({
+      totalColleges: colleges || 0,
+      totalLeads: total,
+      todayLeads,
+      weekLeads,
+      monthLeads,
+      newLeads,
+      contactedLeads,
+      interestedLeads,
+      connectedLeads,
+      followUpLeads,
+      convertedLeads,
+      notInterestedLeads,
+      conversionRate: total > 0 ? Math.round((convertedLeads / total) * 100) : 0,
+      pendingCallbacks: contactedLeads + followUpLeads,
+      featuredColleges: featuredColleges || 0,
+    });
+    setLoading(false);
+  }, [allLeads, colleges, featuredColleges]);
 
   const statCards = [
     { label: "Total Colleges", value: stats.totalColleges, icon: GraduationCap, color: "text-primary" },
@@ -96,7 +146,11 @@ export default function AdminDashboard() {
   const leadsByStatus = [
     { label: "New", count: stats.newLeads, color: "bg-blue-500" },
     { label: "Contacted", count: stats.contactedLeads, color: "bg-yellow-500" },
+    { label: "Interested", count: stats.interestedLeads, color: "bg-purple-500" },
+    { label: "Connected", count: stats.connectedLeads, color: "bg-emerald-500" },
+    { label: "Follow Up", count: stats.followUpLeads, color: "bg-amber-500" },
     { label: "Converted", count: stats.convertedLeads, color: "bg-green-500" },
+    { label: "Not Interested", count: stats.notInterestedLeads, color: "bg-red-500" },
     { label: "Total", count: stats.totalLeads, color: "bg-muted-foreground" },
   ];
 
@@ -133,7 +187,7 @@ export default function AdminDashboard() {
             <CardTitle className="text-lg">Lead Status Overview</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
               {leadsByStatus.map((s) => (
                 <div key={s.label} className="text-center p-4 rounded-lg bg-muted/50">
                   <div className={`h-2 w-16 mx-auto rounded-full mb-2 ${s.color}`} />

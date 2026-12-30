@@ -4,7 +4,7 @@ export async function logActivity(
   action_type: string,
   module: string,
   record_id?: string,
-  details?: Record<string, any>
+  details?: Record<string, unknown>
 ) {
   try {
     await supabase.from("activity_logs").insert({
@@ -28,7 +28,7 @@ export async function logLoginAttempt(email: string, success: boolean) {
 
 export async function saveCollegeVersion(
   collegeId: number,
-  previousContent: Record<string, any>,
+  previousContent: Record<string, unknown>,
   changeSummary?: string
 ) {
   try {
@@ -124,7 +124,7 @@ export async function createNotification(
       message,
       type,
       module: module || null,
-      record_id: recordId || null,
+      record_id: recordId ? String(recordId) : null,
     });
   } catch (e) {
     console.error("Failed to create notification:", e);
