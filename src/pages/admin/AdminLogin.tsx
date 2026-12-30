@@ -13,7 +13,7 @@ export default function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const { signIn, isAdmin } = useAuth();
+  const { signIn, isAdmin, isStaff, user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -31,15 +31,18 @@ export default function AdminLogin() {
       setLoading(false);
       toast({ title: "Login failed", description: error.message, variant: "destructive" });
     }
-    // If no error, the useEffect below will handle navigation once isAdmin becomes true
+    // If no error, the useEffect below will handle navigation once roles load
   };
 
-  // Navigate to admin once roles are loaded after sign-in
+  // Navigate based on verified database roles after sign-in
   useEffect(() => {
+    if (authLoading || !user) return;
     if (isAdmin) {
-      navigate("/secure-admin/dashboard");
+      navigate("/secure-admin/dashboard", { replace: true });
+    } else if (isStaff) {
+      navigate("/erp", { replace: true });
     }
-  }, [isAdmin, navigate]);
+  }, [authLoading, user, isAdmin, isStaff, navigate]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">

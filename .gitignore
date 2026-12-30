@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Environment files (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Vercel local state
+.vercel
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

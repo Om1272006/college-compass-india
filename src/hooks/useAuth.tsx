@@ -10,6 +10,8 @@ interface AuthContextType {
   loading: boolean;
   roles: AppRole[];
   isAdmin: boolean;
+  isSuperAdmin: boolean;
+  isStaff: boolean;
   hasRole: (role: AppRole) => boolean;
   refreshRoles: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
@@ -99,41 +101,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  const acceptPendingInvitations = async (userId: string, email: string) => {
-    try {
-      // Find pending invitations for this email
-      const { data: pendingInvites } = await supabase
-        .from("invitations")
-        .select("*")
-        .eq("email", email)
-        .eq("status", "pending");
-
-      if (pendingInvites && pendingInvites.length > 0) {
-        for (const invite of pendingInvites) {
-          // Assign the invited role
-          await supabase.from("user_roles").upsert(
-            { user_id: userId, role: invite.role },
-            { onConflict: "user_id,role" }
-          );
-
-          // Mark invitation as accepted
-          await supabase.from("invitations").update({
-            status: "accepted" as any,
-            accepted_at: new Date().toISOString(),
-          }).eq("id", invite.id);
-        }
-      }
-    } catch (err) {
-      console.error("Error accepting invitations:", err);
-    }
-  };
-
   const signIn = async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
     if (!error && data.user) {
-      // Accept any pending invitations for this user
-      await acceptPendingInvitations(data.user.id, email);
-      // Eagerly fetch roles so isAdmin is set before navigation
+      // Roles are always loaded from trusted DB records; invitations can ONLY be accepted via verified token flow.
       await fetchRoles(data.user.id);
     }
     return { error: error as Error | null };
@@ -158,10 +132,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const hasRole = (role: AppRole) => roles.includes(role);
-  const isAdmin = roles.some(r => r !== "user");
+  const isSuperAdmin = roles.includes("super_admin");
+  const isAdmin = roles.includes("super_admin") || roles.includes("admin");
+  const isStaff = roles.some((r) => r !== "user");
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, roles, isAdmin, hasRole, refreshRoles, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, roles, isAdmin, isSuperAdmin, isStaff, hasRole, refreshRoles, signIn, signUp, signOut }}>
       {children}
     </AuthContext.Provider>
   );

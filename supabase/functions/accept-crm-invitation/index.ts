@@ -38,16 +38,21 @@ Deno.serve(async (req) => {
 
   const admin = createClient(url, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const getInvitation = async (token: string) => {
-    const { data, error } = await admin
-      .from("invitations")
-      .select("id, email, role, status, expires_at")
-      .eq("token", token)
-      .maybeSingle();
+    const { data, error } = await admin.rpc("validate_crm_invitation", { _token: token });
     if (error) {
       console.error("Invitation lookup failed:", error.message);
       throw new Error("Invitation service is temporarily unavailable.");
     }
-    return data;
+    const result = data as { valid?: boolean; email?: string; role?: string; expires_at?: string; error?: string } | null;
+    if (!result?.valid || !result.email || !result.role || !result.expires_at) {
+      return null;
+    }
+    return {
+      email: result.email,
+      role: result.role,
+      expires_at: result.expires_at,
+      status: "pending",
+    };
   };
 
   try {
@@ -74,25 +79,12 @@ Deno.serve(async (req) => {
         return json({ error: "Sign in with the verified email address this invitation was sent to." }, 403);
       }
 
-      const { error: roleError } = await admin.from("user_roles").upsert(
-        { user_id: user.id, role: invitation.role },
-        { onConflict: "user_id,role" },
-      );
-      if (roleError) {
-        console.error("Could not assign invited CRM role:", roleError.message);
-        return json({ error: "We could not finish assigning CRM access. Please retry the invitation." }, 500);
-      }
-      const { data: accepted, error: acceptError } = await admin
-        .from("invitations")
-        .update({ status: "accepted", accepted_at: new Date().toISOString() })
-        .eq("id", invitation.id)
-        .eq("status", "pending")
-        .gt("expires_at", new Date().toISOString())
-        .select("id")
-        .maybeSingle();
-      if (acceptError || !accepted) {
-        console.error("Could not mark CRM invitation accepted:", acceptError?.message || "Invitation no longer pending");
-        return json({ error: "This invitation was already used or expired. Ask your administrator for a new link." }, 410);
+      const { data: claimed, error: claimError } = await userClient.rpc("claim_crm_invitation", {
+        _token: input.token,
+      });
+      if (claimError || !claimed) {
+        console.error("Could not claim CRM invitation:", claimError?.message);
+        return json({ error: claimError?.message || "This invitation could not be accepted." }, 400);
       }
       return json({ role: invitation.role });
     }
@@ -119,50 +111,34 @@ Deno.serve(async (req) => {
       if (error) console.error("Could not clean up incomplete invited account:", error.message);
     };
 
-    const { error: profileError } = await admin.from("profiles").upsert({
-      user_id: created.user.id,
-      email: normalizedEmail,
-      display_name: input.fullName,
-      full_name: input.fullName,
-    }, { onConflict: "user_id" });
-    if (profileError) {
-      console.error("Could not save invited user profile:", profileError.message);
-      await rollbackNewUser();
-      return json({ error: "We could not save your profile. Please retry the invitation." }, 500);
-    }
-
-    const { error: roleError } = await admin.from("user_roles").upsert(
-      { user_id: created.user.id, role: invitation.role },
-      { onConflict: "user_id,role" },
-    );
-    if (roleError) {
-      console.error("Could not assign invited CRM role:", roleError.message);
-      await rollbackNewUser();
-      return json({ error: "We could not finish assigning CRM access. Please retry the invitation." }, 500);
-    }
-
     const signInClient = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: signedIn, error: signInError } = await signInClient.auth.signInWithPassword({
       email: normalizedEmail,
       password: input.password,
     });
     if (signInError || !signedIn.session) {
+      await rollbackNewUser();
       console.error("New invited account sign-in failed:", signInError?.message || "No session returned");
-      return json({ error: "Account created. Sign in below to finish accepting this invitation.", code: "account_exists" }, 409);
+      return json({ error: "We could not start your session. Please try again." }, 500);
     }
 
-    const { data: accepted, error: acceptError } = await admin
-      .from("invitations")
-      .update({ status: "accepted", accepted_at: new Date().toISOString() })
-      .eq("id", invitation.id)
-      .eq("status", "pending")
-      .gt("expires_at", new Date().toISOString())
-      .select("id")
-      .maybeSingle();
-    if (acceptError || !accepted) {
-      console.error("Could not mark CRM invitation accepted:", acceptError?.message || "Invitation no longer pending");
-      return json({ error: "Your account is ready, but this invitation is no longer available. Ask the administrator to confirm access." }, 409);
+    const authedNewUserClient = createClient(url, anonKey, {
+      global: { headers: { Authorization: `Bearer ${signedIn.session.access_token}` } },
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    const { error: claimError } = await authedNewUserClient.rpc("claim_crm_invitation", {
+      _token: input.token,
+    });
+    if (claimError) {
+      await rollbackNewUser();
+      console.error("Could not claim CRM invitation for new user:", claimError.message);
+      return json({ error: claimError.message || "Could not complete invitation acceptance." }, 400);
     }
+
+    await admin.from("profiles").update({
+      display_name: input.fullName,
+      full_name: input.fullName,
+    }).eq("user_id", created.user.id);
 
     return json({
       role: invitation.role,

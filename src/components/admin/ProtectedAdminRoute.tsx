@@ -3,7 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Loader2 } from "lucide-react";
 
 export function ProtectedAdminRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading, isAdmin } = useAuth();
+  const { user, loading, isAdmin, isStaff } = useAuth();
 
   if (loading) {
     return (
@@ -14,7 +14,9 @@ export function ProtectedAdminRoute({ children }: { children: React.ReactNode })
   }
 
   if (!user) return <Navigate to="/secure-admin" replace />;
-  if (!isAdmin) return <Navigate to="/" replace />;
+  if (!isAdmin) {
+    return <Navigate to={isStaff ? "/erp" : "/"} replace />;
+  }
 
   return <>{children}</>;
 }

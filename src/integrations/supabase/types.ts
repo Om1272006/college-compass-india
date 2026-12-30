@@ -680,37 +680,64 @@ export type Database = {
       invitations: {
         Row: {
           accepted_at: string | null
+          accepted_by: string | null
           created_at: string
           email: string
+          email_delivery_status: string
+          email_error: string | null
+          email_sent_at: string | null
           expires_at: string
           id: string
           invited_by: string | null
+          resend_email_id: string | null
+          revoked_at: string | null
+          revoked_by: string | null
           role: Database["public"]["Enums"]["app_role"]
           status: Database["public"]["Enums"]["invitation_status"]
-          token: string
+          token: string | null
+          token_hash: string | null
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
           accepted_at?: string | null
+          accepted_by?: string | null
           created_at?: string
           email: string
+          email_delivery_status?: string
+          email_error?: string | null
+          email_sent_at?: string | null
           expires_at?: string
           id?: string
           invited_by?: string | null
+          resend_email_id?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           status?: Database["public"]["Enums"]["invitation_status"]
-          token?: string
+          token?: string | null
+          token_hash?: string | null
+          updated_at?: string
         }
         Update: {
           accepted_at?: string | null
+          accepted_by?: string | null
           created_at?: string
           email?: string
+          email_delivery_status?: string
+          email_error?: string | null
+          email_sent_at?: string | null
           expires_at?: string
           id?: string
           invited_by?: string | null
+          resend_email_id?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           status?: Database["public"]["Enums"]["invitation_status"]
-          token?: string
+          token?: string | null
+          token_hash?: string | null
+          updated_at?: string
         }
         Relationships: []
       }

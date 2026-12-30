@@ -14,18 +14,20 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { UserPlus, Shield, Trash2 } from "lucide-react";
 
-type AppRole = "super_admin" | "content_manager" | "seo_manager" | "lead_manager" | "editor";
+type AppRole = "super_admin" | "admin" | "content_manager" | "seo_manager" | "lead_manager" | "editor";
 
 const roleLabels: Record<AppRole, string> = {
   super_admin: "Super Admin",
+  admin: "Admin",
   content_manager: "Content Manager",
   seo_manager: "SEO Manager",
-  lead_manager: "Lead Manager",
+  lead_manager: "Employee (CRM Team Member)",
   editor: "Editor",
 };
 
 const roleColors: Record<AppRole, string> = {
   super_admin: "bg-red-100 text-red-800",
+  admin: "bg-orange-100 text-orange-800",
   content_manager: "bg-blue-100 text-blue-800",
   seo_manager: "bg-green-100 text-green-800",
   lead_manager: "bg-yellow-100 text-yellow-800",

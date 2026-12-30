@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 
 export default function TeamPage() {
-  const { user } = useAuth();
+  const { user, isSuperAdmin: callerIsSuperAdmin } = useAuth();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -31,8 +31,12 @@ export default function TeamPage() {
 
   const deleteMember = useMutation({
     mutationFn: async (userId: string) => {
+      if (!callerIsSuperAdmin) {
+        throw new Error("Only Super Admins can permanently remove team members and modify roles.");
+      }
       // Delete user roles first, then profile
-      await supabase.from("user_roles").delete().eq("user_id", userId);
+      const { error: rolesError } = await supabase.from("user_roles").delete().eq("user_id", userId);
+      if (rolesError) throw rolesError;
       const { error } = await supabase.from("profiles").delete().eq("user_id", userId);
       if (error) throw error;
     },
@@ -106,7 +110,7 @@ export default function TeamPage() {
                       <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(`/secure-admin/team/${m.user_id}`)}>
                         <Eye className="h-4 w-4" />
                       </Button>
-                      {!isSelf && !isSuperAdmin && (
+                      {!isSelf && !isSuperAdmin && callerIsSuperAdmin && (
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">

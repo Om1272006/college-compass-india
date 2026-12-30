@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -7,371 +7,672 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { UserPlus, Copy, Check, Trash2, Mail, Loader2, AlertTriangle, CheckCircle2 } from "lucide-react";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  UserPlus,
+  Mail,
+  Loader2,
+  AlertTriangle,
+  CheckCircle2,
+  Ban,
+  RefreshCw,
+  Clock,
+  ShieldAlert,
+} from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
-type CreatedInvitation = {
+type InvitationRow = {
   id: string;
-  token: string;
   email: string;
+  role: string;
+  status: string;
+  effective_status: string;
+  invited_by: string | null;
+  invited_by_name?: string | null;
   expires_at: string;
-  emailSent: boolean;
-  emailError: string | null;
+  accepted_at: string | null;
+  revoked_at: string | null;
+  email_delivery_status: "pending" | "sent" | "failed" | string;
+  email_sent_at: string | null;
+  email_error: string | null;
+  created_at: string;
 };
 
-async function getFunctionError(error: unknown): Promise<string> {
-  const context = (error as { context?: unknown } | null)?.context;
-  if (context && typeof (context as Response).clone === "function") {
-    try {
-      const body = await (context as Response).clone().json();
-      if (body?.error || body?.message) return body.error || body.message;
-    } catch {
-      // Fall through to the SDK error message.
-    }
+type RoleOption = {
+  value: string;
+  label: string;
+};
+
+const ALL_ROLE_OPTIONS: RoleOption[] = [
+  { value: "lead_manager", label: "Employee (CRM Team Member)" },
+  { value: "content_manager", label: "Content Manager" },
+  { value: "seo_manager", label: "SEO Manager" },
+  { value: "editor", label: "Editor" },
+  { value: "admin", label: "Admin" },
+  { value: "super_admin", label: "Super Admin" },
+];
+
+const ROLE_LABELS: Record<string, string> = {
+  lead_manager: "Employee",
+  content_manager: "Content Manager",
+  seo_manager: "SEO Manager",
+  editor: "Editor",
+  admin: "Admin",
+  super_admin: "Super Admin",
+};
+
+const STATUS_BADGES: Record<string, string> = {
+  pending:
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+  accepted:
+    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+  expired: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
+  revoked: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
+};
+
+const DELIVERY_BADGES: Record<string, string> = {
+  sent: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
+  failed: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
+  pending:
+    "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
+};
+
+function getEffectiveStatus(inv: {
+  status?: string;
+  effective_status?: string;
+  expires_at: string;
+}): string {
+  if (inv.effective_status) return inv.effective_status;
+  if (
+    inv.status === "pending" &&
+    new Date(inv.expires_at).getTime() <= Date.now()
+  ) {
+    return "expired";
   }
-  return error instanceof Error ? error.message : "Could not send invitation email.";
+  return inv.status || "pending";
 }
 
-const sendInvitationEmail = async (invitationId: string): Promise<{ sent: boolean; error: string | null }> => {
-  // Prefer the Vercel serverless endpoint so invite emails work without Lovable credits.
-  const { data: { session } } = await supabase.auth.getSession();
-  if (session?.access_token) {
-    try {
+async function getAccessToken(): Promise<string> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.access_token) {
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+  return session.access_token;
+}
+
+export default function InviteUserPage() {
+  const { isAdmin, isSuperAdmin } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("lead_manager");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "pending" | "accepted" | "expired" | "revoked"
+  >("all");
+  const [resendingId, setResendingId] = useState<string | null>(null);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [lastFeedback, setLastFeedback] = useState<{
+    type: "success" | "error";
+    title: string;
+    message: string;
+  } | null>(null);
+
+  // Only show roles the authenticated user is allowed to assign.
+  // Backend & PostgreSQL RLS/RPCs independently enforce the exact same hierarchy.
+  const assignableRoles = useMemo(
+    () =>
+      isSuperAdmin
+        ? ALL_ROLE_OPTIONS
+        : ALL_ROLE_OPTIONS.filter((opt) => opt.value !== "super_admin"),
+    [isSuperAdmin],
+  );
+
+  const {
+    data: invitations = [],
+    isLoading,
+    refetch,
+    isRefetching,
+  } = useQuery<InvitationRow[]>({
+    queryKey: ["invitations"],
+    enabled: isAdmin,
+    queryFn: async () => {
+      const token = await getAccessToken();
+      const response = await fetch("/api/invitations", {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          payload?.error || "Could not load CRM invitations.",
+        );
+      }
+      return (payload?.invitations || []) as InvitationRow[];
+    },
+  });
+
+  const stats = useMemo(() => {
+    const counts = {
+      all: invitations.length,
+      pending: 0,
+      accepted: 0,
+      expired: 0,
+      revoked: 0,
+    };
+    for (const inv of invitations) {
+      const st = getEffectiveStatus(inv);
+      if (st === "pending") counts.pending++;
+      else if (st === "accepted") counts.accepted++;
+      else if (st === "expired") counts.expired++;
+      else if (st === "revoked") counts.revoked++;
+    }
+    return counts;
+  }, [invitations]);
+
+  const filteredInvitations = useMemo(() => {
+    if (statusFilter === "all") return invitations;
+    return invitations.filter((inv) => getEffectiveStatus(inv) === statusFilter);
+  }, [invitations, statusFilter]);
+
+  const createInvite = useMutation({
+    mutationFn: async () => {
+      const trimmedEmail = email.trim().toLowerCase();
+      const token = await getAccessToken();
+      const response = await fetch("/api/invitations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          email: trimmedEmail,
+          role,
+        }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message =
+          payload?.error || "Could not create or send invitation.";
+        const err = new Error(message) as Error & { created?: boolean };
+        err.created = Boolean(payload?.created);
+        throw err;
+      }
+      return payload as {
+        created: boolean;
+        sent: boolean;
+        invitation: InvitationRow;
+      };
+    },
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ["invitations"] });
+      setEmail("");
+      const targetEmail = result.invitation.email;
+      setLastFeedback({
+        type: "success",
+        title: "Invitation email sent",
+        message: `A secure single-use invitation link was emailed to ${targetEmail} as ${ROLE_LABELS[result.invitation.role] || result.invitation.role}.`,
+      });
+      toast({
+        title: "Invitation sent",
+        description: `Email delivered to ${targetEmail}.`,
+      });
+    },
+    onError: (err: Error & { created?: boolean }) => {
+      if (err.created) {
+        queryClient.invalidateQueries({ queryKey: ["invitations"] });
+      }
+      setLastFeedback({
+        type: "error",
+        title: err.created
+          ? "Invitation created, but email failed to send"
+          : "Could not send invitation",
+        message: err.message,
+      });
+      toast({
+        title: err.created ? "Email delivery failed" : "Invitation failed",
+        description: err.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const resendInvite = useMutation({
+    mutationFn: async (inv: InvitationRow) => {
+      setResendingId(inv.id);
+      const token = await getAccessToken();
       const response = await fetch("/api/send-crm-invitation", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${session.access_token}`,
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          invitationId,
-          appOrigin: window.location.origin,
-        }),
+        body: JSON.stringify({ invitationId: inv.id }),
       });
-
-      const contentType = response.headers.get("content-type") || "";
-      if (contentType.includes("application/json")) {
-        const payload = await response.json().catch(() => null);
-        if (response.ok) return { sent: true, error: null };
-        // Fall through to Edge Function only if the API route isn't deployed (404).
-        if (response.status !== 404) {
-          return {
-            sent: false,
-            error: payload?.error || payload?.message || "Could not send invitation email.",
-          };
-        }
-      }
-      // If response wasn't JSON (e.g. SPA fallback HTML on Lovable preview), fall through.
-    } catch {
-      // Network error reaching /api route — fall back to Supabase Edge Function.
-    }
-  }
-
-  const { error } = await supabase.functions.invoke("send-crm-invitation", {
-    body: {
-      invitationId,
-      appOrigin: window.location.origin,
-    },
-  });
-  if (error) {
-    return { sent: false, error: await getFunctionError(error) };
-  }
-  return { sent: true, error: null };
-};
-
-const statusColors: Record<string, string> = {
-  pending: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-  accepted: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
-  expired: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-  revoked: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
-};
-
-export default function InviteUserPage() {
-  const { user } = useAuth();
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState("lead_manager");
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [resendingId, setResendingId] = useState<string | null>(null);
-  const [createdInvitation, setCreatedInvitation] = useState<CreatedInvitation | null>(null);
-
-  const { data: invitations } = useQuery({
-    queryKey: ["invitations"],
-    queryFn: async () => {
-      const { data } = await supabase.from("invitations").select("*").order("created_at", { ascending: false });
-      return data || [];
-    },
-  });
-
-  const createInvite = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await supabase.from("invitations").insert({
-        email: email.trim().toLowerCase(),
-        role: role as any,
-        invited_by: user?.id,
-      }).select("id, token, email, expires_at").single();
-      if (error) throw error;
-      const emailResult = await sendInvitationEmail(data.id);
-      return {
-        ...data,
-        emailSent: emailResult.sent,
-        emailError: emailResult.error,
-      };
-    },
-    onSuccess: (invitation) => {
-      queryClient.invalidateQueries({ queryKey: ["invitations"] });
-      setCreatedInvitation(invitation);
-      setEmail("");
-      if (invitation.emailSent) {
-        toast({
-          title: "Invite email sent",
-          description: `Invitation sent to ${invitation.email}. A backup link is also shown below.`,
-        });
-      } else {
-        toast({
-          title: "Invite link created, email not sent",
-          description: invitation.emailError || "You can still copy and share the invite link manually below.",
-          variant: "destructive",
-        });
-      }
-    },
-    onError: (err: any) => toast({ title: "Error", description: err.message, variant: "destructive" }),
-  });
-
-  const resendInvite = useMutation({
-    mutationFn: async (inv: { id: string; email: string }) => {
-      setResendingId(inv.id);
-      const result = await sendInvitationEmail(inv.id);
-      if (!result.sent) {
-        throw new Error(result.error || "Could not send invitation email.");
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.sent) {
+        throw new Error(
+          payload?.error || "Could not resend invitation email.",
+        );
       }
       return inv;
     },
     onSuccess: (inv) => {
-      setCreatedInvitation((current) =>
-        current && current.id === inv.id
-          ? { ...current, emailSent: true, emailError: null }
-          : current
-      );
+      queryClient.invalidateQueries({ queryKey: ["invitations"] });
+      setLastFeedback({
+        type: "success",
+        title: "Invitation resent",
+        message: `A fresh invitation link was emailed to ${inv.email}. Any previous link is now invalid.`,
+      });
       toast({
-        title: "Invite email sent",
-        description: `Invitation email sent to ${inv.email}.`,
+        title: "Invitation resent",
+        description: `Fresh invite email sent to ${inv.email}.`,
       });
     },
-    onError: (err: any, inv) => {
-      const message = err?.message || "Could not send invitation email.";
-      setCreatedInvitation((current) =>
-        current && current.id === inv.id
-          ? { ...current, emailSent: false, emailError: message }
-          : current
-      );
+    onError: (err: Error) => {
+      queryClient.invalidateQueries({ queryKey: ["invitations"] });
+      setLastFeedback({
+        type: "error",
+        title: "Resend failed",
+        message: err.message,
+      });
       toast({
-        title: "Could not send invite email",
-        description: message,
+        title: "Resend failed",
+        description: err.message,
         variant: "destructive",
       });
     },
     onSettled: () => setResendingId(null),
   });
 
-  const deleteInvite = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("invitations").delete().eq("id", id);
-      if (error) throw error;
+  const revokeInvite = useMutation({
+    mutationFn: async (inv: InvitationRow) => {
+      setRevokingId(inv.id);
+      const token = await getAccessToken();
+      const response = await fetch("/api/invitations", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action: "revoke", invitationId: inv.id }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(payload?.error || "Could not revoke invitation.");
+      }
+      return inv;
     },
-    onSuccess: () => {
+    onSuccess: (inv) => {
       queryClient.invalidateQueries({ queryKey: ["invitations"] });
-      toast({ title: "Invitation deleted" });
+      setLastFeedback({
+        type: "success",
+        title: "Invitation revoked",
+        message: `The invitation for ${inv.email} has been revoked and can no longer be used.`,
+      });
+      toast({
+        title: "Invitation revoked",
+        description: `Revoked invite for ${inv.email}.`,
+      });
     },
-    onError: (err: any) => toast({ title: "Error", description: err.message, variant: "destructive" }),
+    onError: (err: Error) => {
+      toast({
+        title: "Could not revoke invitation",
+        description: err.message,
+        variant: "destructive",
+      });
+    },
+    onSettled: () => setRevokingId(null),
   });
 
-  const copyInviteLink = async (token: string, id: string) => {
-    const inviteUrl = new URL("/erp/accept-invite", window.location.origin);
-    inviteUrl.searchParams.set("token", token);
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(inviteUrl.toString());
-      } else {
-        throw new Error("Clipboard API unavailable");
-      }
-      setCopiedId(id);
-      window.setTimeout(() => setCopiedId(null), 2000);
-      toast({ title: "Invite link copied", description: "Share this link with the invited teammate." });
-    } catch {
-      toast({ title: "Could not copy the invite link", description: "The full link is shown below; select and copy it manually.", variant: "destructive" });
-    }
-  };
+  if (!isAdmin) {
+    return (
+      <Card className="p-8 text-center">
+        <ShieldAlert className="h-8 w-8 mx-auto mb-3 text-destructive" />
+        <h2 className="text-lg font-semibold">Access Restricted</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Only Admins and Super Admins can manage CRM invitations.
+        </p>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Invite CRM Team Member</h1>
-        <p className="text-sm text-muted-foreground">Send an email invitation with a secure link so your teammate can set a password and join the CRM.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Invite CRM Team Member</h1>
+          <p className="text-sm text-muted-foreground">
+            Send a single-use, expiring email invitation. Links are generated securely from the trusted production domain and tokens are hashed in the database.
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => refetch()}
+          disabled={isRefetching}
+        >
+          <RefreshCw
+            className={`h-4 w-4 mr-1.5 ${isRefetching ? "animate-spin" : ""}`}
+          />
+          Refresh
+        </Button>
       </div>
 
+      {/* Invite Form */}
       <Card className="p-6 border-0 shadow-sm">
-        <form onSubmit={(e) => { e.preventDefault(); createInvite.mutate(); }} className="flex gap-3 items-end flex-wrap">
-          <div className="space-y-1 flex-1 min-w-[200px]">
-            <Label className="text-xs">Email Address</Label>
-            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="newmember@company.com" required />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setLastFeedback(null);
+            createInvite.mutate();
+          }}
+          className="flex gap-3 items-end flex-wrap"
+        >
+          <div className="space-y-1 flex-1 min-w-[240px]">
+            <Label htmlFor="invite-email" className="text-xs">
+              Email Address
+            </Label>
+            <Input
+              id="invite-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="teammate@aarambhveda.com"
+              required
+            />
           </div>
-          <div className="space-y-1 w-40">
-            <Label className="text-xs">Role</Label>
+          <div className="space-y-1 w-60">
+            <Label htmlFor="invite-role" className="text-xs">
+              Authorized Role
+            </Label>
             <Select value={role} onValueChange={setRole}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="invite-role">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
-                <SelectItem value="lead_manager">CRM Team Member</SelectItem>
-                <SelectItem value="admin">Admin</SelectItem>
+                {assignableRoles.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
-          <Button type="submit" className="bg-accent hover:bg-accent/90 text-accent-foreground" disabled={createInvite.isPending}>
-            {createInvite.isPending ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <UserPlus className="h-4 w-4 mr-1" />}
+          <Button
+            type="submit"
+            className="bg-accent hover:bg-accent/90 text-accent-foreground"
+            disabled={createInvite.isPending}
+          >
+            {createInvite.isPending ? (
+              <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+            ) : (
+              <UserPlus className="h-4 w-4 mr-1.5" />
+            )}
             {createInvite.isPending ? "Sending..." : "Send Invite"}
           </Button>
         </form>
+        {!isSuperAdmin && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            Note: Only Super Admins can invite another Super Admin account.
+          </p>
+        )}
       </Card>
 
-      {createdInvitation && (
-        <Card className={`space-y-4 p-6 ${createdInvitation.emailSent ? "border-primary/30 bg-primary/5" : "border-amber-500/40 bg-amber-500/5"}`}>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h2 className="font-semibold flex items-center gap-2">
-                {createdInvitation.emailSent ? (
-                  <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
-                ) : (
-                  <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                )}
-                {createdInvitation.emailSent ? "Invitation email sent" : "Email could not be sent — share link manually"}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {createdInvitation.emailSent
-                  ? `We emailed ${createdInvitation.email}. This link expires ${format(new Date(createdInvitation.expires_at), "MMM d, yyyy")}.`
-                  : `${createdInvitation.emailError || "Email delivery failed."} The link for ${createdInvitation.email} is ready below and expires ${format(new Date(createdInvitation.expires_at), "MMM d, yyyy")}.`}
-              </p>
-            </div>
-            {!createdInvitation.emailSent && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => resendInvite.mutate({ id: createdInvitation.id, email: createdInvitation.email })}
-                disabled={resendingId === createdInvitation.id}
-              >
-                {resendingId === createdInvitation.id ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Mail className="mr-2 h-4 w-4" />
-                )}
-                Retry email
-              </Button>
-            )}
-          </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Input
-              aria-label="CRM invitation link"
-              readOnly
-              value={new URL(`/erp/accept-invite?token=${encodeURIComponent(createdInvitation.token)}`, window.location.origin).toString()}
-              onFocus={(event) => event.currentTarget.select()}
-              className="min-w-0 flex-1"
-            />
-            <Button type="button" onClick={() => copyInviteLink(createdInvitation.token, "latest-invite")}>
-              {copiedId === "latest-invite" ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-              {copiedId === "latest-invite" ? "Copied" : "Copy invite link"}
-            </Button>
+      {/* Action feedback */}
+      {lastFeedback && (
+        <Card
+          className={`p-4 flex items-start gap-3 ${
+            lastFeedback.type === "success"
+              ? "border-green-500/30 bg-green-500/5"
+              : "border-destructive/40 bg-destructive/5"
+          }`}
+        >
+          {lastFeedback.type === "success" ? (
+            <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400 shrink-0 mt-0.5" />
+          ) : (
+            <AlertTriangle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+          )}
+          <div className="text-sm">
+            <p className="font-semibold">{lastFeedback.title}</p>
+            <p className="text-muted-foreground mt-0.5">
+              {lastFeedback.message}
+            </p>
           </div>
         </Card>
       )}
 
-      <Card className="border-0 shadow-sm overflow-hidden">
+      {/* Summary metrics */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Card className="p-4 border-0 shadow-sm">
+          <p className="text-xs text-muted-foreground">Pending</p>
+          <p className="text-2xl font-bold mt-1">{stats.pending}</p>
+        </Card>
+        <Card className="p-4 border-0 shadow-sm">
+          <p className="text-xs text-muted-foreground">Accepted</p>
+          <p className="text-2xl font-bold mt-1 text-green-600 dark:text-green-400">
+            {stats.accepted}
+          </p>
+        </Card>
+        <Card className="p-4 border-0 shadow-sm">
+          <p className="text-xs text-muted-foreground">Expired</p>
+          <p className="text-2xl font-bold mt-1 text-red-600 dark:text-red-400">
+            {stats.expired}
+          </p>
+        </Card>
+        <Card className="p-4 border-0 shadow-sm">
+          <p className="text-xs text-muted-foreground">Revoked</p>
+          <p className="text-2xl font-bold mt-1 text-muted-foreground">
+            {stats.revoked}
+          </p>
+        </Card>
+      </div>
+
+      {/* Status filter tabs */}
+      <Tabs
+        value={statusFilter}
+        onValueChange={(value) =>
+          setStatusFilter(
+            value as "all" | "pending" | "accepted" | "expired" | "revoked",
+          )
+        }
+      >
+        <TabsList>
+          <TabsTrigger value="all">All ({stats.all})</TabsTrigger>
+          <TabsTrigger value="pending">Pending ({stats.pending})</TabsTrigger>
+          <TabsTrigger value="accepted">
+            Accepted ({stats.accepted})
+          </TabsTrigger>
+          <TabsTrigger value="expired">Expired ({stats.expired})</TabsTrigger>
+          <TabsTrigger value="revoked">Revoked ({stats.revoked})</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {/* Invitations table */}
+      <Card className="border-0 shadow-sm overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Invite Link</TableHead>
+              <TableHead>Email Delivery</TableHead>
               <TableHead>Expires</TableHead>
               <TableHead>Created</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {invitations?.map((inv) => (
-              <TableRow key={inv.id}>
-                <TableCell className="font-medium">{inv.email}</TableCell>
-                <TableCell><Badge variant="secondary">{inv.role}</Badge></TableCell>
-                <TableCell>
-                  <Badge variant="secondary" className={statusColors[inv.status] || ""}>
-                    {inv.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-xs h-7"
-                    onClick={() => copyInviteLink(inv.token, inv.id)}
-                    disabled={inv.status !== "pending" || new Date(inv.expires_at).getTime() <= Date.now()}
-                  >
-                    {copiedId === inv.id ? <Check className="h-3 w-3 mr-1" /> : <Copy className="h-3 w-3 mr-1" />}
-                    {copiedId === inv.id ? "Copied" : "Copy Link"}
-                  </Button>
-                </TableCell>
-                <TableCell className="text-sm text-muted-foreground">{format(new Date(inv.expires_at), "MMM d")}</TableCell>
-                <TableCell className="text-sm text-muted-foreground">{format(new Date(inv.created_at), "MMM d")}</TableCell>
-                <TableCell className="text-right">
-                  <div className="flex items-center justify-end gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-xs h-7"
-                      title="Resend invite email"
-                      aria-label={`Resend invite email to ${inv.email}`}
-                      onClick={() => resendInvite.mutate({ id: inv.id, email: inv.email })}
-                      disabled={
-                        inv.status !== "pending" ||
-                        new Date(inv.expires_at).getTime() <= Date.now() ||
-                        resendingId === inv.id
-                      }
-                    >
-                      {resendingId === inv.id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Mail className="h-3.5 w-3.5" />
-                      )}
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive h-7">
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Delete invitation?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will permanently delete the invitation for {inv.email}.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => deleteInvite.mutate(inv.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
+            {isLoading ? (
+              <TableRow>
+                <TableCell
+                  colSpan={7}
+                  className="text-center py-8 text-muted-foreground"
+                >
+                  <Loader2 className="h-4 w-4 animate-spin inline mr-2" />
+                  Loading invitations...
                 </TableCell>
               </TableRow>
-            ))}
+            ) : filteredInvitations.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={7}
+                  className="text-center py-8 text-muted-foreground"
+                >
+                  No invitations found for this filter.
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredInvitations.map((inv) => {
+                const effStatus = getEffectiveStatus(inv);
+                const canResend =
+                  effStatus === "pending" || effStatus === "expired";
+                const canRevoke =
+                  effStatus === "pending" || effStatus === "expired";
+                const delivery = inv.email_delivery_status || "pending";
+
+                return (
+                  <TableRow key={inv.id}>
+                    <TableCell className="font-medium">{inv.email}</TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">
+                        {ROLE_LABELS[inv.role] || inv.role}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant="secondary"
+                        className={STATUS_BADGES[effStatus] || ""}
+                      >
+                        {effStatus}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="space-y-1">
+                        <Badge
+                          variant="secondary"
+                          className={DELIVERY_BADGES[delivery] || ""}
+                        >
+                          {delivery === "sent" && (
+                            <CheckCircle2 className="h-3 w-3 mr-1" />
+                          )}
+                          {delivery === "failed" && (
+                            <AlertTriangle className="h-3 w-3 mr-1" />
+                          )}
+                          {delivery === "pending" && (
+                            <Clock className="h-3 w-3 mr-1" />
+                          )}
+                          {delivery}
+                        </Badge>
+                        {delivery === "failed" && inv.email_error && (
+                          <p
+                            className="text-[11px] text-destructive max-w-[200px] truncate"
+                            title={inv.email_error}
+                          >
+                            {inv.email_error}
+                          </p>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                      {format(new Date(inv.expires_at), "MMM d, yyyy")}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                      {format(new Date(inv.created_at), "MMM d, yyyy")}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-xs h-8 px-2"
+                          title="Resend invite email (rotates link)"
+                          aria-label={`Resend invite email to ${inv.email}`}
+                          onClick={() => resendInvite.mutate(inv)}
+                          disabled={!canResend || resendingId === inv.id}
+                        >
+                          {resendingId === inv.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+                          ) : (
+                            <Mail className="h-3.5 w-3.5 mr-1" />
+                          )}
+                          Resend
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-destructive hover:text-destructive h-8 px-2 text-xs"
+                              disabled={!canRevoke || revokingId === inv.id}
+                            >
+                              {revokingId === inv.id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+                              ) : (
+                                <Ban className="h-3.5 w-3.5 mr-1" />
+                              )}
+                              Revoke
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Revoke invitation?
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This will immediately invalidate the invitation
+                                link sent to <strong>{inv.email}</strong>. You
+                                can create a new invitation later if needed.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => revokeInvite.mutate(inv)}
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              >
+                                Revoke Invitation
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
           </TableBody>
         </Table>
       </Card>

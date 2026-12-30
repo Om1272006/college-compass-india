@@ -39,22 +39,22 @@ export function escapeHtml(value: string): string {
 }
 
 export function normalizeBaseUrl(
-  requestOrigin: string | null | undefined,
+  _requestOrigin: string | null | undefined,
   configuredAppUrl?: string | null,
 ): string | null {
-  const candidates = [configuredAppUrl, requestOrigin];
-  for (const candidate of candidates) {
-    if (!candidate) continue;
-    try {
-      const parsed = new URL(candidate.trim());
-      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-        return parsed.origin;
-      }
-    } catch {
-      // Try next candidate.
+  // Strictly trust configured APP_URL only; never trust request Origin/Referer/client URLs.
+  if (!configuredAppUrl) return null;
+  try {
+    const parsed = new URL(configuredAppUrl.trim());
+    const isLocal =
+      parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+    if (parsed.protocol === "https:" || (parsed.protocol === "http:" && isLocal)) {
+      return parsed.origin;
     }
+    return null;
+  } catch {
+    return null;
   }
-  return null;
 }
 
 export function buildInviteUrl(baseUrl: string, token: string): string {

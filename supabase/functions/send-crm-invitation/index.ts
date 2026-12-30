@@ -78,31 +78,25 @@ Deno.serve(async (req) => {
     return json({ error: "Only administrators can send CRM invitation emails." }, 403);
   }
 
-  const { data: invitation, error: invitationError } = await userClient
-    .from("invitations")
-    .select("id, email, token, role, status, expires_at")
-    .eq("id", parsed.data.invitationId)
-    .maybeSingle();
+  const { data: rotated, error: rotateError } = await userClient.rpc(
+    "rotate_crm_invitation_token",
+    { _invitation_id: parsed.data.invitationId, _expires_in_days: 7 },
+  );
 
-  if (invitationError) {
-    console.error("Invitation lookup failed:", invitationError.message);
-    return json({ error: "Could not load the invitation." }, 500);
+  if (rotateError || !rotated) {
+    console.error("Invitation rotation failed:", rotateError?.message);
+    return json({ error: rotateError?.message || "Could not prepare the invitation." }, 400);
   }
 
-  if (!invitation) {
-    return json({ error: "Invitation not found." }, 404);
-  }
+  const inv = rotated as { id: string; email: string; token: string; role: string; status: string; expires_at: string };
 
-  if (!isInvitationUsable(invitation)) {
+  if (!isInvitationUsable(inv)) {
     return json({ error: "This invitation is expired or already used." }, 410);
   }
 
-  const baseUrl = normalizeBaseUrl(
-    parsed.data.appOrigin || req.headers.get("origin"),
-    configuredAppUrl,
-  );
+  const baseUrl = normalizeBaseUrl(null, configuredAppUrl);
   if (!baseUrl) {
-    return json({ error: "Could not determine the application URL for the invite link." }, 400);
+    return json({ error: "APP_URL is not configured." }, 500);
   }
 
   const { data: inviterProfile } = await userClient
@@ -111,13 +105,13 @@ Deno.serve(async (req) => {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  const recipientEmail = normalizeInvitationEmail(invitation.email);
-  const inviteUrl = buildInviteUrl(baseUrl, invitation.token);
+  const recipientEmail = normalizeInvitationEmail(inv.email);
+  const inviteUrl = buildInviteUrl(baseUrl, inv.token);
   const { subject, html, text } = buildInviteEmailContent({
     email: recipientEmail,
-    role: invitation.role,
+    role: inv.role,
     inviteUrl,
-    expiresAt: invitation.expires_at,
+    expiresAt: inv.expires_at,
     invitedByName: inviterProfile?.full_name || inviterProfile?.display_name || null,
   });
 
