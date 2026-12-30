@@ -19,6 +19,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
 import { adminStageLabels as stageLabels, adminStageColors as stageColors } from "@/utils/leadStatusConstants";
+import type { Database } from "@/integrations/supabase/types";
+
+type LeadRow = Database["public"]["Tables"]["leads"]["Row"];
+type LeadStatus = Database["public"]["Enums"]["lead_status"];
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100, 500] as const;
 
@@ -31,7 +35,7 @@ export default function AdminLeads() {
   const [uploadBatchFilter, setUploadBatchFilter] = useState("all");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(20);
-  const [selectedLead, setSelectedLead] = useState<null | { id: string; name: string; email: string }>(null);
+  const [selectedLead, setSelectedLead] = useState<LeadRow | null>(null);
   const [noteText, setNoteText] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const qc = useQueryClient();
@@ -154,7 +158,7 @@ export default function AdminLeads() {
 
   const updateStage = useMutation({
     mutationFn: async ({ id, oldStage, newStage }: { id: string; oldStage: string; newStage: string }) => {
-      const { error } = await supabase.from("leads").update({ lead_stage: newStage, status: newStage }).eq("id", id);
+      const { error } = await supabase.from("leads").update({ lead_stage: newStage, status: newStage as LeadStatus }).eq("id", id);
       if (error) throw error;
       await logLeadStatusChange(id, oldStage, newStage);
       await logActivity("status_change", "lead", id, { from: oldStage, to: newStage });
@@ -312,7 +316,7 @@ export default function AdminLeads() {
                 <SelectTrigger className="w-[120px]"><SelectValue placeholder="Per Page" /></SelectTrigger>
                 <SelectContent>
                   {PAGE_SIZE_OPTIONS.map((s) => (
-                    <SelectItem key={s} value={String(s)}>{s === 0 ? "All" : `${s} / page`}</SelectItem>
+                    <SelectItem key={s} value={String(s)}>{`${s} / page`}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -395,9 +399,9 @@ export default function AdminLeads() {
             </Table>
             <div className="flex items-center justify-between px-4 py-3 border-t border-border">
               <p className="text-sm text-muted-foreground">
-                {pageSize === 0 ? `Showing all ${data?.total || 0} leads` : `Page ${page + 1} of ${totalPages}`}
+                {`Page ${page + 1} of ${totalPages}`}
               </p>
-              {totalPages > 1 && pageSize > 0 && (
+              {totalPages > 1 && (
                 <div className="flex gap-1">
                   <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}><ChevronLeft className="h-4 w-4" /></Button>
                   <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage((p) => p + 1)}><ChevronRight className="h-4 w-4" /></Button>

@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Save, History, RotateCcw } from "lucide-react";
 import { logActivity, saveCollegeVersion, saveSlugRedirect } from "@/utils/adminHelpers";
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { format } from "date-fns";
 
 interface CollegeFormData {
@@ -114,7 +115,7 @@ export default function AdminCollegeForm() {
     setSaving(true);
 
     const newSlug = form.slug || form.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const payload: Record<string, any> = {
+    const payload = {
       name: form.name, slug: newSlug, city: form.city || null, state: form.state || null,
       address: form.address || null, pincode: form.pincode || null, category: form.category || null,
       type: form.type || null, established: form.established, affiliation: form.affiliation || null,
@@ -166,7 +167,7 @@ export default function AdminCollegeForm() {
     if (originalData) {
       await saveCollegeVersion(Number(id), originalData, "Before version restore");
     }
-    const { error } = await supabase.from("colleges").update(versionContent).eq("id", Number(id));
+    const { error } = await supabase.from("colleges").update(versionContent as TablesUpdate<"colleges">).eq("id", Number(id));
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {

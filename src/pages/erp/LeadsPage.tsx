@@ -17,6 +17,9 @@ import { logLeadStatusChange, softDeleteLead, logActivity } from "@/utils/adminH
 import { useToast } from "@/hooks/use-toast";
 
 import { adminStageLabels as stageLabels, adminStageColors as stageColors } from "@/utils/leadStatusConstants";
+import type { Database } from "@/integrations/supabase/types";
+
+type LeadStatus = Database["public"]["Enums"]["lead_status"];
 
 const PAGE_SIZE = 20;
 
@@ -63,7 +66,7 @@ export default function LeadsPage() {
 
   const updateStage = useMutation({
     mutationFn: async ({ id, oldStage, newStage }: { id: string; oldStage: string; newStage: string }) => {
-      const { error } = await supabase.from("leads").update({ lead_stage: newStage, status: newStage }).eq("id", id);
+      const { error } = await supabase.from("leads").update({ lead_stage: newStage, status: newStage as LeadStatus }).eq("id", id);
       if (error) throw error;
       await logLeadStatusChange(id, oldStage, newStage);
       await logActivity("status_change", "lead", id, { from: oldStage, to: newStage });

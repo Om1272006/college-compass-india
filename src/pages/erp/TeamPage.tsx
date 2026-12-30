@@ -36,15 +36,22 @@ export default function TeamPage() {
         throw new Error("Only Super Admins can permanently remove team members and modify roles.");
       }
       // 1. Revoke all active sessions via server API
-      const token = await (supabase.auth.getSession?.() || {}).then(d => d.data?.session?.access_token);
-      if (!token) throw new Error("Authentication token unavailable");
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (sessionError || !token) throw new Error("Authentication token unavailable");
 
-      const { error: apiError } = await (await import("axios")).default.post(
-        "/api/revoke-user-sessions",
-        { userId },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      if (apiError?.response?.data?.error) throw new Error(apiError.response.data.error);
+      const response = await fetch("/api/revoke-user-sessions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ userId }),
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(payload?.error || "Could not revoke user sessions.");
+      }
 
       // 2. Delete user roles first, then profile
       const { error: rolesError } = await supabase.from("user_roles").delete().eq("user_id", userId);

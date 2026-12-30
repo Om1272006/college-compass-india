@@ -4,6 +4,7 @@ import {
   readServerEnv,
   sendJson,
   setSecurityHeaders,
+  UUID_REGEX,
   type ApiRequest,
   type ApiResponse,
 } from "./_lib/invitationCore.js";
@@ -27,8 +28,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const body = parseJsonBody(req.body);
   const userId = typeof body?.userId === "string" ? body.userId.trim() : "";
 
-  if (!userId) {
-    sendJson(res, 400, { error: "User ID is required." });
+  if (!userId || !UUID_REGEX.test(userId)) {
+    sendJson(res, 400, { error: "A valid User ID is required." });
     return;
   }
 
@@ -43,8 +44,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   try {
     // Verify caller is super admin
-    const authHeader = req.headers.get("authorization") || "";
-    const accessToken = authHeader.startsWith("Bearer ") ? authHeader.substring(7) : "";
+    const accessToken = getBearerToken(req);
+    if (!accessToken) {
+      sendJson(res, 401, { error: "Authentication required." });
+      return;
+    }
 
     const authResult = await authenticateAndLoadRoles(config, accessToken);
     if (!authResult.ok) {

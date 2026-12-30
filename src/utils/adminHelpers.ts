@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 
 export async function logActivity(
   action_type: string,
@@ -11,7 +12,7 @@ export async function logActivity(
       action_type,
       module,
       record_id: record_id || null,
-      details: details || {},
+      details: (details || {}) as Json,
     });
   } catch (e) {
     console.error("Failed to log activity:", e);
@@ -45,7 +46,7 @@ export async function saveCollegeVersion(
     await supabase.from("college_versions").insert({
       college_id: collegeId,
       version_number: nextVersion,
-      previous_content: previousContent,
+      previous_content: previousContent as Json,
       change_summary: changeSummary || null,
     });
   } catch (e) {
