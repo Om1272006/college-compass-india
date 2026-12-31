@@ -34,7 +34,7 @@ const FUNNEL_COLORS = ["#3b82f6", "#eab308", "#a855f7", "#22c55e"];
 
 export default function PerformancePage() {
   const { hasRole } = useAuth();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
 
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");

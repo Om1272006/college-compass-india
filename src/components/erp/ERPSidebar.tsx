@@ -62,9 +62,9 @@ interface ERPSidebarProps {
 
 export function ERPSidebar({ open, onClose }: ERPSidebarProps) {
   const { hasRole } = useAuth();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
   const canManageContent =
-    hasRole("admin") ||
+    hasRole("super_admin") ||
     hasRole("super_admin") ||
     hasRole("content_manager") ||
     hasRole("editor") ||

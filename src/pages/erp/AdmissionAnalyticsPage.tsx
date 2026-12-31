@@ -11,7 +11,7 @@ const COLORS = ["#3b82f6", "#22c55e", "#a855f7", "#f97316", "#ef4444", "#eab308"
 
 export default function AdmissionAnalyticsPage() {
   const { user, hasRole } = useAuth();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
 
   const { data: admissions } = useQuery({
     queryKey: ["admission-analytics", user?.id],

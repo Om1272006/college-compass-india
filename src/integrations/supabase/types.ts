@@ -552,6 +552,10 @@ export type Database = {
           phone: string | null
           source: string | null
           status: Database["public"]["Enums"]["lead_status"]
+          lead_source: string | null
+          upload_batch_name: string | null
+          uploaded_by: string | null
+          upload_date: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -843,7 +847,11 @@ export type Database = {
           phone: string | null
           reminder_flag: boolean | null
           source_page: string | null
-          status: string
+          status: Database["public"]["Enums"]["lead_status"]
+          lead_source: string | null
+          upload_batch_name: string | null
+          uploaded_by: string | null
+          upload_date: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -884,7 +892,11 @@ export type Database = {
           phone?: string | null
           reminder_flag?: boolean | null
           source_page?: string | null
-          status?: string
+          status?: Database["public"]["Enums"]["lead_status"]
+          lead_source?: string | null
+          upload_batch_name?: string | null
+          uploaded_by?: string | null
+          upload_date?: string | null
           updated_at?: string
         }
         Relationships: []

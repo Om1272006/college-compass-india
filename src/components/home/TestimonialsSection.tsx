@@ -1,33 +1,39 @@
 import { Star, Quote } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { SiteText } from "@/components/common/SiteText";
 
-const testimonials = [
-  {
-    name: "Priya Sharma",
-    college: "Admitted to IIT Delhi",
-    text: "Aarambh Veda helped me compare different IITs and understand which one was best for my goals. The detailed placement data was incredibly helpful!",
-    rating: 5,
-    image: null,
-  },
-  {
-    name: "Rahul Verma",
-    college: "Admitted to IIM Ahmedabad",
-    text: "The college comparison tool saved me so much time. I could easily see the differences between IIM-A, IIM-B, and IIM-C side by side.",
-    rating: 5,
-    image: null,
-  },
-  {
-    name: "Ananya Patel",
-    college: "Admitted to AIIMS Delhi",
-    text: "As a medical aspirant, finding reliable information about colleges was tough. Aarambh Veda made my research so much easier!",
-    rating: 5,
-    image: null,
-  },
-];
+interface PublicTestimonial {
+  id: string;
+  name: string;
+  role: string | null;
+  company: string | null;
+  content: string;
+  rating: number | null;
+  avatar_url: string | null;
+  is_featured: boolean | null;
+  is_visible: boolean | null;
+  created_at: string;
+  updated_at: string;
+}
 
 export function TestimonialsSection() {
   const { get } = useSiteContent();
+  const { data: testimonials } = useQuery({
+    queryKey: ["public-testimonials"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("testimonials")
+        .select("*")
+        .eq("is_visible", true)
+        .order("created_at", { ascending: false })
+        .limit(6);
+      return data || [];
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4">
@@ -43,7 +49,7 @@ export function TestimonialsSection() {
         </div>
 
         <div className="grid md:grid-cols-3 gap-6">
-          {testimonials.map((testimonial, index) => (
+          {(testimonials || []).map((testimonial: PublicTestimonial, index: number) => (
             <div
               key={index}
               className="bg-card rounded-xl border border-border p-6 relative card-hover"
@@ -56,7 +62,7 @@ export function TestimonialsSection() {
                 ))}
               </div>
 
-              <p className="text-foreground mb-6 relative z-10">"{testimonial.text}"</p>
+              <p className="text-foreground mb-6 relative z-10">"{testimonial.content}"</p>
 
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
@@ -66,7 +72,9 @@ export function TestimonialsSection() {
                 </div>
                 <div>
                   <h4 className="font-semibold text-foreground">{testimonial.name}</h4>
-                  <p className="text-sm text-success">{testimonial.college}</p>
+                  <p className="text-sm text-success">
+                    {[testimonial.role, testimonial.company].filter(Boolean).join(" • ") || "Student"}
+                  </p>
                 </div>
               </div>
             </div>

@@ -11,6 +11,17 @@ import { Calendar, ArrowRight } from "lucide-react";
 import { format } from "date-fns";
 import { SiteText } from "@/components/common/SiteText";
 
+interface PublicBlog {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  category: string | null;
+  cover_image: string | null;
+  published_at: string | null;
+  created_at: string;
+}
+
 const Blogs = () => {
   const { data: blogs, isLoading } = useQuery({
     queryKey: ["public-blogs"],
@@ -55,7 +66,7 @@ const Blogs = () => {
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {blogs.map((b: any) => (
+            {blogs.map((b: PublicBlog) => (
               <Link key={b.id} to={`/blog/${b.slug || b.id}`}>
                 <Card className="h-full overflow-hidden hover:shadow-lg transition-shadow group">
                   {b.cover_image && (

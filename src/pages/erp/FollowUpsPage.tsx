@@ -18,7 +18,7 @@ import { erpStatusLabels as statusLabels, erpStatusColors as statusColors } from
 
 export default function FollowUpsPage() {
   const { user, hasRole } = useAuth();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [filter, setFilter] = useState<"today" | "overdue" | "upcoming" | "all">("today");

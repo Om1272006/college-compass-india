@@ -1,17 +1,18 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 
 export async function logActivity(
   action_type: string,
   module: string,
   record_id?: string,
-  details?: Record<string, any>
+  details?: Record<string, unknown>
 ) {
   try {
     await supabase.from("activity_logs").insert({
       action_type,
       module,
       record_id: record_id || null,
-      details: details || {},
+      details: (details || {}) as Json,
     });
   } catch (e) {
     console.error("Failed to log activity:", e);
@@ -28,7 +29,7 @@ export async function logLoginAttempt(email: string, success: boolean) {
 
 export async function saveCollegeVersion(
   collegeId: number,
-  previousContent: Record<string, any>,
+  previousContent: Record<string, unknown>,
   changeSummary?: string
 ) {
   try {
@@ -45,7 +46,7 @@ export async function saveCollegeVersion(
     await supabase.from("college_versions").insert({
       college_id: collegeId,
       version_number: nextVersion,
-      previous_content: previousContent,
+      previous_content: previousContent as Json,
       change_summary: changeSummary || null,
     });
   } catch (e) {
@@ -124,7 +125,7 @@ export async function createNotification(
       message,
       type,
       module: module || null,
-      record_id: recordId || null,
+      record_id: recordId ? String(recordId) : null,
     });
   } catch (e) {
     console.error("Failed to create notification:", e);

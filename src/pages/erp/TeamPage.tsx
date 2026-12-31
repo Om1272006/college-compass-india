@@ -10,6 +10,7 @@ import { Trash2, Eye } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
+import type { Database } from "@/integrations/supabase/types";
 
 export default function TeamPage() {
   const { user, isSuperAdmin: callerIsSuperAdmin } = useAuth();
@@ -34,7 +35,25 @@ export default function TeamPage() {
       if (!callerIsSuperAdmin) {
         throw new Error("Only Super Admins can permanently remove team members and modify roles.");
       }
-      // Delete user roles first, then profile
+      // 1. Revoke all active sessions via server API
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (sessionError || !token) throw new Error("Authentication token unavailable");
+
+      const response = await fetch("/api/revoke-user-sessions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ userId }),
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(payload?.error || "Could not revoke user sessions.");
+      }
+
+      // 2. Delete user roles first, then profile
       const { error: rolesError } = await supabase.from("user_roles").delete().eq("user_id", userId);
       if (rolesError) throw rolesError;
       const { error } = await supabase.from("profiles").delete().eq("user_id", userId);
@@ -44,7 +63,7 @@ export default function TeamPage() {
       queryClient.invalidateQueries({ queryKey: ["team-full"] });
       toast({ title: "Member removed successfully" });
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     },
   });

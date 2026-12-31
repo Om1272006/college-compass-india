@@ -57,7 +57,7 @@ function getStatusBadge(actual: number, target: number) {
 
 export default function DailyKPIPage() {
   const { user, hasRole } = useAuth();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
 
   const [selectedDate, setSelectedDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [counselorFilter, setCounselorFilter] = useState("all");

@@ -40,7 +40,7 @@ function formatCurrency(amount: number): string {
 
 export default function AdmissionsPage() {
   const { user, hasRole } = useAuth();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
   const queryClient = useQueryClient();
   const [courseFilter, setCourseFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");

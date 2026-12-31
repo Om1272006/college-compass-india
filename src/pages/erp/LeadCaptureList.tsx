@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Search, ChevronLeft, ChevronRight, Filter, UserPlus, Download,
-  Eye, Phone, Trash2, ArrowUpDown, MessageSquare
+  Eye, Phone, Trash2, ArrowUpDown, MessageSquare, FileText
 } from "lucide-react";
 import { ExcelImportExport } from "@/components/excel/ExcelImportExport";
 import { useToast } from "@/hooks/use-toast";
@@ -31,17 +31,23 @@ const leadSources = [
   { value: "manual", label: "Manual Entry" },
 ];
 
+const segregationSources = [
+  { value: "website", label: "Website" },
+  { value: "manual", label: "Manual Entry" },
+  { value: "bulk_upload", label: "Bulk Upload" },
+];
+
 const courseOptions = [
   "MBA", "BBA", "BCA", "MCA", "Data Science", "Digital Marketing",
   "B.Tech", "M.Tech", "B.Com", "M.Com", "BA", "MA", "B.Sc", "M.Sc",
   "LLB", "LLM", "MBBS", "BDS", "B.Pharm", "PGDM", "PhD",
 ];
 
-const PAGE_SIZE = 1000;
+const PAGE_SIZE = 50;
 
 export default function LeadCaptureList() {
   const { user, hasRole } = useAuth();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -50,10 +56,12 @@ export default function LeadCaptureList() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [courseFilter, setCourseFilter] = useState("all");
+  const [leadSourceFilter, setLeadSourceFilter] = useState("all");
+  const [uploadBatchFilter, setUploadBatchFilter] = useState("all");
   const [page, setPage] = useState(0);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["lead-capture-list", search, statusFilter, sourceFilter, courseFilter, page, user?.id],
+    queryKey: ["lead-capture-list", search, statusFilter, sourceFilter, courseFilter, leadSourceFilter, uploadBatchFilter, page, user?.id],
     queryFn: async () => {
       let query = supabase
         .from("erp_leads")
@@ -66,6 +74,8 @@ export default function LeadCaptureList() {
       if (statusFilter !== "all") query = query.eq("status", statusFilter as any);
       if (sourceFilter !== "all") query = query.eq("source", sourceFilter);
       if (courseFilter !== "all") query = query.eq("company", courseFilter);
+      if (leadSourceFilter !== "all") query = query.eq("lead_source", leadSourceFilter);
+      if (uploadBatchFilter !== "all") query = query.eq("upload_batch_name", uploadBatchFilter);
 
       const { data, count, error } = await query;
       if (error) throw error;
@@ -261,12 +271,34 @@ export default function LeadCaptureList() {
             {Object.entries(statusLabels).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
           </SelectContent>
         </Select>
+        <Select value={leadSourceFilter} onValueChange={(v) => { setLeadSourceFilter(v); setPage(0); }}>
+          <SelectTrigger className="w-[150px]">
+            <FileText className="h-3 w-3 mr-1" /><SelectValue placeholder="Lead Source" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Lead Sources</SelectItem>
+            {segregationSources.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        {isErpAdmin && (
+          <>
+            <Select value={uploadBatchFilter} onValueChange={(v) => { setUploadBatchFilter(v); setPage(0); }}>
+              <SelectTrigger className="w-[160px]">
+                <SelectValue placeholder="Upload Batch" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Batches</SelectItem>
+                {/* Upload batches would be populated dynamically from data */}
+              </SelectContent>
+            </Select>
+          </>
+        )}
       </div>
 
       {/* Leads Table */}
       <Card className="border-0 shadow-sm overflow-hidden">
         <div className="max-h-[600px] overflow-auto">
-          <Table className="min-w-[1400px]">
+          <Table className="min-w-[1800px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-20">Lead ID</TableHead>
@@ -276,6 +308,10 @@ export default function LeadCaptureList() {
                 <TableHead>Course</TableHead>
                 <TableHead>College</TableHead>
                 <TableHead>Source</TableHead>
+                <TableHead>Lead Source</TableHead>
+                <TableHead>Upload Batch</TableHead>
+                <TableHead>Uploaded By</TableHead>
+                <TableHead>Upload Date</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
                 {isErpAdmin && <TableHead>Latest Note</TableHead>}
@@ -285,9 +321,9 @@ export default function LeadCaptureList() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow><TableCell colSpan={isErpAdmin ? 12 : 10} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={isErpAdmin ? 16 : 13} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
               ) : data?.leads.length === 0 ? (
-                <TableRow><TableCell colSpan={isErpAdmin ? 12 : 10} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
+                <TableRow><TableCell colSpan={isErpAdmin ? 16 : 13} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
               ) : (
                 data?.leads.map((lead, idx) => (
                   <TableRow
@@ -307,6 +343,18 @@ export default function LeadCaptureList() {
                     <TableCell className="text-sm text-muted-foreground">{getCollege(lead.notes)}</TableCell>
                     <TableCell className="text-xs text-muted-foreground capitalize">
                       {leadSources.find(s => s.value === lead.source)?.label || lead.source || "—"}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {segregationSources.find(s => s.value === lead.lead_source)?.label || lead.lead_source || "—"}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {lead.upload_batch_name || "—"}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {lead.uploaded_by || "—"}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {lead.upload_date ? format(new Date(lead.upload_date), "dd MMM yyyy") : "—"}
                     </TableCell>
                     <TableCell onClick={e => e.stopPropagation()}>
                       <Select value={lead.status} onValueChange={(v) => updateStatus.mutate({ id: lead.id, newStatus: v })}>

@@ -10,9 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Search, Filter, Star, MapPin, ChevronRight, X, SlidersHorizontal } from "lucide-react";
 import { getCollegeImage } from "@/utils/collegeImages";
-import { useColleges, DbCollege } from "@/hooks/useColleges";
+import { useColleges, DbCollege, useCollegeStates } from "@/hooks/useColleges";
 import { formatCurrency } from "@/utils/formatCurrency";
-import { states } from "@/data/colleges";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SiteText } from "@/components/common/SiteText";
 import { getCollegePath } from "@/utils/collegeUrls";
@@ -74,6 +73,9 @@ export default function Colleges() {
 
   const colleges = data?.colleges || [];
   const total = data?.total || 0;
+
+  const { data: dbStates } = useCollegeStates();
+  const states = dbStates || [];
 
   const collegeTypes = ["Government", "Private", "Autonomous", "Deemed University", "Central University", "State University"];
 

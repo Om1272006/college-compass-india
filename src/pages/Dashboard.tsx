@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { colleges, formatCurrency } from "@/data/colleges";
+import { formatCurrency } from "@/utils/formatCurrency";
 import { getCollegePath } from "@/utils/collegeUrls";
+import { useAllColleges } from "@/hooks/useColleges";
 import {
   User,
   Heart,
@@ -29,6 +30,8 @@ import {
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState("overview");
 
+  const { data: allColleges = [] } = useAllColleges();
+
   // Mock user data
   const user = {
     name: "Rahul Sharma",
@@ -38,14 +41,14 @@ export default function Dashboard() {
     preferredCourse: "B.Tech",
   };
 
-  // Mock saved colleges (first 4 from data)
-  const savedColleges = colleges.slice(0, 4);
+  // Saved colleges from Supabase data
+  const savedColleges = allColleges.slice(0, 4);
 
   // Mock applications
   const applications = [
-    { college: colleges[0], status: "submitted", date: "2026-01-05" },
-    { college: colleges[2], status: "under_review", date: "2026-01-03" },
-    { college: colleges[5], status: "accepted", date: "2025-12-28" },
+    { college: allColleges[0], status: "submitted", date: "2026-01-05" },
+    { college: allColleges[2], status: "under_review", date: "2026-01-03" },
+    { college: allColleges[5], status: "accepted", date: "2025-12-28" },
   ];
 
   // Mock notifications
@@ -200,7 +203,7 @@ export default function Dashboard() {
                       </Link>
                     </div>
                     <div className="grid md:grid-cols-2 gap-4">
-                      {colleges.slice(6, 10).map((college) => (
+                      {allColleges.slice(6, 10).map((college) => (
                         <Link
                           key={college.id}
                           to={getCollegePath(college)}
@@ -297,7 +300,7 @@ export default function Dashboard() {
                           </div>
                           <div className="flex items-center gap-2 text-muted-foreground">
                             <Briefcase className="w-4 h-4" />
-                            {app.college.courses[0]}
+                            {app.college.courses?.[0] || "N/A"}
                           </div>
                         </div>
                       </div>

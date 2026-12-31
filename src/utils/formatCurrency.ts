@@ -8,3 +8,25 @@ export function formatCurrency(amount: number): string {
   }
   return `₹${amount}`;
 }
+
+export interface College {
+  id: number;
+  name: string;
+  city: string;
+  state: string;
+  type: string;
+  established: number;
+  approvals: string[];
+  campusArea: number;
+  courses: string[];
+  avgFees: number;
+  admissionExams: string[];
+  highestPackage: number;
+  avgPackage: number;
+  topRecruiters: string[];
+  infrastructure: string[];
+  rating: number;
+  image?: string;
+  description?: string;
+  slug?: string;
+}

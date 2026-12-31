@@ -19,17 +19,23 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
 import { adminStageLabels as stageLabels, adminStageColors as stageColors } from "@/utils/leadStatusConstants";
+import type { Database } from "@/integrations/supabase/types";
 
-const PAGE_SIZE_OPTIONS = [20, 50, 100, 500, 1000, 0] as const; // 0 = All
+type LeadRow = Database["public"]["Tables"]["leads"]["Row"];
+type LeadStatus = Database["public"]["Enums"]["lead_status"];
+
+const PAGE_SIZE_OPTIONS = [20, 50, 100, 500] as const;
 
 export default function AdminLeads() {
   const [search, setSearch] = useState("");
-  
+
   const [stageFilter, setStageFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
+  const [leadSourceFilter, setLeadSourceFilter] = useState("all");
+  const [uploadBatchFilter, setUploadBatchFilter] = useState("all");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(20);
-  const [selectedLead, setSelectedLead] = useState<any>(null);
+  const [selectedLead, setSelectedLead] = useState<LeadRow | null>(null);
   const [noteText, setNoteText] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const qc = useQueryClient();
@@ -39,69 +45,42 @@ export default function AdminLeads() {
   
 
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-leads", search, stageFilter, sourceFilter, page, pageSize],
+    queryKey: ["admin-leads", search, stageFilter, sourceFilter, leadSourceFilter, uploadBatchFilter, page, pageSize],
     queryFn: async () => {
-      if (pageSize > 0) {
-        let query = supabase
-          .from("leads")
-          .select("*", { count: "exact" })
-          .order("created_at", { ascending: false })
-          .is("deleted_at", null)
-          .range(page * pageSize, (page + 1) * pageSize - 1);
+      let query = supabase
+        .from("leads")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .is("deleted_at", null)
+        .range(page * pageSize, (page + 1) * pageSize - 1);
 
-        if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
-        if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
-        if (sourceFilter !== "all") query = query.eq("source_page", sourceFilter);
+      if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
+      if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
+      if (sourceFilter !== "all") query = query.eq("source_page", sourceFilter);
+      if (leadSourceFilter !== "all") query = query.eq("lead_source", leadSourceFilter);
+      if (uploadBatchFilter !== "all") query = query.eq("upload_batch_name", uploadBatchFilter);
 
-        const { data, count, error } = await query;
-        if (error) throw error;
-        return { leads: data || [], total: count || 0 };
-      } else {
-        let allLeads: any[] = [];
-        const batchSize = 1000;
-        let from = 0;
-
-        while (true) {
-          let query = supabase
-            .from("leads")
-            .select("*")
-            .order("created_at", { ascending: false })
-            .is("deleted_at", null)
-            .range(from, from + batchSize - 1);
-
-          if (search) query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
-          if (stageFilter !== "all") query = query.eq("lead_stage", stageFilter);
-          if (sourceFilter !== "all") query = query.eq("source_page", sourceFilter);
-
-          const { data, error } = await query;
-          if (error) throw error;
-          if (!data || data.length === 0) break;
-
-          allLeads = [...allLeads, ...data];
-          if (data.length < batchSize) break;
-          from += batchSize;
-        }
-
-        return { leads: allLeads, total: allLeads.length };
-      }
+      const { data, count, error } = await query;
+      if (error) throw error;
+      return { leads: data || [], total: count || 0 };
     },
   });
 
   const { data: stageCounts } = useQuery({
     queryKey: ["admin-leads-stage-counts"],
     queryFn: async () => {
-      let allLeads: { lead_stage: string | null; status: string }[] = [];
+      let allLeads: { lead_stage: string | null; status: string; lead_source: string | null; upload_batch_name: string | null }[] = [];
       const batchSize = 1000;
       let from = 0;
 
       while (true) {
-        let query = supabase
+        const q = supabase
           .from("leads")
-          .select("lead_stage, status")
+          .select("lead_stage, status, lead_source, upload_batch_name")
           .is("deleted_at", null)
           .range(from, from + batchSize - 1);
 
-        const { data } = await query;
+        const { data } = await q;
         if (!data || data.length === 0) break;
 
         allLeads = [...allLeads, ...data];
@@ -133,6 +112,36 @@ export default function AdminLeads() {
     },
   });
 
+  const { data: leadSourcesData } = useQuery({
+    queryKey: ["lead-sources-segregation"],
+    queryFn: async () => {
+      let query = supabase
+        .from("leads")
+        .select("lead_source")
+        .is("deleted_at", null)
+        .not("lead_source", "is", null);
+
+      const { data } = await query;
+      const unique = [...new Set((data || []).map((d) => d.lead_source).filter(Boolean))].sort();
+      return unique as string[];
+    },
+  });
+
+  const { data: uploadBatchesData } = useQuery({
+    queryKey: ["lead-upload-batches"],
+    queryFn: async () => {
+      let query = supabase
+        .from("leads")
+        .select("upload_batch_name")
+        .is("deleted_at", null)
+        .not("upload_batch_name", "is", null);
+
+      const { data } = await query;
+      const unique = [...new Set((data || []).map((d) => d.upload_batch_name).filter(Boolean))].sort();
+      return unique as string[];
+    },
+  });
+
   const { data: statusHistory } = useQuery({
     queryKey: ["lead-history", selectedLead?.id],
     queryFn: async () => {
@@ -149,7 +158,7 @@ export default function AdminLeads() {
 
   const updateStage = useMutation({
     mutationFn: async ({ id, oldStage, newStage }: { id: string; oldStage: string; newStage: string }) => {
-      const { error } = await supabase.from("leads").update({ lead_stage: newStage, status: newStage }).eq("id", id);
+      const { error } = await supabase.from("leads").update({ lead_stage: newStage, status: newStage as LeadStatus }).eq("id", id);
       if (error) throw error;
       await logLeadStatusChange(id, oldStage, newStage);
       await logActivity("status_change", "lead", id, { from: oldStage, to: newStage });
@@ -224,7 +233,7 @@ export default function AdminLeads() {
     }
   };
 
-  const totalPages = pageSize > 0 ? Math.ceil((data?.total || 0) / pageSize) : 1;
+  const totalPages = Math.ceil((data?.total || 0) / pageSize) || 1;
   const allOnPageSelected = data?.leads && data.leads.length > 0 && data.leads.every((l) => selectedIds.has(l.id));
 
   return (
@@ -289,11 +298,25 @@ export default function AdminLeads() {
                   {(sourcesData || []).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
               </Select>
+              <Select value={leadSourceFilter} onValueChange={(v) => { setLeadSourceFilter(v); setPage(0); }}>
+                <SelectTrigger className="w-[160px]"><SelectValue placeholder="Lead Source" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Lead Sources</SelectItem>
+                  {(leadSourcesData || []).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={uploadBatchFilter} onValueChange={(v) => { setUploadBatchFilter(v); setPage(0); }}>
+                <SelectTrigger className="w-[160px]"><SelectValue placeholder="Upload Batch" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Batches</SelectItem>
+                  {(uploadBatchesData || []).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                </SelectContent>
+              </Select>
               <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setPage(0); }}>
                 <SelectTrigger className="w-[120px]"><SelectValue placeholder="Per Page" /></SelectTrigger>
                 <SelectContent>
                   {PAGE_SIZE_OPTIONS.map((s) => (
-                    <SelectItem key={s} value={String(s)}>{s === 0 ? "All" : `${s} / page`}</SelectItem>
+                    <SelectItem key={s} value={String(s)}>{`${s} / page`}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -314,6 +337,8 @@ export default function AdminLeads() {
                   <TableHead>Contact</TableHead>
                   <TableHead>Course</TableHead>
                   <TableHead>Source</TableHead>
+                  <TableHead>Lead Source</TableHead>
+                  <TableHead>Upload Batch</TableHead>
                   <TableHead>Stage</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -321,9 +346,9 @@ export default function AdminLeads() {
               </TableHeader>
               <TableBody>
                 {isLoading ? (
-                  <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">Loading...</TableCell></TableRow>
                 ) : data?.leads.length === 0 ? (
-                  <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={9} className="text-center py-8 text-muted-foreground">No leads found</TableCell></TableRow>
                 ) : (
                   data?.leads.map((l) => (
                     <TableRow key={l.id} className={`cursor-pointer ${selectedIds.has(l.id) ? "bg-primary/5" : ""}`} onClick={() => { setSelectedLead(l); setNoteText(l.notes || ""); }}>
@@ -338,7 +363,7 @@ export default function AdminLeads() {
                         {l.name}
                         {l.reminder_flag && <Flag className="inline h-3 w-3 text-destructive ml-1" />}
                         {l.is_duplicate && <Badge variant="destructive" className="ml-1 text-[10px]">DUP</Badge>}
-                        
+
                       </TableCell>
                       <TableCell>
                         <div className="text-sm">{l.email}</div>
@@ -346,6 +371,8 @@ export default function AdminLeads() {
                       </TableCell>
                       <TableCell className="text-sm">{l.course_interest || "—"}</TableCell>
                       <TableCell className="text-xs text-muted-foreground">{l.source_page || "—"}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{l.lead_source || "—"}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{l.upload_batch_name || "—"}</TableCell>
                       <TableCell>
                         <Select value={l.lead_stage || l.status} onValueChange={(v) => { updateStage.mutate({ id: l.id, oldStage: l.lead_stage || l.status, newStage: v }); }}>
                           <SelectTrigger className="h-7 text-xs w-[120px]" onClick={(e) => e.stopPropagation()}>
@@ -372,9 +399,9 @@ export default function AdminLeads() {
             </Table>
             <div className="flex items-center justify-between px-4 py-3 border-t border-border">
               <p className="text-sm text-muted-foreground">
-                {pageSize === 0 ? `Showing all ${data?.total || 0} leads` : `Page ${page + 1} of ${totalPages}`}
+                {`Page ${page + 1} of ${totalPages}`}
               </p>
-              {totalPages > 1 && pageSize > 0 && (
+              {totalPages > 1 && (
                 <div className="flex gap-1">
                   <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage((p) => p - 1)}><ChevronLeft className="h-4 w-4" /></Button>
                   <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage((p) => p + 1)}><ChevronRight className="h-4 w-4" /></Button>

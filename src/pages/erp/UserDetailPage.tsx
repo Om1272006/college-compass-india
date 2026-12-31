@@ -25,7 +25,7 @@ export default function UserDetailPage() {
   const { user, hasRole } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const isAdmin = hasRole("admin") || hasRole("super_admin");
+  const isAdmin = hasRole("super_admin") || hasRole("super_admin");
 
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkSearch, setBulkSearch] = useState("");
@@ -283,7 +283,7 @@ export default function UserDetailPage() {
             company: course || null,
             source: source || "excel_import",
             notes: noteParts.length > 0 ? noteParts.join(" | ") : null,
-            status: "new" as any,
+            status: "new" as const,
             assigned_to: userId!,
             created_by: user?.id!,
           });

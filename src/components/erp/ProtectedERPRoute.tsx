@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import { ERPLayout } from "./ERPLayout";
 
 export function ProtectedERPRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading, roles, isAdmin } = useAuth();
+  const { user, loading, roles, isSuperAdmin } = useAuth();
 
   if (loading) {
     return (
@@ -37,9 +37,8 @@ export function ProtectedERPRoute({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Only super_admin and admin go to admin panel, other roles use ERP
-  const isFullAdmin = roles.includes("super_admin") || roles.includes("admin");
-  if (isFullAdmin) return <Navigate to="/secure-admin/dashboard" replace />;
+  // Super admins go to secure admin panel
+  if (isSuperAdmin) return <Navigate to="/secure-admin/dashboard" replace />;
 
   return <ERPLayout>{children}</ERPLayout>;
 }

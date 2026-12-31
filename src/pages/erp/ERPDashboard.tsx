@@ -18,7 +18,7 @@ function normalizeStatus(status: string | null | undefined): string {
 
 export default function ERPDashboard() {
   const { user, hasRole } = useAuth();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
   const canManageContent =
     isErpAdmin ||
     hasRole("content_manager") ||

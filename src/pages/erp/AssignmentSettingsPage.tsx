@@ -45,7 +45,7 @@ export default function AssignmentSettingsPage() {
   const { hasRole } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
 
   const [assignmentMode, setAssignmentMode] = useState<"round_robin" | "course_based">("round_robin");
   const [courseRules, setCourseRules] = useState<CourseRule[]>([]);
