@@ -10,7 +10,7 @@ import {
 
 // Text values live at top-level keys. Style overrides live under
 // `__styles: { [key]: FieldStyle }`.
-export type ContentMap = Record<string, any> & {
+export type ContentMap = Record<string, string | Record<string, FieldStyle> | undefined> & {
   __styles?: Record<string, FieldStyle>;
 };
 

@@ -11,7 +11,7 @@ type TableType = "leads" | "erp_leads" | "prospects";
 interface ExcelImportExportProps {
   tableType: TableType;
   userId?: string;
-  existingData?: any[];
+  existingData?: Record<string, unknown>[];
   onImportComplete?: () => void;
   label?: string;
 }
@@ -35,8 +35,9 @@ export function ExcelImportExport({
     try {
       const fileName = await exportToExcel(tableType, existingData);
       toast({ title: "Exported successfully", description: `Downloaded ${fileName}` });
-    } catch (e: any) {
-      toast({ title: "Export failed", description: e.message, variant: "destructive" });
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Unknown error";
+      toast({ title: "Export failed", description: message, variant: "destructive" });
     } finally {
       setExporting(false);
     }
@@ -55,8 +56,9 @@ export function ExcelImportExport({
         toast({ title: "Import complete", description: `${res.inserted} records imported` });
         onImportComplete?.();
       }
-    } catch (e: any) {
-      setResult({ inserted: 0, errors: [e.message] });
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Unknown error";
+      setResult({ inserted: 0, errors: [message] });
     } finally {
       setImporting(false);
       if (fileRef.current) fileRef.current.value = "";

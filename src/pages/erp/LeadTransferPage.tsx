@@ -21,7 +21,7 @@ export default function LeadTransferPage() {
   const { user, hasRole } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const isAdmin = hasRole("admin") || hasRole("super_admin");
+  const isAdmin = hasRole("super_admin") || hasRole("super_admin");
 
   const [search, setSearch] = useState("");
   const [filterFrom, setFilterFrom] = useState("");

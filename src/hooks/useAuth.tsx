@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, useRef, ReactNode } fro
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 
-type AppRole = "super_admin" | "content_manager" | "seo_manager" | "lead_manager" | "editor" | "admin" | "user";
+type AppRole = "super_admin" | "sales_executive" | "user";
 
 interface AuthContextType {
   user: User | null;
@@ -133,7 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const hasRole = (role: AppRole) => roles.includes(role);
   const isSuperAdmin = roles.includes("super_admin");
-  const isAdmin = roles.includes("super_admin") || roles.includes("admin");
+  const isAdmin = isSuperAdmin;
   const isStaff = roles.some((r) => r !== "user");
 
   return (

@@ -48,7 +48,7 @@ const selectClassName = "flex h-10 w-full items-center rounded-md border border-
 export default function AddLeadPage() {
   const navigate = useNavigate();
   const { user, hasRole } = useAuth();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);

@@ -71,20 +71,12 @@ type RoleOption = {
 };
 
 const ALL_ROLE_OPTIONS: RoleOption[] = [
-  { value: "lead_manager", label: "Employee (CRM Team Member)" },
-  { value: "content_manager", label: "Content Manager" },
-  { value: "seo_manager", label: "SEO Manager" },
-  { value: "editor", label: "Editor" },
-  { value: "admin", label: "Admin" },
+  { value: "sales_executive", label: "Sales Executive" },
   { value: "super_admin", label: "Super Admin" },
 ];
 
 const ROLE_LABELS: Record<string, string> = {
-  lead_manager: "Employee",
-  content_manager: "Content Manager",
-  seo_manager: "SEO Manager",
-  editor: "Editor",
-  admin: "Admin",
+  sales_executive: "Sales Executive",
   super_admin: "Super Admin",
 };
 
@@ -135,7 +127,7 @@ export default function InviteUserPage() {
   const queryClient = useQueryClient();
 
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("lead_manager");
+  const [role, setRole] = useState("sales_executive");
   const [statusFilter, setStatusFilter] = useState<
     "all" | "pending" | "accepted" | "expired" | "revoked"
   >("all");
@@ -150,10 +142,7 @@ export default function InviteUserPage() {
   // Only show roles the authenticated user is allowed to assign.
   // Backend & PostgreSQL RLS/RPCs independently enforce the exact same hierarchy.
   const assignableRoles = useMemo(
-    () =>
-      isSuperAdmin
-        ? ALL_ROLE_OPTIONS
-        : ALL_ROLE_OPTIONS.filter((opt) => opt.value !== "super_admin"),
+    () => isSuperAdmin ? ALL_ROLE_OPTIONS : ALL_ROLE_OPTIONS.filter((opt) => opt.value !== "super_admin"),
     [isSuperAdmin],
   );
 

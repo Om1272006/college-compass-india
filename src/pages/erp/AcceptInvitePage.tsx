@@ -21,11 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 type InviteInfo = { email: string; role: string; expires_at: string };
 
 const ROLE_LABELS: Record<string, string> = {
-  lead_manager: "Employee (CRM Team Member)",
-  content_manager: "Content Manager",
-  seo_manager: "SEO Manager",
-  editor: "Editor",
-  admin: "Admin",
+  sales_executive: "Sales Executive",
   super_admin: "Super Admin",
 };
 

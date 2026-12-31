@@ -58,7 +58,7 @@ const courseOptions = [
 
 export default function LeadCaptureDashboard() {
   const { user, hasRole } = useAuth();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
   const [dateRange, setDateRange] = useState("30");
 
   const { data: allLeads } = useQuery({

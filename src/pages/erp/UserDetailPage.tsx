@@ -25,7 +25,7 @@ export default function UserDetailPage() {
   const { user, hasRole } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const isAdmin = hasRole("admin") || hasRole("super_admin");
+  const isAdmin = hasRole("super_admin") || hasRole("super_admin");
 
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkSearch, setBulkSearch] = useState("");

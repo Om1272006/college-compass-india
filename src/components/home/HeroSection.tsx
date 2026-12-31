@@ -3,24 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { Search, GraduationCap, Building, BookOpen, Users, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { useSiteContent } from "@/hooks/useSiteContent";
 import { SiteText } from "@/components/common/SiteText";
-
-import college1 from "@/assets/college-1.jpg";
-import college2 from "@/assets/college-2.jpg";
-import college3 from "@/assets/college-3.jpg";
-import college4 from "@/assets/college-4.jpg";
-import college5 from "@/assets/college-5.jpg";
-import college6 from "@/assets/college-6.jpg";
-
-const slides = [
-  { image: college1, name: "IIT Delhi", location: "New Delhi" },
-  { image: college2, name: "IIT Bombay", location: "Mumbai" },
-  { image: college3, name: "AIIMS Delhi", location: "New Delhi" },
-  { image: college4, name: "IIM Ahmedabad", location: "Ahmedabad" },
-  { image: college5, name: "NIT Trichy", location: "Tiruchirappalli" },
-  { image: college6, name: "BITS Pilani", location: "Pilani" },
-];
 
 const stats = [
   { icon: Building, value: "15,000+", label: "Colleges Listed" },
@@ -34,13 +20,26 @@ export function HeroSection() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const navigate = useNavigate();
   const { get } = useSiteContent();
+  const { data: slides = [] } = useQuery({
+    queryKey: ["hero-slides"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("hero_slides")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order");
+      return data || [];
+    },
+    staleTime: 5 * 60 * 1000,
+  });
 
   useEffect(() => {
+    if (slides.length === 0) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, []);
+  }, [slides.length]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +62,7 @@ export function HeroSection() {
           style={{ opacity: currentSlide === index ? 1 : 0 }}
         >
           <img
-            src={slide.image}
+            src={slide.image_url || ""}
             alt={slide.name}
             className="w-full h-full object-cover"
           />
@@ -137,26 +136,28 @@ export function HeroSection() {
       </button>
 
       {/* Slide info + dots */}
-      <div className="absolute bottom-4 left-0 right-0 z-30 flex items-center justify-between px-6">
-        <div className="text-white text-sm drop-shadow">
-          <span className="font-semibold">{slides[currentSlide].name}</span>
-          <span className="text-white/70">, {slides[currentSlide].location}</span>
+      {slides.length > 0 && (
+        <div className="absolute bottom-4 left-0 right-0 z-30 flex items-center justify-between px-6">
+          <div className="text-white text-sm drop-shadow">
+            <span className="font-semibold">{slides[currentSlide].name}</span>
+            <span className="text-white/70">, {slides[currentSlide].location}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => goToSlide(i)}
+                className={`w-2.5 h-2.5 rounded-full transition-all ${
+                  currentSlide === i ? "bg-primary scale-125" : "bg-white/50 hover:bg-white/80"
+                }`}
+              />
+            ))}
+            <span className="text-white/70 text-sm ml-2">
+              {currentSlide + 1} / {slides.length}
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          {slides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => goToSlide(i)}
-              className={`w-2.5 h-2.5 rounded-full transition-all ${
-                currentSlide === i ? "bg-primary scale-125" : "bg-white/50 hover:bg-white/80"
-              }`}
-            />
-          ))}
-          <span className="text-white/70 text-sm ml-2">
-            {currentSlide + 1} / {slides.length}
-          </span>
-        </div>
-      </div>
+      )}
 
       {/* Stats bar at bottom */}
       <div className="absolute -bottom-0 left-0 right-0 z-30">

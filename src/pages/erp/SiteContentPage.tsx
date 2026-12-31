@@ -25,7 +25,7 @@ export default function SiteContentPage() {
   const update = useUpdateSiteContent();
 
   const canEdit =
-    hasRole("admin") ||
+    hasRole("super_admin") ||
     hasRole("super_admin") ||
     hasRole("content_manager") ||
     hasRole("editor");

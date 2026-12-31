@@ -28,7 +28,7 @@ export default function LeadAssignmentDashboard() {
   const { user, hasRole } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const isErpAdmin = hasRole("admin") || hasRole("super_admin");
+  const isErpAdmin = hasRole("super_admin") || hasRole("super_admin");
 
   const [search, setSearch] = useState("");
   const [filterCounselor, setFilterCounselor] = useState("");

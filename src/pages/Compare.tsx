@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { colleges, formatCurrency, College } from "@/data/colleges";
+import { formatCurrency, College } from "@/utils/formatCurrency";
+import { useAllColleges } from "@/hooks/useColleges";
 import { SiteText } from "@/components/common/SiteText";
 import {
   Select,
@@ -27,10 +28,16 @@ import {
 } from "lucide-react";
 
 export default function Compare() {
-  const [selectedColleges, setSelectedColleges] = useState<College[]>([
-    colleges[0],
-    colleges[1],
-  ]);
+  const { data: allColleges = [] } = useAllColleges();
+  const colleges = allColleges as College[];
+
+  const [selectedColleges, setSelectedColleges] = useState<College[]>([]);
+
+  useEffect(() => {
+    if (colleges.length > 0 && selectedColleges.length === 0) {
+      setSelectedColleges([colleges[0], colleges[1]]);
+    }
+  }, [colleges, selectedColleges.length]);
 
   const addCollege = (collegeId: string) => {
     const college = colleges.find((c) => c.id === Number(collegeId));

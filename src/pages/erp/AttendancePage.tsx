@@ -17,7 +17,7 @@ export default function AttendancePage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const markedAbsentRef = useRef(false);
-  const isAdmin = hasRole("admin") || hasRole("super_admin");
+  const isAdmin = hasRole("super_admin") || hasRole("super_admin");
 
   const defaultFrom = format(startOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd");
   const defaultTo = format(endOfMonth(new Date()), "yyyy-MM-dd");

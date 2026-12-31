@@ -7,6 +7,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { AIAssistantProvider } from "@/contexts/AIAssistantContext";
 import { AIAssistantButton } from "@/components/assistant/AIAssistantButton";
 import { ProtectedERPRoute } from "@/components/erp/ProtectedERPRoute";
+import { ProtectedCMSRoute } from "@/components/erp/ProtectedCMSRoute";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -137,17 +138,17 @@ const App = () => (
             <Route path="/erp/lead-capture/add" element={<ProtectedERPRoute><AddLeadPage /></ProtectedERPRoute>} />
             <Route path="/erp/lead-capture/:id" element={<ProtectedERPRoute><LeadCaptureDetail /></ProtectedERPRoute>} />
 
-            {/* Website Content Management - accessible from ERP */}
-            <Route path="/erp/blogs" element={<ProtectedERPRoute><BlogsPage /></ProtectedERPRoute>} />
-            <Route path="/erp/testimonials" element={<ProtectedERPRoute><TestimonialsPage /></ProtectedERPRoute>} />
-            <Route path="/erp/banners" element={<ProtectedERPRoute><BannersPage /></ProtectedERPRoute>} />
-            <Route path="/erp/colleges" element={<ProtectedERPRoute><AdminColleges /></ProtectedERPRoute>} />
-            <Route path="/erp/colleges/:id" element={<ProtectedERPRoute><AdminCollegeForm /></ProtectedERPRoute>} />
-            <Route path="/erp/courses" element={<ProtectedERPRoute><CoursesPage /></ProtectedERPRoute>} />
-            <Route path="/erp/exams" element={<ProtectedERPRoute><ExamsPage /></ProtectedERPRoute>} />
-            <Route path="/erp/media" element={<ProtectedERPRoute><AdminMediaLibrary /></ProtectedERPRoute>} />
-            <Route path="/erp/seo" element={<ProtectedERPRoute><SEOPage /></ProtectedERPRoute>} />
-            <Route path="/erp/site-content" element={<ProtectedERPRoute><SiteContentPage /></ProtectedERPRoute>} />
+            {/* Website Content Management - Super Admin only */}
+            <Route path="/erp/blogs" element={<ProtectedCMSRoute><BlogsPage /></ProtectedCMSRoute>} />
+            <Route path="/erp/testimonials" element={<ProtectedCMSRoute><TestimonialsPage /></ProtectedCMSRoute>} />
+            <Route path="/erp/banners" element={<ProtectedCMSRoute><BannersPage /></ProtectedCMSRoute>} />
+            <Route path="/erp/colleges" element={<ProtectedCMSRoute><AdminColleges /></ProtectedCMSRoute>} />
+            <Route path="/erp/colleges/:id" element={<ProtectedCMSRoute><AdminCollegeForm /></ProtectedCMSRoute>} />
+            <Route path="/erp/courses" element={<ProtectedCMSRoute><CoursesPage /></ProtectedCMSRoute>} />
+            <Route path="/erp/exams" element={<ProtectedCMSRoute><ExamsPage /></ProtectedCMSRoute>} />
+            <Route path="/erp/media" element={<ProtectedCMSRoute><AdminMediaLibrary /></ProtectedCMSRoute>} />
+            <Route path="/erp/seo" element={<ProtectedCMSRoute><SEOPage /></ProtectedCMSRoute>} />
+            <Route path="/erp/site-content" element={<ProtectedCMSRoute><SiteContentPage /></ProtectedCMSRoute>} />
 
             {/* Secure Admin Panel */}
             <Route path="/secure-admin" element={<AdminLogin />} />
